@@ -568,6 +568,7 @@ html.i18n-pending body { visibility: hidden; }
 .altitude-timeline-summary { color: var(--ink-soft); font-size: 11.5px; line-height: 1.45; }
 .altitude-card-note { border-top: 1px solid var(--tool-line); margin-top: 12px; padding-top: 9px; }
 .altitude-hour-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; background: var(--tool-line); border: 1px solid var(--tool-line); border-radius: 10px; overflow: hidden; }
+.altitude-hour-card.is-single .altitude-hour-grid { grid-template-columns: 1fr; }
 .altitude-hour-field { background: #fff; padding: 9px 10px; min-width: 0; }
 .altitude-hour-field dt { color: var(--ink-soft); font-size: 10.5px; margin: 0 0 2px; }
 .altitude-hour-field dd { color: var(--ink); font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; margin: 0; overflow-wrap: anywhere; }
@@ -588,19 +589,20 @@ html.i18n-pending body { visibility: hidden; }
 .altitude-dotplot-legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--ink-soft); font-size: 10.5px; margin-bottom: 12px; }
 .altitude-dotplot-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .altitude-dotplot-legend i { width: 9px; height: 9px; border-radius: 50%; }
-.altitude-dotplot-row { display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 12px; align-items: center; margin: 14px 0; }
+.altitude-dotplot-row { display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 12px; align-items: center; margin: 20px 0; }
 .altitude-dotplot-label { color: var(--ink); font-size: 11.5px; line-height: 1.25; }
-.altitude-dotplot-track { position: relative; height: 3px; margin: 16px 20px 16px 0; border-radius: 2px; background: #dce6ee; }
+.altitude-dotplot-track { position: relative; height: 3px; margin: 22px 20px 22px 0; border-radius: 2px; background: #dce6ee; }
 .altitude-dot { position: absolute; top: 50%; width: 31px; height: 22px; border: 2px solid #fff; border-radius: 12px; transform: translate(-50%, -50%); display: grid; place-items: center; color: #fff; font-size: 9.5px; font-weight: 750; font-variant-numeric: tabular-nums; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22); }
-.altitude-dot-dry { margin-top: -7px; }
-.altitude-dot-rain { margin-top: 7px; }
+.altitude-dot-dry { margin-top: -13px; }
+.altitude-dot-rain { margin-top: 13px; }
 .altitude-dotplot-axis { display: flex; justify-content: space-between; margin: -4px 18px 0 150px; color: var(--ink-soft); font-size: 9.5px; font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) {
   .altitude-timeline-row { grid-template-columns: 1fr; gap: 5px; }
   .altitude-timeline-head { flex-direction: row; justify-content: space-between; gap: 8px; }
   .altitude-timeline-cell { min-height: 68px; padding: 5px 3px; }
-  .altitude-timeline-time { font-size: 9.5px; }
-  .altitude-timeline-role { font-size: 8.5px; }
+  .altitude-timeline-time { font-size: 10.5px; }
+  .altitude-timeline-role { font-size: 9.5px; line-height: 1.3; }
+  .altitude-timeline-weather { font-size: 9.5px; line-height: 1.25; }
   .altitude-dotplot-row { grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
   .altitude-dotplot-label { font-size: 10.5px; }
   .altitude-dotplot-axis { margin-left: 104px; }

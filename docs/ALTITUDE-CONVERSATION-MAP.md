@@ -6,14 +6,14 @@ This is a separate, prerecorded API lesson, **not an MCP connector or a live AI 
 
 ## What it teaches
 
-Define a bounded question → resolve and inspect road segments → run separate dated hourly jobs → retrieve modeled weather separately → compare matched hours locally → distinguish speed, section time and above-limit measures → investigate uncertainty → leave a follow-up question open.
+Open with the traffic question → define a bounded comparison → resolve and inspect road segments → run separate dated hourly jobs → retrieve modeled weather separately → compare matched hours locally → distinguish speed, section time and above-limit measures → summarize what the result does and does not establish → leave a follow-up question open. Credential setup is a short link at the end, not a prerequisite wall at the beginning.
 
 - Geographical job: `POST /api/v2/zones/segments`; inspect `properties.code` versus the encoded `properties.id`.
 - Traffic job: `POST /api/v2/traffic/speed-trend`, one segment per job with `aggregationUnit:"hour"`. Pooled hour-of-day profiles are not dated weather observations.
 - Poll `GET /api/v2/jobs/{id}` until complete, then retrieve the result URL. Follow result pagination, including the `Link` header with `rel="next"`.
 - Payloads, tool-result excerpts and opaque identifiers are examples, not executable requests with real IDs. New jobs and purchased-data coverage require authorized Altitude API access outside the simulator.
 - Road search radius is miles (`isMetric:false`); traffic speeds are mph and crossing times seconds. Direction is relative to returned geometry, not inferred from the sign of an ID.
-- Synthetic traffic hours are declared local hour-starts. This is **not a verified traffic API clock contract**: confirm the actual contract before interpreting real weather comparisons. Open-Meteo rain is a preceding-hour sum; traffic hour T joins weather T+1, with T and T−1 covering the previous two hours. A ±1h sensitivity check does not validate UTC versus local time.
+- Synthetic traffic hours are declared local hour-starts. This is **not a verified traffic API clock contract**: confirm the actual contract before interpreting real weather comparisons. Open-Meteo rain is a preceding-hour sum, so the visual aligns the 08:00–09:00 traffic interval with the weather total labeled by its 09:00 end. Two earlier zero-rain intervals screen the dry comparison day; they are not extra traffic matches.
 - Dry controls use the same section, direction, weekday and clock hour, nearby dates, no rain in the current/prior two hours, and exclude the fixture's holiday. Hourly metrics are averaged with equal weight across matched rainy hours, not pooled across individual trips. An average of hourly p85 values is not a pooled-trip percentile.
 - The harsh-events/last-mile question is not answered. Vehicle classification, event definitions and driving exposure would need a separate feasibility check.
 
@@ -43,7 +43,9 @@ To reproduce the public source extract, submit this query to Overpass (the date 
 out geom;
 ```
 
-The weather panel uses two aligned rows for the rainy and matched-dry Wednesdays. The final 08:00–09:00 cells are the matched traffic observations; the two earlier dry cells are guard intervals only, not extra matches. It explains in plain language that traffic labels start their intervals while modeled preceding-hour weather totals end them, without plotting rainfall magnitude. The hourly-results step expands one representative Mission request/poll/result lifecycle, explains that the same bounded request runs separately for the other three sections, and renders one readable response-row card from the same fixture. The speed cards use a shared 0–60 mph scale, the above-limit card uses 0–100%, and the slower-crossing step uses a shared seconds axis for mean time and the average hourly p85 marker. These remain declared example assumptions, not verification of an Altitude clock contract or journey-level distributions.
+The weather panel uses two aligned rows for rainy and matched-dry Wednesdays under the plain-language title “Same Wednesday hour, one week apart.” The final 08:00–09:00 cells are the matched traffic observations; the two earlier dry cells only screen the comparison day. The hourly-results step expands one representative Mission request/poll/result lifecycle, explains that the same bounded request runs separately for the other three sections, and renders one readable response-row card from the same fixture.
+
+The primary answer is map-led: its title says “2 slower, 2 faster,” its pins carry the four speed changes, and its caption keeps the specific “faster is not necessarily safer” limitation. The four redundant speed bars were removed. The above-limit card retains a fixed 0–100% scale, and the slower-crossing step uses a shared seconds axis with vertically separated labels for mean time and the average hourly p85 marker. The limits step ends with a one-column summary card: what the panel suggests, what it does not prove and what to check next.
 
 ## Routing and maintenance
 

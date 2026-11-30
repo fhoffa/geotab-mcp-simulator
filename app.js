@@ -900,7 +900,7 @@
   }
 
   function addHourCard(ev) {
-    var card = el("section", "altitude-hour-card");
+    var card = el("section", "altitude-hour-card" + (ev.layout === "single" ? " is-single" : ""));
     card.setAttribute("aria-label", ev.ariaLabel || ev.title || "");
     if (ev.kicker) card.appendChild(el("div", "altitude-card-kicker", escapeHtml(ev.kicker)));
     if (ev.title) card.appendChild(el("div", "altitude-card-title", escapeHtml(ev.title)));

@@ -1221,18 +1221,22 @@ window.SIM_I18N["es-ES"].altitude = { ui: {}, nodes: {} };
 window.SIM_I18N["es-ES"].altitude.ui = {
   "settings.playbackBody": "Elige a qué velocidad se reproduce la conversación de API grabada.",
 };
+var altitudeEsEsData = window.SAMPLE_DATA.altitude;
+var altitudeEsEsDateRange = new Date(altitudeEsEsData.dateFrom + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long" }) +
+  " al " + new Date(altitudeEsEsData.dateTo + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+var altitudeEsEsClockRange = altitudeEsEsData.timeFrom.slice(0, 5) + " a " + String((parseInt(altitudeEsEsData.timeTo.slice(0, 2), 10) + 1) % 24).padStart(2, "0") + ":00";
 window.SIM_I18N["es-ES"].altitude.nodes = {
   "altitude-scope": {
-    h: "d385090c",
+    h: "4e5a9544",
     events: [
-      { text: "Hagamos que esto sea más útil que un promedio de la ciudad. Una cifra para toda la ciudad puede cambiar porque se observó una combinación distinta de vías, horas o vehículos, así que mantendremos fijos los lugares y las horas del reloj. ¿Qué tal tramos cortos cerca de Market Street a la altura de Church, Mission a la altura de 24th, Sunset Boulevard a la altura de Judah y la I-280 cerca de Ocean?\n\nPodemos usar del 6 de enero al 16 de febrero de 2025, de 7:00 a 19:00, manteniendo cada sentido por separado. Compararemos cada vía con sus propias horas secas similares, no con otra vía ni con una hora más tranquila. Esto aclara la pregunta, pero no aísla la lluvia como causa. Son ejemplos ficticios, no hallazgos sobre esas calles." },
+      { text: "Probaré si la lluvia coincide con tráfico más lento en los mismos tramos cortos. Para evitar que un promedio de toda la ciudad oculte el patrón, usaré cuatro tramos cerca de Market con Church, Mission con 24th, Sunset con Judah y la I-280 cerca de Ocean, del " + altitudeEsEsDateRange + ", entre las " + altitudeEsEsClockRange + ". Cada tramo se comparará con sus propias horas secas similares." },
     ],
   },
   "altitude-hours": {
-    h: "26ce28ed",
+    h: "4e48d942",
     events: [
-      { text: "Ejecutaré un trabajo acotado de speed-trend por tramo para conservar sus mediciones por hora con fecha y sus recuentos de muestra. Combinar todos los tramos en una ruta respondería otra pregunta.\n\nUso `aggregationUnit: \"hour\"` con `speed-trend`. Un perfil agrupado por hora del día de `speed-per-segment` no es una serie temporal con fechas y no debe unirse directamente con datos meteorológicos fechados. Aquí las velocidades están en mph y los tiempos en segundos." },
-      null, null, null, null,
+      { text: "Obtendré mediciones horarias con fecha de velocidad y tiempo de cruce para cada tramo. La demo expande una sola vez la solicitud de Mission; la misma solicitud acotada se ejecuta por separado para los otros tres tramos." },
+      null, null, null,
       { fields: [
         { label: "Fecha e intervalo", value: window.SAMPLE_DATA.altitude.wetHour.slice(0, 10) + " · " + window.SAMPLE_DATA.altitude.weatherMatch.trafficInterval },
         { label: "Tramo y sentido de viaje", value: window.SAMPLE_DATA.altitude.roads[1].name + " · sentido suroeste (SW)" },
@@ -1243,17 +1247,8 @@ window.SIM_I18N["es-ES"].altitude.nodes = {
       ] },
     ],
   },
-  "altitude-weather": {
-    h: "96e5d46f",
-    events: [
-      null,
-      null,
-      null,
-      { text: "En una ejecución real, debo verificar la convención de etiquetas de tiempo de la API de tráfico antes de interpretar una unión con datos meteorológicos. Esta demo declara un supuesto de reloj local; no confirma el reloj de la API.\n\nMarco como lluvia 0,5 mm o más. Los controles secos necesitan cero lluvia en esa hora y en las 2 horas previas. Emparejo el mismo tramo, sentido, día de la semana y hora del reloj en fechas secas cercanas, excluyendo controles en días festivos. El panel ficticio conserva 24 horas lluviosas comunes en 6 episodios." },
-    ],
-  },
   "altitude-compare": {
-    h: "4276e82b",
+    h: "7bc08916",
     events: [
       null,
       { pins: window.SAMPLE_DATA.altitude.roads.map(function (r) {
@@ -1262,24 +1257,10 @@ window.SIM_I18N["es-ES"].altitude.nodes = {
       }) },
     ],
   },
-  "altitude-tail": {
-    h: "dfbec2f4",
-    events: [
-      { text: "En el tramo ficticio de Mission de 0,28 millas, aumentan tanto el tiempo medio de recorrido como el indicador del extremo más lento. Son segundos en un tramo corto, no un trayecto completo al trabajo." },
-      { note: "Eje compartido en segundos. La fila p85 promedia valores p85 horarios; no es una distribución de recorridos agrupados, un peor caso ni una previsión." },
-      { text: "Para cada hora, el tiempo del percentil 85 es un valor por debajo del cual quedó cerca del 85% de los tiempos de recorrido observados. Esta visual promedia esos valores por hora. No es el percentil 85 de todos los viajes agrupados, ni el peor caso, ni una previsión. Los promedios y los recorridos más lentos responden preguntas distintas." },
-    ],
-  },
-  "altitude-limits": {
-    h: "f72f5e55",
-    events: [
-      { text: "Antes de usar resultados reales, revisa los límites y la dirección del segmento, la fecha del mapa, las definiciones de las métricas, el reloj del tráfico y los intervalos meteorológicos. Lleva un registro de cobertura, compara suficientes episodios de lluvia independientes y prueba si un solo episodio domina. Los recuentos de muestra no son recuentos de todo el tráfico.\n\nUsa los mismos filtros de vehículos y explica la ponderación. Una clase de vehículo no es automáticamente una vocación de reparto. Ninguna de estas observaciones agregadas identifica a un conductor individual ni su carril.\n\nEsta demo pública contiene intencionalmente solo resultados ficticios. Ilustra una secuencia reproducible de solicitudes y comparaciones, no un estudio validado ni una conexión en vivo." },
-    ],
-  },
   "altitude-next": {
-    h: "c89cd36f",
+    h: "c3c8afda",
     events: [
-      { text: "Cuando el tráfico de reparto se vuelve más lento con lluvia, ¿también bajan los eventos bruscos? Un seguimiento podría examinar las tasas de eventos de frenado brusco y aceleración brusca entre grupos identificables de vehículos de reparto, teniendo en cuenta cuánto se conduce.\n\nEso no lo hemos respondido aquí. Primero revisa las definiciones de eventos disponibles, la agrupación de vehículos y las medidas de exposición. Conducir más lento no basta para demostrar una conducción más segura.\n\nPara probar el flujo de trabajo de verdad, usa tu acceso autorizado a la API de Altitude con un asistente capaz de llamarla; esto no es un conector MCP de Altitude. Empieza con un lugar, un periodo y una medición acotados. La [guía pública de la API](https://altitudehelp.geotab.com/api-guide) describe las solicitudes admitidas." },
+      { text: "Cuando el tráfico de reparto se vuelve más lento con lluvia, ¿también bajan los eventos bruscos? Esa es la siguiente pregunta útil y esta demo no la ha respondido. Un seguimiento necesitaría definiciones de eventos, un grupo defendible de vehículos de reparto y una medida de exposición.\n\nPara probar este flujo con datos autorizados, sigue la [guía de configuración de la API de Altitude](https://altitudehelp.geotab.com/api-guide/getting-started/before-you-begin#Getting-Altitude-Credentials). Guarda la clave de API en un backend protegido o almacén de secretos, nunca en un chat. Este simulador no conecta una cuenta." },
     ],
   },
 };
