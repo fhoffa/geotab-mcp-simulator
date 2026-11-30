@@ -5,7 +5,7 @@
  * (app.js) just walks it. To add a branch: add a node here and point a choice
  * at it. See README.md → "Extending the graph".
  *
- * Every number, vehicle name and decode below was pulled from the live Geotab
+ * In the main MCP graph, every number, vehicle name and decode was pulled from the live Geotab
  * MCP demo databases on 18-19 Jun 2026. Answers are pre-recorded (this is a
  * simulator) but grounded in real data.
  *
@@ -6552,6 +6552,241 @@ window.CONVERSATIONS = {
         { label: "⚡ Try another", say: "Show me something else.", next: "hub" },
         { label: "↻ Restart", action: "restart" },
       ],
+    },
+  },
+};
+
+/* Unlisted, separate API lesson. Never attach these nodes to the MCP graph.
+ * All numerical examples come from the wholly fictional SAMPLE_DATA.altitude.
+ * REST shapes follow the public Altitude v2 guide; no SDK implementation copied.
+ */
+var Ad = D.altitude;
+function altitudeRequest(road) {
+  return {
+    aggregationUnit: "hour", dateFrom: Ad.dateFrom, dateTo: Ad.dateTo,
+    timeFrom: Ad.timeFrom, timeTo: Ad.timeTo, daysOfWeek: [],
+    isDirectional: true, isMetric: false, percentiles: [85],
+    segmentsDirectional: [{ segmentId: road.code, direction: 1 }],
+  };
+}
+function altitudeJob(path, args, key, excerpt) {
+  var id = "<example-job-" + key + ">";
+  return [
+    { type: "tool", server: "altitude-api", name: "POST " + path, args: args,
+      summary: "Fictional example · job accepted",
+      result: "// Fictional 202 response; substitute the real returned id.\n" + JSON.stringify({ id: id, status: "PENDING", links: { self: "/api/v2/jobs/" + id, result: path + "/" + id } }, null, 2) },
+    { type: "tool", server: "altitude-api", name: "GET /api/v2/jobs/{id}", args: { id: id },
+      summary: "Fictional example · polling reaches DONE",
+      result: "// Fictional status excerpt; continue polling while pending.\n" + JSON.stringify({ id: id, status: "DONE" }, null, 2) },
+    { type: "tool", server: "altitude-api", name: "GET " + path + "/{id}", args: { id: id },
+      summary: "Fictional example · result excerpt",
+      result: "// Fictional excerpt, NOT live observations; other rows/geometry omitted.\n" + JSON.stringify(excerpt, null, 2) },
+  ];
+}
+function altitudePair(title, dry, rain, max, note) {
+  return { type: "chart", title: "Illustrative · " + title,
+    max: max, note: note,
+    bars: [{ label: "Comparable dry", value: dry, color: Ad.colors.dry }, { label: "Modeled rain", value: rain, color: Ad.colors.rain }] };
+}
+
+function altitudeMercator(latitude) {
+  return Math.log(Math.tan(Math.PI / 4 + latitude * Math.PI / 360));
+}
+var altitudeLocator = Ad.locator;
+var altitudeLocatorPins = Ad.roads.map(function (r) {
+  return { label: r.name, status: "locator", flip: r.key === "market" || r.key === "mission",
+    x: 100 * (r.longitude - altitudeLocator.west) / (altitudeLocator.east - altitudeLocator.west),
+    y: 100 * (altitudeMercator(altitudeLocator.north) - altitudeMercator(r.latitude)) /
+      (altitudeMercator(altitudeLocator.north) - altitudeMercator(altitudeLocator.south)) };
+});
+var altitudeSpeedPins = altitudeLocatorPins.map(function (p, i) {
+  var delta = Ad.roads[i].rain - Ad.roads[i].dry;
+  return Object.assign({}, p, { label: p.label + " · " + (delta < 0 ? "−" : "+") + Math.abs(delta) + " mph" });
+});
+var altitudeSpeedChanges = Ad.roads.map(function (r) { return { road: r, delta: r.rain - r.dry }; });
+var altitudeSlowerChanges = altitudeSpeedChanges.filter(function (x) { return x.delta < 0; });
+var altitudeFasterChanges = altitudeSpeedChanges.filter(function (x) { return x.delta > 0; });
+var altitudeSlowerCount = altitudeSlowerChanges.length;
+var altitudeFasterCount = altitudeFasterChanges.length;
+var altitudeLargestSlower = altitudeSlowerChanges.length ? altitudeSlowerChanges.reduce(function (best, x) { return x.delta < best.delta ? x : best; }) : null;
+var altitudeLargestFaster = altitudeFasterChanges.length ? altitudeFasterChanges.reduce(function (best, x) { return x.delta > best.delta ? x : best; }) : null;
+function altitudeSignedMph(delta) { return (delta < 0 ? "−" : "+") + Math.abs(delta) + " mph"; }
+var altitudeChangeSummary = [];
+if (altitudeLargestSlower) altitudeChangeSummary.push(altitudeLargestSlower.road.name + " has the largest slower change (" + altitudeSignedMph(altitudeLargestSlower.delta) + ")");
+if (altitudeLargestFaster) altitudeChangeSummary.push(altitudeLargestFaster.road.name + " has the largest faster change (" + altitudeSignedMph(altitudeLargestFaster.delta) + ")");
+var altitudeWetDate = Ad.wetHour.slice(0, 10), altitudeDryDate = Ad.dryHour.slice(0, 10);
+var altitudeWetDay = new Date(altitudeWetDate + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" });
+var altitudeDaysApart = Math.abs(Math.round((Date.parse(altitudeDryDate) - Date.parse(altitudeWetDate)) / 86400000));
+var altitudeDateGap = altitudeDaysApart % 7 === 0
+  ? (altitudeDaysApart / 7 === 1 ? "one week" : altitudeDaysApart / 7 + " weeks")
+  : (altitudeDaysApart === 1 ? "one day" : altitudeDaysApart + " days");
+var altitudeDateRange = new Date(Ad.dateFrom + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric" }) +
+  " to " + new Date(Ad.dateTo + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+function altitudeClockHour(value, endExclusive) {
+  var hour = parseInt(value.slice(0, 2), 10) + (endExclusive ? 1 : 0);
+  var normalized = hour % 24, suffix = normalized >= 12 ? "p.m." : "a.m.", shown = normalized % 12 || 12;
+  return shown + " " + suffix;
+}
+var altitudeClockRange = altitudeClockHour(Ad.timeFrom, false) + " to " + altitudeClockHour(Ad.timeTo, true);
+var altitudeLocatorWidth = 6378137 * Math.cos((altitudeLocator.north + altitudeLocator.south) * Math.PI / 360) *
+  (altitudeLocator.east - altitudeLocator.west) * Math.PI / 180;
+var altitudeGeography = {
+  asOfDate: Ad.asOfDate, isMetric: false, radius: Ad.radiusMiles,
+  excludeServiceRoads: true, roadTypes: ["motorway", "trunk", "primary", "secondary", "tertiary"],
+  coordinates: Ad.roads.map(function (r) { return { latitude: r.latitude, longitude: r.longitude }; }),
+};
+var altitudeFeatures = Ad.roads.map(function (r) {
+  return { type: "Feature", properties: { id: r.id, code: r.code, name: r.name, type: "Segment" } };
+});
+var altitudeExampleRoad = Ad.roads[1];
+var altitudeExampleRow = {
+  aggregationPeriodFrom: Ad.wetHour, corridorDirection: 1, cardinalDirection: altitudeExampleRoad.cardinal,
+  segmentsDirectional: [{ segmentId: altitudeExampleRoad.code, direction: 1 }], corridorLength: altitudeExampleRoad.lengthMiles,
+  travelSpeedAvg: altitudeExampleRoad.rain, travelTimeAvg: altitudeExampleRoad.rainTime, speedLimitAvg: altitudeExampleRoad.limit,
+  travelSpeedPctOverSpeedLimit: altitudeExampleRoad.rainOver, travelTimePercentiles: [{ percentile: 85, value: altitudeExampleRoad.rainP85 }],
+  observedCount: Ad.exampleObservedCount, vehicleCount: Ad.exampleVehicleCount,
+};
+var altitudeHourlyEvents = altitudeJob("/api/v2/traffic/speed-trend", altitudeRequest(altitudeExampleRoad), altitudeExampleRoad.key, [altitudeExampleRow,
+  { aggregationPeriodFrom: Ad.wetHour, corridorDirection: -1, travelSpeedAvg: null, travelTimeAvg: null, observedCount: null }]);
+var altitudeExampleHour = {
+  type: "hour-card",
+  kicker: "Readable view · same fictional response row",
+  title: "One returned hour on one short section",
+  ariaLabel: "One fictional returned hour for Mission Street",
+  fields: [
+    { label: "Date and interval", value: Ad.wetHour.slice(0, 10) + " · " + Ad.weatherMatch.trafficInterval },
+    { label: "Section and travel direction", value: altitudeExampleRoad.name + " · southwestbound (SW)" },
+    { label: "Average travel speed", value: altitudeExampleRoad.rain + " mph" },
+    { label: "Section crossing time", value: altitudeExampleRoad.rainTime + " seconds" },
+    { label: "Sampled passes", value: String(Ad.exampleObservedCount) },
+    { label: "Section length", value: altitudeExampleRoad.lengthMiles + " miles" },
+  ],
+  note: "This describes one short section and one hourly response row—not a whole commute, all road traffic or linked journeys.",
+};
+window.ALTITUDE_CONVERSATIONS = {
+  meta: { title: "Altitude — Conversation Simulator", fictional: true },
+  start: "altitude",
+  nodes: {
+    "altitude": {
+      id: "altitude", title: "An Altitude conversation, not MCP",
+      events: [
+        { type: "system", text: "Use of real data in this public demo is pending review and approval with the Altitude team. All traffic, weather, identities and results below are fictional; there are no live calls or connected accounts." },
+      ],
+      choices: [{ label: "Does traffic slow down when it rains?", say: "I'm studying San Francisco. Does traffic slow down when it rains?", next: "altitude-scope" }],
+    },
+    "altitude-scope": {
+      id: "altitude-scope", title: "Define the places and comparison",
+      events: [{ type: "assistant", text: "I'll test whether rain lines up with slower traffic on the same short road sections. To avoid a citywide average hiding the pattern, I'll use four sections near Market at Church, Mission at 24th, Sunset at Judah and I-280 near Ocean, from " + altitudeDateRange + ", between " + altitudeClockRange + ". Each section will be compared with its own similar dry hours." },
+        { type: "map", mapStyle: "altitude-locator", image: altitudeLocator.image,
+          title: "Four proposed San Francisco search locations",
+          layerLabel: "Search locators · north ↑", pins: altitudeLocatorPins,
+          scale: "≈ " + altitudeLocator.scaleMeters / 1000 + " km",
+          scaleWidth: 100 * altitudeLocator.scaleMeters / altitudeLocatorWidth + "%",
+          summary: "Approximate search coordinates for four short sections. Dots are location references, not vehicles or measured segment boundaries.",
+          disclosure: "Public basemap: © OpenStreetMap contributors · ODbL · openstreetmap.org/copyright. Static illustration, not a live map." },
+        { type: "assistant", text: "These points are only search starting places. I'll use the returned road geometry and direction before requesting traffic measurements." },
+      ],
+      choices: [{ label: "Use those sections and dates", say: "Yes. Find those short sections and keep the dates and directions fixed.", next: "altitude-segments" }],
+    },
+    "altitude-segments": {
+      id: "altitude-segments", title: "Resolve the road segments",
+      events: [{ type: "assistant", text: "I'll resolve each place to one short directional road section. The expandable API cards keep the exact request and fictional response details." }].concat(
+        altitudeJob("/api/v2/zones/segments", altitudeGeography, "geometry", altitudeFeatures),
+        [{ type: "assistant", text: "I now have four short sections with a confirmed travel direction. Next I'll request dated hourly measurements for each one separately." }]
+      ),
+      choices: [{ label: "Get dated hourly speeds and crossing times", say: "For each selected section, get dated hourly average travel speed, crossing time, above-limit share and the 85th-percentile crossing time. Keep the directions separate.", next: "altitude-hours" }],
+    },
+    "altitude-hours": {
+      id: "altitude-hours", title: "Ask for dated hours, not a typical hour",
+      events: [{ type: "assistant", text: "I'll get dated hourly speed and crossing-time measurements for each section. The demo expands Mission's request once; the same bounded request runs separately for the other three sections." }].concat(altitudeHourlyEvents,
+        [altitudeExampleHour,
+          { type: "assistant", text: "This gives one readable hourly row. Before comparing weather, I'll remove missing measurements and confirm that all four sections have enough matching hours." }]),
+      choices: [{ label: "Match those hours to rain and dry weather", next: "altitude-weather" }],
+    },
+    "altitude-weather": {
+      id: "altitude-weather", title: "Weather is a separate source",
+      events: [
+        { type: "assistant", text: "Now I'll match each traffic hour to modeled weather, then find a dry comparison at the same weekday and clock hour." },
+        { type: "tool", server: "web", name: "GET https://archive-api.open-meteo.com/v1/archive",
+          args: { latitude: Ad.weatherLatitude, longitude: Ad.weatherLongitude, start_date: Ad.dateFrom, end_date: Ad.dateTo, hourly: "rain", timezone: Ad.timezone },
+          summary: "Fictional weather excerpt · separate public source",
+          result: "// Fictional weather values; no weather service called by this simulator.\n" + JSON.stringify({ timezone: Ad.timezone, hourly_units: { rain: "mm" }, hourly: { time: [Ad.wetHour.slice(0, 10) + "T" + Ad.weatherMatch.weatherEnd, Ad.dryHour.slice(0, 10) + "T" + Ad.weatherMatch.weatherEnd], rain: [Ad.weatherRain, Ad.weatherMatch.dryGuard[2].rain] } }, null, 2) },
+        { type: "timeline",
+          title: "Same " + altitudeWetDay + " hour, " + altitudeDateGap + " apart",
+          ariaLabel: "Aligned fictional rainy and dry examples. Both compare " + Ad.weatherMatch.trafficInterval + " on " + altitudeWetDay + "s. The two earlier dry intervals are checks, not matched traffic observations.",
+          summary: "Both rows compare " + Ad.weatherMatch.trafficInterval + ". The earlier dry boxes only confirm that the comparison day was already dry.",
+          wetDate: Ad.wetHour.slice(0, 10), dryDate: Ad.dryHour.slice(0, 10),
+          wetLabel: "Modeled-rain example", dryLabel: "Matched dry example",
+          wetMatchedLabel: "Rainy comparison hour", dryMatchedLabel: "Dry comparison hour", guardLabel: "Earlier dry check", notUsedLabel: "Not compared",
+          wetWeatherLabel: "Rain total ends", dryWeatherLabel: "Dry total ends", weatherEnd: Ad.weatherMatch.weatherEnd, guard: Ad.weatherMatch.dryGuard,
+          note: "Weather totals use the interval end time. A real study should verify the traffic clock before joining the sources." },
+      ],
+      choices: [{ label: "Do the four sections behave the same way?", next: "altitude-compare" }],
+    },
+    "altitude-compare": {
+      id: "altitude-compare", title: "Compare the same rainy hours",
+      events: [{ type: "assistant", text: "No. In this fictional panel, " + altitudeSlowerCount + " sections are slower and " + altitudeFasterCount + " are faster during modeled rain." },
+        { type: "map", mapStyle: "altitude-speed-map", image: altitudeLocator.image,
+          title: "Result · " + altitudeSlowerCount + " slower, " + altitudeFasterCount + " faster",
+          layerLabel: "Modeled rain − matched dry (mph) · north ↑", pins: altitudeSpeedPins,
+          scale: "≈ " + altitudeLocator.scaleMeters / 1000 + " km",
+          scaleWidth: 100 * altitudeLocator.scaleMeters / altitudeLocatorWidth + "%",
+          summary: altitudeChangeSummary.join("; ") + ". Faster is not necessarily safer, and this comparison does not show that rain caused either pattern.",
+          disclosure: "Public basemap: © OpenStreetMap contributors · ODbL. Approximate search locations with invented results; not a live map." },
+        { type: "assistant", text: "The useful result is the mixed pattern, not a citywide yes or no. Section averages show where to investigate next." },
+      ],
+      choices: [
+        { label: "Could driving change without much extra time?", next: "altitude-behavior" },
+        { label: "What happens to the slower crossings?", next: "altitude-tail" },
+      ],
+    },
+    "altitude-behavior": {
+      id: "altitude-behavior", title: "Progress and above-limit driving are different",
+      events: [
+        { type: "assistant", text: "Sunset changes little in average crossing time—" + Ad.roads[2].dryTime + " to " + Ad.roads[2].rainTime + " seconds—but its hourly above-limit share changes from " + Ad.roads[2].dryOver + "% to " + Ad.roads[2].rainOver + "%. The distribution can move even when the average barely does." },
+        altitudePair("Sunset · mean crossing time (seconds)", Ad.roads[2].dryTime, Ad.roads[2].rainTime, 40, "Fixed 0–40 second scale."),
+        altitudePair("Sunset · mean hourly share with section-average speed above " + Ad.roads[2].limit + " mph (%)", Ad.roads[2].dryOver, Ad.roads[2].rainOver, 100, "Fixed 0–100% scale."),
+        { type: "assistant", text: "That percentage uses each pass's average speed across the whole section. It is not a fastest-moment reading or evidence of collision risk." },
+      ],
+      choices: [{ label: "Show the slower crossings too", next: "altitude-tail" }, { label: "What should I double-check?", next: "altitude-limits" }],
+    },
+    "altitude-tail": {
+      id: "altitude-tail", title: "Look beyond the average",
+      events: [
+        { type: "assistant", text: "On the short Mission section, both the average crossing time and the slower-end marker rise." },
+        { type: "dotplot", title: "Illustrative · Mission crossing-time comparison (seconds)",
+          ariaLabel: altitudeExampleRoad.name + " fictional crossing-time comparison in seconds. Mean crossing time: comparable dry " + altitudeExampleRoad.dryTime + ", modeled rain " + altitudeExampleRoad.rainTime + ". Average hourly 85th-percentile marker: comparable dry " + altitudeExampleRoad.dryP85 + ", modeled rain " + altitudeExampleRoad.rainP85 + ".",
+          dryLabel: "Comparable dry", rainLabel: "Modeled rain", unit: "seconds",
+          dryColor: Ad.colors.dry, rainColor: Ad.colors.rain,
+          max: Math.ceil(Math.max(Ad.roads[1].dryTime, Ad.roads[1].rainTime, Ad.roads[1].dryP85, Ad.roads[1].rainP85) / 60) * 60,
+          items: [
+            { label: "Mean crossing time", dry: Ad.roads[1].dryTime, rain: Ad.roads[1].rainTime },
+            { label: "Average hourly p85 marker", dry: Ad.roads[1].dryP85, rain: Ad.roads[1].rainP85 },
+          ],
+          note: "Shared seconds axis. The slower-end row is the average hourly 85th-percentile crossing time." },
+        { type: "assistant", text: "The slower end increases more than the average. That helps identify reliability problems that a mean alone can hide." },
+      ],
+      choices: [{ label: "What should I double-check?", next: "altitude-limits" }],
+    },
+    "altitude-limits": {
+      id: "altitude-limits", title: "What would make this defensible?",
+      events: [
+        { type: "assistant", text: "Before treating this as evidence, verify the section directions, traffic and weather clocks, coverage and weighting. Compare enough independent rain episodes that one day cannot dominate." },
+        { type: "hour-card", layout: "single", kicker: "Takeaway", title: "What this comparison says",
+          ariaLabel: "Summary of what the fictional comparison suggests, does not prove and should check next",
+          fields: [
+            { label: "Suggests", value: "Rain does not line up with the same speed change on every section." },
+            { label: "Does not prove", value: "That rain caused the differences, or that faster traffic was safer." },
+            { label: "Check next", value: "Clocks, section directions, coverage, weighting and independent rain episodes." },
+          ],
+          note: "Aggregate section measurements do not identify individual drivers or linked journeys." },
+      ],
+      choices: [{ label: "What would be a good follow-up?", next: "altitude-next" }],
+    },
+    "altitude-next": {
+      id: "altitude-next", title: "Leave the next question open",
+      events: [{ type: "assistant", text: "When delivery traffic slows in rain, do harsh events fall too? That is the next useful question—and this demo has not answered it. A follow-up would need event definitions, a defensible delivery-vehicle group and an exposure measure.\n\nTo try this workflow with authorized data, follow the [Altitude API setup guide](https://altitudehelp.geotab.com/api-guide/getting-started/before-you-begin#Getting-Altitude-Credentials). Keep the API key in a protected backend or secret store, never in chat. This simulator does not connect an account." }],
+      choices: [{ label: "Restart this Altitude conversation", action: "restart" }],
     },
   },
 };

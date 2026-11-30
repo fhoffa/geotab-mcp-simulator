@@ -1212,3 +1212,55 @@ window.SIM_I18N["es-ES"] = {
   },
   },
 };
+
+// ---------------------------------------------------------------------------
+// Altitude: sparse Spain-Spanish layer over es-419's altitude namespace.
+// Spanish number format (0,5; 0,28) and Spain wording only; chart values are
+// numeric data and are formatted by the app, not here.
+window.SIM_I18N["es-ES"].altitude = { ui: {}, nodes: {} };
+window.SIM_I18N["es-ES"].altitude.ui = {
+  "settings.playbackBody": "Elige a qué velocidad se reproduce la conversación de API grabada.",
+};
+var altitudeEsEsData = window.SAMPLE_DATA.altitude;
+var altitudeEsEsDateRange = new Date(altitudeEsEsData.dateFrom + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long" }) +
+  " al " + new Date(altitudeEsEsData.dateTo + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+var altitudeEsEsClockRange = altitudeEsEsData.timeFrom.slice(0, 5) + " a " + String((parseInt(altitudeEsEsData.timeTo.slice(0, 2), 10) + 1) % 24).padStart(2, "0") + ":00";
+window.SIM_I18N["es-ES"].altitude.nodes = {
+  "altitude-scope": {
+    h: "4e5a9544",
+    events: [
+      { text: "Probaré si la lluvia coincide con tráfico más lento en los mismos tramos cortos. Para evitar que un promedio de toda la ciudad oculte el patrón, usaré cuatro tramos cerca de Market con Church, Mission con 24th, Sunset con Judah y la I-280 cerca de Ocean, del " + altitudeEsEsDateRange + ", entre las " + altitudeEsEsClockRange + ". Cada tramo se comparará con sus propias horas secas similares." },
+    ],
+  },
+  "altitude-hours": {
+    h: "4e48d942",
+    events: [
+      { text: "Obtendré mediciones horarias con fecha de velocidad y tiempo de cruce para cada tramo. La demo expande una sola vez la solicitud de Mission; la misma solicitud acotada se ejecuta por separado para los otros tres tramos." },
+      null, null, null,
+      { fields: [
+        { label: "Fecha e intervalo", value: window.SAMPLE_DATA.altitude.wetHour.slice(0, 10) + " · " + window.SAMPLE_DATA.altitude.weatherMatch.trafficInterval },
+        { label: "Tramo y sentido de viaje", value: window.SAMPLE_DATA.altitude.roads[1].name + " · sentido suroeste (SW)" },
+        { label: "Velocidad media de recorrido", value: window.SAMPLE_DATA.altitude.roads[1].rain + " mph" },
+        { label: "Tiempo de cruce del tramo", value: window.SAMPLE_DATA.altitude.roads[1].rainTime + " segundos" },
+        { label: "Pasadas muestreadas", value: String(window.SAMPLE_DATA.altitude.exampleObservedCount) },
+        { label: "Longitud del tramo", value: String(window.SAMPLE_DATA.altitude.roads[1].lengthMiles).replace(".", ",") + " millas" },
+      ] },
+    ],
+  },
+  "altitude-compare": {
+    h: "7bc08916",
+    events: [
+      null,
+      { pins: window.SAMPLE_DATA.altitude.roads.map(function (r) {
+        var delta = r.rain - r.dry;
+        return r.name + " · " + (delta < 0 ? "−" : "+") + String(Math.abs(delta)).replace(".", ",") + " mph";
+      }) },
+    ],
+  },
+  "altitude-next": {
+    h: "c3c8afda",
+    events: [
+      { text: "Cuando el tráfico de reparto se vuelve más lento con lluvia, ¿también bajan los eventos bruscos? Esa es la siguiente pregunta útil y esta demo no la ha respondido. Un seguimiento necesitaría definiciones de eventos, un grupo defendible de vehículos de reparto y una medida de exposición.\n\nPara probar este flujo con datos autorizados, sigue la [guía de configuración de la API de Altitude](https://altitudehelp.geotab.com/api-guide/getting-started/before-you-begin#Getting-Altitude-Credentials). Guarda la clave de API en un backend protegido o almacén de secretos, nunca en un chat. Este simulador no conecta una cuenta." },
+    ],
+  },
+};
