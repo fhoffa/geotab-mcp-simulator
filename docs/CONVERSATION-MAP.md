@@ -64,6 +64,9 @@ flowchart TD
 
     %% --- Dispatch & cross-tool ---
     hub -->|"🚐 Closest vehicle?"| epD["Ep-Dispatch · Closest available"]
+    hub -->|"📨 What still needs attention?"| epFS["Field service · Discover open handoff"]
+    epFS --> epFSC["Field service · Reconcile Unit 42"]
+    epFSC -->|"send follow-up"| epFSS["Field service · Slack + RingCentral (write)"]
     hub -->|"💼 Salesforce dispute"| ep13["Ep13 · Geotab + Salesforce"]
     hub -->|"📊 Board snapshot"| epX["Ep-Exec · Both fleets snapshot"]
 
@@ -119,13 +122,13 @@ flowchart TD
     hub -->|"🦆 Build a MotherDuck warehouse"| wh["Warehouse · intro → setup → first load → layering → incremental → operational mirror → quality → costs → answers"]
 ```
 
-## Nodes (110)
+## Nodes (113)
 
 | id | title | database | leads to |
 |---|---|---|---|
 | `connect` | Connect the connector | — | `authorize` |
 | `authorize` | Authorize | — | `hub` (auto) |
-| `hub` | Pick a question (hub) | — | `ep1-answer`, `ep-agentic-safety`, `warehouse-intro`, `ep-roi`, `ep-safety-risk`, `ep-safety-harsh`, `ep-safety-schoolzone`, `ep2-answer`, `ep10-postedspeed`, `ep7-ace`, `ep8-maintenance`, `ep-maint-overdue`, `ep-maint-severity`, `ep-maint-downtime`, `ep12-investigate`, `ep5-answer`, `ep-ops-fuel`, `ep-ops-idle`, `ep9-ev-vegas`, `ep9-fleet-hub`, `ep3-answer`, `ep-zonelife-answer`, `ep1-skill-first`, `ep4-answer`, `ep-agentic-coaching`, `carto-explore`, `ep-dispatch`, `ep13-salesforce`, `ep-exec` |
+| `hub` | Pick a question (hub) | — | `ep1-answer`, `ep-agentic-safety`, `warehouse-intro`, `ep-roi`, `ep-safety-risk`, `ep-safety-harsh`, `ep-safety-schoolzone`, `ep2-answer`, `ep10-postedspeed`, `ep7-ace`, `ep8-maintenance`, `ep-maint-overdue`, `ep-maint-severity`, `ep-maint-downtime`, `ep12-investigate`, `ep5-answer`, `ep-ops-fuel`, `ep-ops-idle`, `ep9-ev-vegas`, `ep9-fleet-hub`, `ep3-answer`, `ep-zonelife-answer`, `ep1-skill-first`, `ep4-answer`, `ep-agentic-coaching`, `carto-explore`, `ep-dispatch`, `ep-field-service-open`, `ep13-salesforce`, `ep-exec` |
 | `ep1-answer` | Ep1 · Weekly review | demo_fh_vegas4 | `ep1-shape-viz`, `ep7-ace`, `hub` |
 | `ep1-shape-viz` | Ep1 · Shape it: chart the speeding | demo_fh_vegas4 | `ep1-shape-brief`, `hub` |
 | `ep1-shape-brief` | Ep1 · Shape it: the reshaped brief | — | `ep1-skill`, `hub` |
@@ -151,6 +154,9 @@ flowchart TD
 | `ep5-answer` | Ep5 · Geotab + Gmail + Calendar | demo_fh4 | `ep5-send`, `ep5-hold` |
 | `ep5-send` | Ep5 · Send the draft | demo_fh4 | `ep9-fleet-06`, `hub`, restart |
 | `ep5-hold` | Ep5 · Hold the email, keep the slot | demo_fh4 | `ep9-fleet-06`, `hub`, restart |
+| `ep-field-service-open` | Field service · Discover the open handoff | — | `ep-field-service-check`, `hub` |
+| `ep-field-service-check` | Field service · Reconcile Unit 42 | — | `ep-field-service-send`, `hub` |
+| `ep-field-service-send` | Field service · Send the follow-up | — | `hub`, restart |
 | `ep13-salesforce` | Ep13 · Geotab + Salesforce | demo_fh4 | `ep13-close`, `ep13-leaveopen` |
 | `ep13-close` | Ep13 · Close the case | demo_fh4 | `ep9-fleet-12`, `hub`, restart |
 | `ep13-leaveopen` | Ep13 · Leave the case open | demo_fh4 | `ep9-fleet-12`, `hub`, restart |

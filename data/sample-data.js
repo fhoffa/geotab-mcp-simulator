@@ -232,6 +232,32 @@ window.SAMPLE_DATA = {
     },
   },
 
+  /* ============================== FIELD SERVICE · cross-system reconciliation */
+  /* Realistic, fictional records based on the customer-inspired slide. Tool and
+   * record shapes are representative; no customer or employee PII is used. */
+  fieldService: {
+    unit: "Unit 42",
+    jobsComplete: 10,
+    jobsInProgress: 2,
+    handoffThreadId: "handoff-42",
+    jobId: "ST-1042",
+    technicianId: "TECH-07",
+    employeeId: "EMP-07",
+    siteId: "SITE-18",
+    deviceId: "DEV-42",
+    cardId: "CARD-42",
+    driverRef: "DRIVER-07",
+    shiftClockIn: "7:00 AM",
+    fuelPurchase: "8:03 AM",
+    departedShop: "7:08 AM",
+    jobCompleted: "2:10 PM",
+    vehicleNearSite: "2:36 PM",
+    reconciliationGapMinutes: 26,
+    inspectionRecorded: false,
+    slackMessage: "Unit 42 / ST-1042: no pre-trip record found before the 7:08 AM departure. Job marked complete at 2:10 PM; truck observed near the site at 2:36 PM. Please confirm the wrap-up time before closing the handoff.",
+    driverMessage: "Hi, we couldn't find Unit 42's pre-trip inspection record before departure. When safely parked, please confirm whether it was recorded. Thanks.",
+  },
+
   /* ============================== MotherDuck warehouse teaching experience === */
   warehouse: {
     database: "geotab_demo_fh4",

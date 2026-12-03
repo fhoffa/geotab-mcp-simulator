@@ -42,7 +42,7 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "hub": {
-    h: "8b78d3bc",
+    h: "9cd090a8",
     choices: [
       { say: "Dame mi revisión semanal de la flota de los últimos 7 días: averías, ralentí y conducción brusca, infracciones de HOS, pendientes de DVIR y actividad de viajes. Que sea un resumen corto sobre el que pueda actuar." },
       null,
@@ -70,6 +70,7 @@ window.SIM_I18N["es-ES"] = {
       { say: "Tengo varias tareas de la flota pendientes: crear una geocerca para el depósito, una alerta de ralentí, borrar las averías de una furgoneta que ya pasó por servicio, agrupar mis vehículos de Valencia y enviar las alertas a un responsable." },
       { label: "🧑‍🏫 Redactar notas de coaching para un responsable", say: "Identifica a los conductores que necesitan coaching y redacta un resumen que pueda enviar a su responsable." },
       { say: "Hago repartos en Las Vegas y estoy pensando en añadir otra base. Tengo Geotab y CARTO conectados. ¿Qué puedo hacer con los dos juntos?" },
+      null,
       null,
       null,
       { label: "📊 Dame un resumen para la dirección, ambas flotas", say: "Dame un resumen a nivel de dirección de ambas flotas (utilización, seguridad, mantenimiento y sostenibilidad) en cinco números." },
