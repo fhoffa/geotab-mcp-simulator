@@ -776,10 +776,10 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-field-service-open": {
-    h: "1516b6d1",
+    h: "a907cda7",
     events: [
       { text: "Hagamos la prueba. Imagina que estás por cerrar el día. Pregúntame cómo van tus trabajos de campo y si hay algo en tu bandeja de entrada que todavía requiera tu atención." },
-      { alt: "Diapositiva de servicio de campo que cruza datos operativos y muestra acciones de seguimiento en Slack y RingCentral.", caption: "La diapositiva original del caso. Esta es una simulación: las herramientas y los registros son ilustrativos y no se envían mensajes reales." },
+      { alt: "Diapositiva de servicio de campo que cruza datos operativos y muestra acciones de seguimiento en Slack y RingCentral." },
     ],
     choices: [
       { label: "📨 Pedir una revisión de fin de día", say: "¿Cómo van los trabajos de campo de hoy? ¿Hay algo en mi bandeja que deba atender antes de cerrar el día?" },

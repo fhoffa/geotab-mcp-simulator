@@ -2067,7 +2067,6 @@ window.CONVERSATIONS = {
           type: "slide",
           src: "assets/six-systems-one-conversation.jpg",
           alt: "Customer-inspired field-service slide showing operational records correlated through an AI coworker, with missing-inspection and job-timing findings followed by Slack and RingCentral actions.",
-          caption: "The original use-case slide. This is a simulation: the tools and records are illustrative, and no messages are sent.",
         },
       ],
       choices: [
