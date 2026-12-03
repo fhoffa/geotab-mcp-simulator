@@ -787,13 +787,13 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-field-service-discover": {
-    h: "ba27eb2a",
+    h: "469eb0fa",
     events: [
       { text: "Voy a revisar el tablero de trabajos y los correos de despacho." },
       { summary: "10 completados · 2 en curso" },
       { summary: "Un correo de despacho pendiente" },
       { summary: "Falta verificar el horario y la inspección de Unit 42" },
-      { text: "Hay 10 trabajos marcados como completados y 2 siguen en curso. Hay un correo que sí necesita tu atención: despacho está esperando una respuesta sobre **Unit 42**. En ServiceTitan el trabajo figura como terminado, pero el técnico dijo que aún estaba cerrándolo y la lista de inspección de la mañana está en blanco. Nadie ha contestado. ¿Quieres que revise las dos cosas?" },
+      { text: "**ServiceTitan** muestra 10 trabajos marcados como completados y 2 todavía en curso.\n\nEn **Gmail** encontré un correo de despacho: **«Relevo de la tarde: ¿puedes revisar Unit 42?»** Dicen que el técnico aún estaba terminando aunque ST-1042 ya figuraba como completado. También dicen que la lista de inspección de la mañana está en blanco. No veo ninguna respuesta todavía. ¿Quieres que revise qué muestra Geotab?" },
     ],
     choices: [
       { label: "🔎 Comparar Unit 42 con los registros", say: "Sí, revisa las dos cosas. Y fíjate si cuadran la hora de entrada y el cargo de combustible." },

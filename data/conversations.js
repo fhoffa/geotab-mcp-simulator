@@ -2114,7 +2114,8 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            D.fieldService.jobsComplete + " jobs are marked complete and " + D.fieldService.jobsInProgress + " are still in progress. One email needs your attention: dispatch is waiting on **" + D.fieldService.unit + "**. ServiceTitan says the job is done, but the tech told dispatch they were still wrapping up, and the morning inspection checklist is blank. Nobody's replied yet. Want me to check both?",
+            "**ServiceTitan** shows " + D.fieldService.jobsComplete + " jobs marked complete and " + D.fieldService.jobsInProgress + " still in progress.\n\n" +
+            "In **Gmail**, I found a note from Dispatch: **“Afternoon handoff — can you check " + D.fieldService.unit + "?”** They say the tech was still wrapping up even though " + D.fieldService.jobId + " was marked complete. They also say the morning inspection checklist is blank. I don't see a reply yet. Want me to check what Geotab shows?",
         },
       ],
       choices: [
