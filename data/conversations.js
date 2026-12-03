@@ -418,8 +418,8 @@ window.CONVERSATIONS = {
         },
         {
           group: "🚚 Cross-tool & exec",
-          label: "📨 What still needs attention before sign-off?",
-          say: "How are today's field jobs looking? Anything in my inbox that still needs my attention before I sign off?",
+          label: "🧩 See what seven tools can do together",
+          say: "Show me what I can do with Geotab, fuel cards, ServiceTitan, and RingCentral all working together.",
           next: "ep-field-service-open",
         },
         {
@@ -2056,23 +2056,34 @@ window.CONVERSATIONS = {
     /* ------------------------------------------ field service · seven systems */
     "ep-field-service-open": {
       id: "ep-field-service-open",
-      title: "Field service · Discover the open handoff",
+      title: "Field service · Seven systems, one conversation",
       mode: "multi",
       events: [
+        {
+          type: "assistant",
+          text: "Let's try it. Say you're about to sign off for the day. Ask me how your field jobs are looking and whether anything in your inbox still needs you.",
+        },
         {
           type: "slide",
           src: "assets/six-systems-one-conversation.jpg",
           alt: "Customer-inspired field-service slide showing operational records correlated through an AI coworker, with missing-inspection and job-timing findings followed by Slack and RingCentral actions.",
-          caption: "The source concept. This simulation adds Gmail as the discovery system, so the manager starts broad and the open Unit 42 handoff emerges from the inbox.",
+          caption: "The original use-case slide. This is a simulation: the tools and records are illustrative, and no messages are sent.",
         },
+      ],
+      choices: [
+        { label: "📨 Ask for an end-of-day check", say: "How are today's field jobs looking? Anything in my inbox I need to deal with before I sign off?", next: "ep-field-service-discover" },
+        { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
+      ],
+    },
+
+    "ep-field-service-discover": {
+      id: "ep-field-service-discover",
+      title: "Field service · Discover the open handoff",
+      mode: "multi",
+      events: [
         {
           type: "assistant",
-          text:
-            "I'll start broad rather than assume which unit matters: check today's ServiceTitan job board and recent dispatch email, find anything still unresolved, and only then drill into the operational records behind it.",
-        },
-        {
-          type: "system",
-          text: "Seven systems, one conversation: ServiceTitan + Gmail + Geotab + Timesheets + Fuel cards + Slack + RingCentral. All tool names and records in this flow are illustrative; send actions return simulated receipts only.",
+          text: "I'll check the job board and your dispatch email.",
         },
         {
           type: "tool",
@@ -2090,10 +2101,7 @@ window.CONVERSATIONS = {
           summary: "1 unresolved afternoon handoff",
           result: JSON.stringify([{ threadId: D.fieldService.handoffThreadId, subject: "Afternoon handoff — can you check Unit 42?", replied: false }]),
         },
-        {
-          type: "assistant",
-          text: "The job board itself looks ordinary: ten complete, two still in progress. But dispatch left one unresolved handoff, so I'm opening that thread before calling the day clean.",
-        },
+
         {
           type: "tool",
           server: "gmail",
@@ -2103,20 +2111,11 @@ window.CONVERSATIONS = {
           result:
             '{ "from": "Dispatch", "subject": "Afternoon handoff — can you check Unit 42?", "body": "ST-1042 is marked complete, but the technician told us they were still wrapping up. Unit 42’s morning inspection checklist is blank, too. Can you verify both before we close the handoff?", "resolvedReply": false }',
         },
-        {
-          type: "flow",
-          eyebrow: "Discovery moment",
-          title: "The email supplies the job ID the manager did not know to ask for",
-          emailFrom: "From: Dispatch",
-          emailSubject: "Afternoon handoff — can you check Unit 42?",
-          emailBody: "**ST-1042** is marked complete, but the technician said they were still wrapping up. Unit 42's morning inspection checklist is blank, too.",
-          jobId: "ST-1042",
-          branches: ["ServiceTitan · job", "Geotab · truck", "Technician · time + fuel"],
-        },
+
         {
           type: "assistant",
           text:
-            "Ten jobs are marked complete and two are still in progress. One handoff needs your attention: **Unit 42**. Its job is marked complete in ServiceTitan, but dispatch is still waiting for someone to verify the job timing and the morning inspection. I don't see a reply resolving either in the thread.",
+            D.fieldService.jobsComplete + " jobs are marked complete and " + D.fieldService.jobsInProgress + " are still in progress. One email needs your attention: dispatch is waiting on **" + D.fieldService.unit + "**. ServiceTitan says the job is done, but the tech told dispatch they were still wrapping up, and the morning inspection checklist is blank. Nobody's replied yet. Want me to check both?",
         },
       ],
       choices: [
@@ -2132,7 +2131,7 @@ window.CONVERSATIONS = {
       events: [
         {
           type: "assistant",
-          text: "I'll use the job ID from the email first, then resolve its assigned truck and technician references and check the independent records together.",
+          text: "Yep. I'll pull the job from the email and see how it lines up with the truck, timesheet, and fuel records.",
         },
         {
           type: "tool",
@@ -2142,20 +2141,7 @@ window.CONVERSATIONS = {
           summary: D.fieldService.unit + " · " + D.fieldService.technicianId + " · complete at " + D.fieldService.jobCompleted,
           result: JSON.stringify({ jobId: D.fieldService.jobId, unit: D.fieldService.unit, technician: D.fieldService.technicianId, site: D.fieldService.siteId, status: "complete", completedAt: D.fieldService.jobCompleted }),
         },
-        {
-          type: "system",
-          text: "Demo assignment data resolves TECH-07 → EMP-07, DEV-42, CARD-42 and DRIVER-07. The next three independent reads run in parallel.",
-        },
-        {
-          type: "flow",
-          eyebrow: "Evidence fan-out",
-          title: "ST-1042 carries into ServiceTitan, then the assigned references branch into parallel checks",
-          emailFrom: "Handoff source: Gmail",
-          emailSubject: "ST-1042 · Unit 42 · TECH-07 · SITE-18",
-          emailBody: "The handoff provides **ST-1042**. Assignment data resolves the truck, employee, fuel card and driver references without asking the manager to know those IDs.",
-          jobId: "ST-1042",
-          branches: ["DEV-42 → Geotab", "EMP-07 → Timesheets", "CARD-42 → Fuel cards"],
-        },
+
         {
           type: "tool",
           server: "geotab",
@@ -2183,9 +2169,8 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "There's **no completed pre-trip record before the 7:08 AM departure**. That doesn't prove the inspection was skipped.\n\n" +
-            "Geotab also saw the truck near the job site **26 minutes after** ServiceTitan marked the job complete. That's consistent with the technician still wrapping up, but it doesn't establish when the work ended.\n\n" +
-            "The assigned fuel-card charge came after the 7:00 AM clock-in, so there's no obvious timing conflict there.",
+            "The clock-in and fuel charge look fine: the tech clocked in at " + D.fieldService.shiftClockIn + ", and the charge came through at " + D.fieldService.fuelPurchase + ".\n\n" +
+            "I'd keep the handoff open. I couldn't find a pre-trip inspection record before the truck left at " + D.fieldService.departedShop + ". That doesn't mean it was skipped. And the job was marked done at " + D.fieldService.jobCompleted + ", but Geotab still saw the truck near the site at " + D.fieldService.vehicleNearSite + " — " + D.fieldService.reconciliationGapMinutes + " minutes later. The tech may have been wrapping up, but GPS can't tell us when the work actually ended.",
         },
       ],
       choices: [
@@ -2219,18 +2204,8 @@ window.CONVERSATIONS = {
         },
         {
           type: "assistant",
-          text: "Sent in the simulation: the findings went to #dispatch, and the reminder went to Unit 42's assigned driver. The email thread is still open.",
+          text: "Done — I posted the findings in #dispatch and texted the driver to check the inspection when safely parked. I left the email thread open. Both sends were simulated.",
         },
-        {
-          type: "confirm",
-          heading: "✅ Done — follow-ups sent",
-          changes: [
-            "Simulated Slack receipt returned for #dispatch with evidence references",
-            "Simulated RingCentral receipt returned for DRIVER-07",
-            "Gmail handoff thread handoff-42 remains open",
-          ],
-        },
-        { type: "endcard", lines: ["Geotab MCP Connector", "Seven systems. One conversation."] },
       ],
       choices: [
         { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },

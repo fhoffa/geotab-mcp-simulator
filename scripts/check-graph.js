@@ -30,7 +30,6 @@ var VALID_EVENT_TYPES = {
   warehouse: true,
   media: true,
   slide: true,
-  flow: true,
   map: true,
   confirm: true,
 };
@@ -192,8 +191,7 @@ var EVENT_FIELDS = {
   map: { all: ["title", "summary", "layerLabel", "disclosure", "zone", "pins"], req: ["title", "summary"] },
   media: { all: ["caption", "fallbackText"], req: ["caption", "fallbackText"] },
   slide: { all: ["caption", "alt"], req: ["caption", "alt"] },
-  flow: { all: ["eyebrow", "title", "emailFrom", "emailSubject", "emailBody", "jobId", "branches"], req: ["title", "emailSubject", "emailBody", "jobId", "branches"] },
-  confirm: { all: ["heading", "changes"], req: ["changes"] },
+  confirm: { all: ["changes"], req: ["changes"] },
   warehouse: { all: ["compactSubtitle", "note", "stages"], req: ["compactSubtitle", "note"] },
 };
 var CHOICE_FIELDS = ["group", "label", "say"];

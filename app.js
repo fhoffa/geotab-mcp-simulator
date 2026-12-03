@@ -671,7 +671,7 @@
 
   function addConfirmCard(ev) {
     var c = el("div", "confirm-card");
-    c.appendChild(el("div", "cf-head", escapeHtml(ev.heading || tr("confirm.head")) + (ev.simulated !== false ? tr("confirm.simulated") : "")));
+    c.appendChild(el("div", "cf-head", tr("confirm.head") + (ev.simulated !== false ? tr("confirm.simulated") : "")));
     var list = el("ul", "cf-list");
     (ev.changes || []).forEach(function (line) { list.appendChild(el("li", null, escapeHtml(line))); });
     c.appendChild(list);
@@ -1051,26 +1051,6 @@
     scrollDown();
   }
 
-  function addFlow(ev) {
-    var card = el("div", "flow-card");
-    if (ev.eyebrow) card.appendChild(el("div", "flow-eyebrow", escapeHtml(ev.eyebrow)));
-    if (ev.title) card.appendChild(el("div", "flow-title", escapeHtml(ev.title)));
-    var email = el("div", "flow-email");
-    email.appendChild(el("div", "flow-email-from", escapeHtml(ev.emailFrom || "")));
-    email.appendChild(el("div", "flow-email-subject", escapeHtml(ev.emailSubject || "")));
-    email.appendChild(el("div", "flow-email-body", renderMarkdown(ev.emailBody || "")));
-    card.appendChild(email);
-    var pivot = el("div", "flow-pivot");
-    pivot.appendChild(el("span", "flow-job", escapeHtml(ev.jobId || "")));
-    card.appendChild(pivot);
-    var branches = el("div", "flow-branches");
-    (ev.branches || []).forEach(function (branch) {
-      branches.appendChild(el("div", "flow-branch", escapeHtml(branch)));
-    });
-    card.appendChild(branches);
-    chatEl.appendChild(card);
-    scrollDown();
-  }
 
   function showTyping() {
     var row = el("div", "row assistant typing-row");
@@ -1191,11 +1171,6 @@
         await wait(timedDelay("tool"));
         if (myToken !== playToken) return;
         addSlide(ev);
-      } else if (ev.type === "flow") {
-        toolContainer = null;
-        await wait(timedDelay("tool"));
-        if (myToken !== playToken) return;
-        addFlow(ev);
       }
       await wait(timedDelay("gap"));
     }
@@ -1317,7 +1292,6 @@
       else if (ev.type === "endcard") addEndcard(ev.lines || []);
       else if (ev.type === "media") addMedia(ev);
       else if (ev.type === "slide") addSlide(ev);
-      else if (ev.type === "flow") addFlow(ev);
     });
   }
 

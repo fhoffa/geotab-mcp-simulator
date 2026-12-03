@@ -851,32 +851,6 @@ html.i18n-pending body { visibility: hidden; }
 }
 .slide-caption { font-size: 12px; color: var(--ink-soft); margin: 8px 2px 1px; }
 
-/* ------------------------------------------------------------- handoff flow */
-.flow-card {
-  border: 1px solid var(--tool-line);
-  background: var(--tool-bg);
-  border-radius: 12px;
-  padding: 14px;
-  margin: 6px 0;
-  max-width: 100%;
-  box-sizing: border-box;
-  overflow: hidden;
-  animation: rise 0.25s ease both;
-}
-.flow-eyebrow { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.flow-title { color: var(--ink); font-size: 16px; font-weight: 750; margin: 3px 0 10px; }
-.flow-email { border: 1px solid var(--line); border-radius: 9px; background: var(--panel); padding: 11px 12px; }
-.flow-email-from { color: var(--ink-soft); font-size: 11px; font-weight: 700; }
-.flow-email-subject { color: var(--ink); font-size: 13px; font-weight: 750; margin: 3px 0 7px; }
-.flow-email-body { color: var(--ink); font-size: 12.5px; line-height: 1.45; }
-.flow-email-body p { margin: 0; }
-.flow-pivot { display: flex; justify-content: center; padding: 12px 0 8px; position: relative; }
-.flow-pivot::before { content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
-.flow-job { position: relative; z-index: 1; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); padding: 5px 11px; font-size: 12px; font-weight: 800; }
-.flow-branches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.flow-branch { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); padding: 9px 7px; text-align: center; font-size: 11.5px; font-weight: 650; }
-@media (max-width: 600px) { .flow-branches { grid-template-columns: 1fr; } }
-
 /* ------------------------------------------------------------------- tray */
 .tray {
   position: sticky;

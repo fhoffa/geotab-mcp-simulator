@@ -64,8 +64,9 @@ flowchart TD
 
     %% --- Dispatch & cross-tool ---
     hub -->|"🚐 Closest vehicle?"| epD["Ep-Dispatch · Closest available"]
-    hub -->|"📨 What still needs attention?"| epFS["Field service · Discover open handoff"]
-    epFS --> epFSC["Field service · Reconcile Unit 42"]
+    hub -->|"🧩 See what seven tools can do together"| epFS["Field service · Seven systems, one conversation"]
+    epFS -->|"📨 Ask for an end-of-day check"| epFSD["Field service · Discover open handoff"]
+    epFSD --> epFSC["Field service · Reconcile Unit 42"]
     epFSC -->|"send follow-up"| epFSS["Field service · Slack + RingCentral (write)"]
     hub -->|"💼 Salesforce dispute"| ep13["Ep13 · Geotab + Salesforce"]
     hub -->|"📊 Board snapshot"| epX["Ep-Exec · Both fleets snapshot"]
@@ -122,7 +123,7 @@ flowchart TD
     hub -->|"🦆 Build a MotherDuck warehouse"| wh["Warehouse · intro → setup → first load → layering → incremental → operational mirror → quality → costs → answers"]
 ```
 
-## Nodes (113)
+## Nodes (114)
 
 | id | title | database | leads to |
 |---|---|---|---|
@@ -154,7 +155,8 @@ flowchart TD
 | `ep5-answer` | Ep5 · Geotab + Gmail + Calendar | demo_fh4 | `ep5-send`, `ep5-hold` |
 | `ep5-send` | Ep5 · Send the draft | demo_fh4 | `ep9-fleet-06`, `hub`, restart |
 | `ep5-hold` | Ep5 · Hold the email, keep the slot | demo_fh4 | `ep9-fleet-06`, `hub`, restart |
-| `ep-field-service-open` | Field service · Discover the open handoff | — | `ep-field-service-check`, `hub` |
+| `ep-field-service-open` | Field service · Seven systems, one conversation | — | `ep-field-service-discover`, `hub` |
+| `ep-field-service-discover` | Field service · Discover the open handoff | — | `ep-field-service-check`, `hub` |
 | `ep-field-service-check` | Field service · Reconcile Unit 42 | — | `ep-field-service-send`, `hub` |
 | `ep-field-service-send` | Field service · Send the follow-up | — | `hub`, restart |
 | `ep13-salesforce` | Ep13 · Geotab + Salesforce | demo_fh4 | `ep13-close`, `ep13-leaveopen` |
