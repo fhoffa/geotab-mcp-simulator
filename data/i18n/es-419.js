@@ -801,19 +801,42 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-field-service-check": {
-    h: "d64d4b40",
+    h: "b9172955",
     events: [
       { text: "Sí. Voy a buscar el trabajo que menciona el correo y compararlo con los registros del vehículo, del turno y del combustible." },
       { summary: "Unit 42 · TECH-07 · completado a las 2:10 PM" },
       { summary: "Salió a las 7:08 AM · sin registro de inspección · cerca del sitio a las 2:36 PM" },
       { summary: "Entrada a las 7:00 AM" },
       { summary: "Cargo de combustible de Unit 42 a las 8:03 AM" },
-      { text: "La entrada y el cargo de combustible cuadran: el técnico registró su entrada a las 7:00 AM y el cargo aparece a las 8:03 AM.\n\nYo dejaría el pendiente abierto. No encontré un registro de inspección antes de que el vehículo saliera a las 7:08 AM. Eso no significa que no se haya hecho. Y el trabajo se marcó como terminado a las 2:10 PM, pero Geotab todavía ubicó al vehículo cerca del sitio a las 2:36 PM: 26 minutos después. Puede que el técnico aún estuviera terminando, pero el GPS no nos dice a qué hora acabó el trabajo." },
+      { text: "La entrada y el cargo de combustible cuadran: **Timesheets** registra la entrada del técnico a las 7:00 AM y el **registro de la tarjeta de combustible** muestra un cargo en la tarjeta asignada a Unit 42 a las 8:03 AM.\n\nYo dejaría el pendiente abierto. **Geotab** muestra que el vehículo salió a las 7:08 AM y no encontré ahí una inspección previa registrada antes de la salida. Eso no significa que no se haya hecho. **ServiceTitan** marcó ST-1042 como completado a las 2:10 PM, pero **Geotab** todavía ubicó al vehículo cerca del sitio a las 2:36 PM: 26 minutos después. Eso cuadra con lo que oyó despacho, pero el GPS no nos dice a qué hora acabó el trabajo." },
     ],
     choices: [
-      { label: "📤 Enviar el seguimiento", say: "Envía los hallazgos a #dispatch y manda un SMS al conductor asignado a Unit 42 para que verifique la inspección cuando esté estacionado de forma segura." },
+      { label: "📝 Redactar los mensajes", say: "Redacta una nota para despacho y un SMS para el conductor. Quiero ver los dos primero." },
       { label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." },
     ],
+  },
+  "ep-field-service-drafts": {
+    h: "6ea8b44b",
+    events: [{ text: "Esto es lo que enviaría. Todavía no ha salido nada.\n\n**Slack · #dispatch**\n\n> " + window.SAMPLE_DATA.fieldService.slackMessage +
+      "\n\n**SMS por RingCentral · Conductor asignado a Unit 42**\n\n> " + window.SAMPLE_DATA.fieldService.driverMessage }],
+    choices: [
+      { label: "📤 Enviar ambos tal cual", say: "Se ven bien. Envía los dos tal cual." },
+      { label: "💬 Enviar solo por Slack", say: "Envía la nota de Slack, pero todavía no le mandes el SMS al conductor." },
+      { label: "No enviar ninguno", say: "Por ahora no envíes ninguno." },
+    ],
+  },
+  "ep-field-service-slack": {
+    h: "1f0988dd",
+    events: [
+      { summary: "Comprobante simulado · enviado a #dispatch" },
+      { text: "Publicado en #dispatch en la simulación. El SMS al conductor sigue sin enviarse y dejé abierto el hilo de correo." },
+    ],
+    choices: [{ label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." }, { label: "↻ Reiniciar" }],
+  },
+  "ep-field-service-hold": {
+    h: "0688b14c",
+    events: [{ text: "No envié nada. Los dos borradores están aquí en el chat y el hilo de correo sigue abierto." }],
+    choices: [{ label: "📝 Volver a ver los borradores", say: "Muéstrame los borradores otra vez." }, { label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." }],
   },
   "ep-field-service-send": {
     h: "aa8bf7cf",

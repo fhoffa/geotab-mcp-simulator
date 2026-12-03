@@ -39,6 +39,15 @@
  * follows. `D` is that store; `bars()` turns a list of objects into chart bars.
  */
 var D = (typeof window !== "undefined" && window.SAMPLE_DATA) ? window.SAMPLE_DATA : {};
+var fieldServiceSlackSend = {
+  type: "tool",
+  server: "slack",
+  name: "send_message",
+  args: { channel: "dispatch", text: D.fieldService.slackMessage, evidence_refs: [D.fieldService.jobId, D.fieldService.deviceId, D.fieldService.handoffThreadId] },
+  summary: "simulated receipt · sent to #dispatch",
+  write: true,
+  result: '{ "simulated": true, "status": "sent", "channel": "#dispatch", "receipt": "sim-slack-42" }',
+};
 function bars(list, labelKey, valueKey) {
   return (list || []).map(function (o) { return { label: o[labelKey], value: o[valueKey] }; });
 }
@@ -2169,14 +2178,46 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "The clock-in and fuel charge look fine: the tech clocked in at " + D.fieldService.shiftClockIn + ", and the charge came through at " + D.fieldService.fuelPurchase + ".\n\n" +
-            "I'd keep the handoff open. I couldn't find a pre-trip inspection record before the truck left at " + D.fieldService.departedShop + ". That doesn't mean it was skipped. And the job was marked done at " + D.fieldService.jobCompleted + ", but Geotab still saw the truck near the site at " + D.fieldService.vehicleNearSite + " — " + D.fieldService.reconciliationGapMinutes + " minutes later. The tech may have been wrapping up, but GPS can't tell us when the work actually ended.",
+            "The clock-in and fuel charge line up: **Timesheets** shows the tech clocked in at " + D.fieldService.shiftClockIn + ", and the **fuel-card log** shows a charge on Unit 42's assigned card at " + D.fieldService.fuelPurchase + ".\n\n" +
+            "I'd keep the handoff open. **Geotab** shows the truck left at " + D.fieldService.departedShop + ", and I didn't find a completed pre-trip inspection in Geotab before then. That doesn't mean it was skipped. **ServiceTitan** marked " + D.fieldService.jobId + " complete at " + D.fieldService.jobCompleted + ", but **Geotab** still saw the truck near the site at " + D.fieldService.vehicleNearSite + " — " + D.fieldService.reconciliationGapMinutes + " minutes later. That fits what Dispatch heard, but GPS can't tell us when the work actually ended.",
         },
       ],
       choices: [
-        { label: "📤 Send the follow-up", say: "Send the findings to #dispatch, and text Unit 42's assigned driver to verify the inspection when safely parked.", next: "ep-field-service-send" },
+        { label: "📝 Draft the follow-ups", say: "Draft a note for dispatch and a quick text to the driver. Let me see both first.", next: "ep-field-service-drafts" },
         { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
       ],
+    },
+
+    "ep-field-service-drafts": {
+      id: "ep-field-service-drafts",
+      title: "Field service · Review the drafts",
+      mode: "multi",
+      events: [{
+        type: "assistant",
+        text: "Here's what I'd send. Nothing's gone out yet.\n\n**Slack · #dispatch**\n\n> " + D.fieldService.slackMessage +
+          "\n\n**RingCentral SMS · Unit 42's assigned driver**\n\n> " + D.fieldService.driverMessage,
+      }],
+      choices: [
+        { label: "📤 Send both as written", say: "Looks good. Send both as written.", next: "ep-field-service-send" },
+        { label: "💬 Send Slack only", say: "Send the Slack note, but don't text the driver yet.", next: "ep-field-service-slack" },
+        { label: "Keep both unsent", say: "Hold off on both for now.", next: "ep-field-service-hold" },
+      ],
+    },
+
+    "ep-field-service-slack": {
+      id: "ep-field-service-slack",
+      title: "Field service · Send only to dispatch",
+      mode: "multi",
+      events: [fieldServiceSlackSend, { type: "assistant", text: "Posted to #dispatch in the simulation. The driver's text is still unsent, and I left the email thread open." }],
+      choices: [{ label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" }, { label: "↻ Restart", action: "restart" }],
+    },
+
+    "ep-field-service-hold": {
+      id: "ep-field-service-hold",
+      title: "Field service · Keep both drafts unsent",
+      mode: "multi",
+      events: [{ type: "assistant", text: "Nothing sent. Both drafts are here in the chat, and the email thread stays open." }],
+      choices: [{ label: "📝 Review the drafts again", say: "Show me the drafts again.", next: "ep-field-service-drafts" }, { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" }],
     },
 
     "ep-field-service-send": {
@@ -2184,15 +2225,7 @@ window.CONVERSATIONS = {
       title: "Field service · Send the follow-up",
       mode: "multi",
       events: [
-        {
-          type: "tool",
-          server: "slack",
-          name: "send_message",
-          args: { channel: "dispatch", text: D.fieldService.slackMessage, evidence_refs: [D.fieldService.jobId, D.fieldService.deviceId, D.fieldService.handoffThreadId] },
-          summary: "simulated receipt · sent to #dispatch",
-          write: true,
-          result: '{ "simulated": true, "status": "sent", "channel": "#dispatch", "receipt": "sim-slack-42" }',
-        },
+        fieldServiceSlackSend,
         {
           type: "tool",
           server: "ringcentral",

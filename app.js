@@ -474,9 +474,10 @@
       if (/^\s*$/.test(line)) { i++; continue; }
       var h = line.match(/^(#{1,3})\s+(.*)$/);
       if (h) { var lvl = h[1].length; html += "<h" + lvl + ">" + inline(h[2]) + "</h" + lvl + ">"; i++; continue; }
-      if (/^>\s?/.test(line)) {
+      // Lines are HTML-escaped before parsing, so a quote starts with &gt;.
+      if (/^&gt;(?:\s|$)/.test(line)) {
         var quote = [];
-        while (i < lines.length && /^>\s?/.test(lines[i])) { quote.push(lines[i].replace(/^>\s?/, "")); i++; }
+        while (i < lines.length && /^&gt;(?:\s|$)/.test(lines[i])) { quote.push(lines[i].replace(/^&gt;\s?/, "")); i++; }
         html += "<blockquote>" + inline(quote.join(" ")) + "</blockquote>";
         continue;
       }

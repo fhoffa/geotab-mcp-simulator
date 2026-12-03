@@ -254,8 +254,8 @@ window.SAMPLE_DATA = {
     vehicleNearSite: "2:36 PM",
     reconciliationGapMinutes: 26,
     inspectionRecorded: false,
-    slackMessage: "Unit 42 / ST-1042: no pre-trip record found before the 7:08 AM departure. Job marked complete at 2:10 PM; truck observed near the site at 2:36 PM. Please confirm the wrap-up time before closing the handoff.",
-    driverMessage: "Hi, we couldn't find Unit 42's pre-trip inspection record before departure. When safely parked, please confirm whether it was recorded. Thanks.",
+    slackMessage: "Can you confirm the wrap-up time for Unit 42 / ST-1042 before closing the handoff? ServiceTitan shows the job marked complete at 2:10 PM, but Geotab still had the truck near the site at 2:36 PM. I also couldn't find a pre-trip inspection record before the 7:08 AM departure.",
+    driverMessage: "Hi, we couldn't find this morning's pre-trip inspection record for Unit 42. When you're safely parked, could you confirm whether you logged it? Thanks.",
   },
 
   /* ============================== MotherDuck warehouse teaching experience === */
