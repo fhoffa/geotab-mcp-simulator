@@ -2154,10 +2154,20 @@ window.CONVERSATIONS = {
         {
           type: "tool",
           server: "geotab",
-          name: "get_vehicle_activity",
-          args: { device: D.fieldService.deviceId, site: D.fieldService.siteId, date: "today" },
-          summary: "departed " + D.fieldService.departedShop + " · no pre-trip record · near site " + D.fieldService.vehicleNearSite,
-          result: JSON.stringify({ device: D.fieldService.deviceId, leftShopAt: D.fieldService.departedShop, completedPreTripBeforeDeparture: false, observedNearSiteAt: D.fieldService.vehicleNearSite }),
+          name: "Get",
+          args: { database: "demo_fh_vegas4", typeName: "LogRecord", search: { deviceSearch: { id: D.fieldService.deviceId }, fromDate: D.fieldService.geotabFrom, toDate: D.fieldService.geotabTo } },
+          summary: "GPS sample · left shop at " + D.fieldService.departedShop + " · near site at " + D.fieldService.vehicleNearSite,
+          result: JSON.stringify(D.fieldService.gpsSample.map(function (point) {
+            return Object.assign({ device: { id: D.fieldService.deviceId } }, point);
+          }), null, 2),
+        },
+        {
+          type: "tool",
+          server: "geotab",
+          name: "Get",
+          args: { database: "demo_fh_vegas4", typeName: "DVIRLog", search: { deviceSearch: { id: D.fieldService.deviceId }, fromDate: D.fieldService.geotabFrom, toDate: D.fieldService.departureUtc } },
+          summary: "no inspection report returned before departure",
+          result: "[]",
         },
         {
           type: "tool",

@@ -254,6 +254,15 @@ window.SAMPLE_DATA = {
     vehicleNearSite: "2:36 PM",
     reconciliationGapMinutes: 26,
     inspectionRecorded: false,
+    // Fixed demo day; narrated times are Pacific, while Geotab uses UTC.
+    geotabFrom: "2026-12-01T08:00:00Z",
+    geotabTo: "2026-12-01T23:00:00Z",
+    departureUtc: "2026-12-01T15:08:00Z",
+    gpsSample: [
+      { id: "b4201", dateTime: "2026-12-01T15:07:00Z", latitude: 36.18, longitude: -115.16, speed: 0 },
+      { id: "b4202", dateTime: "2026-12-01T15:08:00Z", latitude: 36.181, longitude: -115.16, speed: 21 },
+      { id: "b4203", dateTime: "2026-12-01T22:36:00Z", latitude: 36.171, longitude: -115.139, speed: 0 },
+    ],
     slackMessage: "Can you confirm the wrap-up time for Unit 42 / ST-1042 before closing the handoff? ServiceTitan shows the job marked complete at 2:10 PM, but Geotab still had the truck near the site at 2:36 PM. I also couldn't find a pre-trip inspection record before the 7:08 AM departure.",
     driverMessage: "Hi, we couldn't find this morning's pre-trip inspection record for Unit 42. When you're safely parked, could you confirm whether you logged it? Thanks.",
   },

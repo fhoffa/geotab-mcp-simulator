@@ -801,11 +801,12 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-field-service-check": {
-    h: "b9172955",
+    h: "6090aa74",
     events: [
       { text: "Sí. Voy a buscar el trabajo que menciona el correo y compararlo con los registros del vehículo, del turno y del combustible." },
       { summary: "Unit 42 · TECH-07 · completado a las 2:10 PM" },
-      { summary: "Salió a las 7:08 AM · sin registro de inspección · cerca del sitio a las 2:36 PM" },
+      { summary: "Muestra de GPS · salió a las 7:08 AM · cerca del sitio a las 2:36 PM" },
+      { summary: "No se encontró un informe de inspección antes de la salida" },
       { summary: "Entrada a las 7:00 AM" },
       { summary: "Cargo de combustible de Unit 42 a las 8:03 AM" },
       { text: "La entrada y el cargo de combustible cuadran: **Timesheets** registra la entrada del técnico a las 7:00 AM y el **registro de la tarjeta de combustible** muestra un cargo en la tarjeta asignada a Unit 42 a las 8:03 AM.\n\nYo dejaría el pendiente abierto. **Geotab** muestra que el vehículo salió a las 7:08 AM y no encontré ahí una inspección previa registrada antes de la salida. Eso no significa que no se haya hecho. **ServiceTitan** marcó ST-1042 como completado a las 2:10 PM, pero **Geotab** todavía ubicó al vehículo cerca del sitio a las 2:36 PM: 26 minutos después. Eso cuadra con lo que oyó despacho, pero el GPS no nos dice a qué hora acabó el trabajo." },
