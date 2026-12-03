@@ -39,6 +39,15 @@
  * follows. `D` is that store; `bars()` turns a list of objects into chart bars.
  */
 var D = (typeof window !== "undefined" && window.SAMPLE_DATA) ? window.SAMPLE_DATA : {};
+var fieldServiceSlackSend = {
+  type: "tool",
+  server: "slack",
+  name: "send_message",
+  args: { channel: "dispatch", text: D.fieldService.slackMessage, evidence_refs: [D.fieldService.jobId, D.fieldService.deviceId, D.fieldService.handoffThreadId] },
+  summary: "simulated receipt · sent to #dispatch",
+  write: true,
+  result: '{ "simulated": true, "status": "sent", "channel": "#dispatch", "receipt": "sim-slack-42" }',
+};
 function bars(list, labelKey, valueKey) {
   return (list || []).map(function (o) { return { label: o[labelKey], value: o[valueKey] }; });
 }
@@ -415,6 +424,12 @@ window.CONVERSATIONS = {
             "A job just came in near downtown Las Vegas — which vehicle is closest and actually " +
             "available right now?",
           next: "ep-dispatch",
+        },
+        {
+          group: "🚚 Cross-tool & exec",
+          label: "🧩 See what seven tools can do together",
+          say: "Show me what I can do with Geotab, fuel cards, ServiceTitan, and RingCentral all working together.",
+          next: "ep-field-service-open",
         },
         {
           group: "🚚 Cross-tool & exec",
@@ -2042,6 +2057,200 @@ window.CONVERSATIONS = {
       ],
       choices: [
         { label: "🚐 What kind of van is Demo - 06?", say: "What make and model is Demo - 06?", next: "ep9-fleet-06" },
+        { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
+        { label: "↻ Restart", action: "restart" },
+      ],
+    },
+
+    /* ------------------------------------------ field service · seven systems */
+    "ep-field-service-open": {
+      id: "ep-field-service-open",
+      title: "Field service · Seven systems, one conversation",
+      mode: "multi",
+      events: [
+        {
+          type: "assistant",
+          text: "Let's try it. Say you're about to sign off for the day. Ask me how your field jobs are looking and whether anything in your inbox still needs you.",
+        },
+        {
+          type: "slide",
+          src: "assets/six-systems-one-conversation.jpg",
+          alt: "Customer-inspired field-service slide showing operational records correlated through an AI coworker, with missing-inspection and job-timing findings followed by Slack and RingCentral actions.",
+        },
+      ],
+      choices: [
+        { label: "📨 Ask for an end-of-day check", say: "How are today's field jobs looking? Anything in my inbox I need to deal with before I sign off?", next: "ep-field-service-discover" },
+        { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
+      ],
+    },
+
+    "ep-field-service-discover": {
+      id: "ep-field-service-discover",
+      title: "Field service · Discover the open handoff",
+      mode: "multi",
+      events: [
+        {
+          type: "assistant",
+          text: "I'll check the job board and your dispatch email.",
+        },
+        {
+          type: "tool",
+          server: "servicetitan",
+          name: "list_jobs",
+          args: { date: "today" },
+          summary: D.fieldService.jobsComplete + " complete · " + D.fieldService.jobsInProgress + " in progress",
+          result: JSON.stringify({ complete: D.fieldService.jobsComplete, inProgress: D.fieldService.jobsInProgress }),
+        },
+        {
+          type: "tool",
+          server: "gmail",
+          name: "search_threads",
+          args: { scope: "recent dispatch mail" },
+          summary: "1 unresolved afternoon handoff",
+          result: JSON.stringify([{ threadId: D.fieldService.handoffThreadId, subject: "Afternoon handoff — can you check Unit 42?", replied: false }]),
+        },
+
+        {
+          type: "tool",
+          server: "gmail",
+          name: "get_thread",
+          args: { thread_id: D.fieldService.handoffThreadId },
+          summary: "Unit 42 timing + inspection still need verification",
+          result:
+            '{ "from": "Dispatch", "subject": "Afternoon handoff — can you check Unit 42?", "body": "ST-1042 is marked complete, but the technician told us they were still wrapping up. Unit 42’s morning inspection checklist is blank, too. Can you verify both before we close the handoff?", "resolvedReply": false }',
+        },
+
+        {
+          type: "assistant",
+          text:
+            "**ServiceTitan** shows " + D.fieldService.jobsComplete + " jobs marked complete and " + D.fieldService.jobsInProgress + " still in progress.\n\n" +
+            "In **Gmail**, I found a note from Dispatch: **“Afternoon handoff — can you check " + D.fieldService.unit + "?”** They say the tech was still wrapping up even though " + D.fieldService.jobId + " was marked complete. They also say the morning inspection checklist is blank. I don't see a reply yet. Want me to check what Geotab shows?",
+        },
+      ],
+      choices: [
+        { label: "🔎 Check Unit 42 against the records", say: "Check both. While you're there, see whether the clock-in and fuel charge line up.", next: "ep-field-service-check" },
+        { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
+      ],
+    },
+
+    "ep-field-service-check": {
+      id: "ep-field-service-check",
+      title: "Field service · Reconcile Unit 42",
+      mode: "multi",
+      events: [
+        {
+          type: "assistant",
+          text: "Yep. I'll pull the job from the email and see how it lines up with the truck, timesheet, and fuel records.",
+        },
+        {
+          type: "tool",
+          server: "servicetitan",
+          name: "get_job",
+          args: { job_id: D.fieldService.jobId },
+          summary: D.fieldService.unit + " · " + D.fieldService.technicianId + " · complete at " + D.fieldService.jobCompleted,
+          result: JSON.stringify({ jobId: D.fieldService.jobId, unit: D.fieldService.unit, technician: D.fieldService.technicianId, site: D.fieldService.siteId, status: "complete", completedAt: D.fieldService.jobCompleted }),
+        },
+
+        {
+          type: "tool",
+          server: "geotab",
+          name: "Get",
+          args: { database: "demo_fh_vegas4", typeName: "LogRecord", search: { deviceSearch: { id: D.fieldService.deviceId }, fromDate: D.fieldService.geotabFrom, toDate: D.fieldService.geotabTo } },
+          summary: "GPS sample · left shop at " + D.fieldService.departedShop + " · near site at " + D.fieldService.vehicleNearSite,
+          result: JSON.stringify(D.fieldService.gpsSample.map(function (point) {
+            return Object.assign({ device: { id: D.fieldService.deviceId } }, point);
+          }), null, 2),
+        },
+        {
+          type: "tool",
+          server: "geotab",
+          name: "Get",
+          args: { database: "demo_fh_vegas4", typeName: "DVIRLog", search: { deviceSearch: { id: D.fieldService.deviceId }, fromDate: D.fieldService.geotabFrom, toDate: D.fieldService.departureUtc } },
+          summary: "no inspection report returned before departure",
+          result: "[]",
+        },
+        {
+          type: "tool",
+          server: "timesheets",
+          name: "get_punches",
+          args: { employee: D.fieldService.employeeId, date: "today" },
+          summary: "clocked in at " + D.fieldService.shiftClockIn,
+          result: JSON.stringify({ employee: D.fieldService.employeeId, clockIn: D.fieldService.shiftClockIn }),
+        },
+        {
+          type: "tool",
+          server: "fuel-cards",
+          name: "get_transactions",
+          args: { card: D.fieldService.cardId, date: "today" },
+          summary: "Unit 42 fuel charge at " + D.fieldService.fuelPurchase,
+          result: JSON.stringify({ card: D.fieldService.cardId, assignedUnit: D.fieldService.unit, transactions: [{ type: "fuel", time: D.fieldService.fuelPurchase }] }),
+        },
+        {
+          type: "assistant",
+          text:
+            "The clock-in and fuel charge line up: **Timesheets** shows the tech clocked in at " + D.fieldService.shiftClockIn + ", and the **fuel-card log** shows a charge on Unit 42's assigned card at " + D.fieldService.fuelPurchase + ".\n\n" +
+            "I'd keep the handoff open. **Geotab** shows the truck left at " + D.fieldService.departedShop + ", and I didn't find a completed pre-trip inspection in Geotab before then. That doesn't mean it was skipped. **ServiceTitan** marked " + D.fieldService.jobId + " complete at " + D.fieldService.jobCompleted + ", but **Geotab** still saw the truck near the site at " + D.fieldService.vehicleNearSite + " — " + D.fieldService.reconciliationGapMinutes + " minutes later. That fits what Dispatch heard, but GPS can't tell us when the work actually ended.",
+        },
+      ],
+      choices: [
+        { label: "📝 Draft the follow-ups", say: "Draft a note for dispatch and a quick text to the driver. Let me see both first.", next: "ep-field-service-drafts" },
+        { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
+      ],
+    },
+
+    "ep-field-service-drafts": {
+      id: "ep-field-service-drafts",
+      title: "Field service · Review the drafts",
+      mode: "multi",
+      events: [{
+        type: "assistant",
+        text: "Here's what I'd send. Nothing's gone out yet.\n\n**Slack · #dispatch**\n\n> " + D.fieldService.slackMessage +
+          "\n\n**RingCentral SMS · Unit 42's assigned driver**\n\n> " + D.fieldService.driverMessage,
+      }],
+      choices: [
+        { label: "📤 Send both as written", say: "Looks good. Send both as written.", next: "ep-field-service-send" },
+        { label: "💬 Send Slack only", say: "Send the Slack note, but don't text the driver yet.", next: "ep-field-service-slack" },
+        { label: "Keep both unsent", say: "Hold off on both for now.", next: "ep-field-service-hold" },
+      ],
+    },
+
+    "ep-field-service-slack": {
+      id: "ep-field-service-slack",
+      title: "Field service · Send only to dispatch",
+      mode: "multi",
+      events: [fieldServiceSlackSend, { type: "assistant", text: "Posted to #dispatch. The driver's text is still unsent, and I left the email thread open." }],
+      choices: [{ label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" }, { label: "↻ Restart", action: "restart" }],
+    },
+
+    "ep-field-service-hold": {
+      id: "ep-field-service-hold",
+      title: "Field service · Keep both drafts unsent",
+      mode: "multi",
+      events: [{ type: "assistant", text: "Nothing sent. Both drafts are here in the chat, and the email thread stays open." }],
+      choices: [{ label: "📝 Review the drafts again", say: "Show me the drafts again.", next: "ep-field-service-drafts" }, { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" }],
+    },
+
+    "ep-field-service-send": {
+      id: "ep-field-service-send",
+      title: "Field service · Send the follow-up",
+      mode: "multi",
+      events: [
+        fieldServiceSlackSend,
+        {
+          type: "tool",
+          server: "ringcentral",
+          name: "send_sms",
+          args: { recipient_ref: D.fieldService.driverRef, text: D.fieldService.driverMessage },
+          summary: "simulated receipt · sent to Unit 42's assigned driver",
+          write: true,
+          result: '{ "simulated": true, "status": "sent", "recipient_ref": "DRIVER-07", "receipt": "sim-sms-42" }',
+        },
+        {
+          type: "assistant",
+          text: "Done — I posted the findings in #dispatch and texted the driver to check the inspection when safely parked. I left the email thread open.",
+        },
+      ],
+      choices: [
         { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
         { label: "↻ Restart", action: "restart" },
       ],

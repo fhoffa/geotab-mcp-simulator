@@ -29,6 +29,7 @@ var VALID_EVENT_TYPES = {
   chart: true,
   warehouse: true,
   media: true,
+  slide: true,
   map: true,
   confirm: true,
 };
@@ -189,6 +190,7 @@ var EVENT_FIELDS = {
   chart: { all: ["title", "bars", "columns", "rows", "note"], req: ["title"] },
   map: { all: ["title", "summary", "layerLabel", "disclosure", "zone", "pins"], req: ["title", "summary"] },
   media: { all: ["caption", "fallbackText"], req: ["caption", "fallbackText"] },
+  slide: { all: ["caption", "alt"], req: ["caption", "alt"] },
   confirm: { all: ["changes"], req: ["changes"] },
   warehouse: { all: ["compactSubtitle", "note", "stages"], req: ["compactSubtitle", "note"] },
 };

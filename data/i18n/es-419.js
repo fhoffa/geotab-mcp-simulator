@@ -99,6 +99,7 @@ window.SIM_I18N["es-419"] = {
     "conn.geotab": "Conectado · Geotab",
     "conn.carto": "Conectado · Geotab + CARTO",
     "conn.motherduck": "Conectado · Geotab + MotherDuck",
+    "conn.multi": "Conectado · Siete sistemas",
     "speed.xfast": "muy rápido",
     "speed.realistic": "realista",
     "game.off": "no",
@@ -110,7 +111,7 @@ window.SIM_I18N["es-419"] = {
     "tool.done": "listo",
     "tool.request": "Solicitud",
     "tool.response": "Respuesta",
-    "tool.hint": "☝ Eso es una <strong>llamada a herramienta MCP</strong>: el asistente usa el Model Context Protocol para consultar MyGeotab. Haz clic en la tarjeta para ver la solicitud y la respuesta exactas. Conecta una cuenta real y estas llamadas se ejecutan en vivo contra tu flota.",
+    "tool.hint": "☝ Eso es una <strong>llamada a herramienta MCP</strong>: el asistente usa el Model Context Protocol para trabajar con un sistema conectado. Haz clic en la tarjeta para ver la solicitud y la respuesta exactas. Con conectores reales, estas llamadas se ejecutan en vivo contra los sistemas que autorices.",
     "confirm.head": "✅ Listo: esto cambió en MyGeotab",
     "confirm.simulated": " (simulado)",
     "endcard.foot": "El mismo conector funciona en Microsoft Copilot, ChatGPT, Cursor, Windsurf y otros clientes MCP · geotab.com",
@@ -172,7 +173,7 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "hub": {
-    h: "8b78d3bc",
+    h: "d39c630e",
     events: [
       /*0 assistant*/ { text: "Ya estás conectado. ¿Qué quieres revisar?\n" +
         "\n" +
@@ -260,6 +261,9 @@ window.SIM_I18N["es-419"] = {
       { group: "🚚 Otras herramientas y dirección",
         label: "🚐 ¿Quién está más cerca y libre ahora mismo?",
         say: "Acaba de entrar un trabajo cerca del centro de Las Vegas. ¿Qué vehículo está más cerca y realmente disponible ahora mismo?" },
+      { group: "🚚 Otras herramientas y dirección",
+        label: "🧩 Ver qué pueden hacer siete herramientas juntas",
+        say: "Muéstrame qué puedo hacer con Geotab, las tarjetas de combustible, ServiceTitan y RingCentral trabajando juntos." },
       { group: "🚚 Otras herramientas y dirección",
         label: "💼 Resolver una disputa por entrega tardía (Salesforce)",
         say: "Un cliente está disputando una entrega tardía de ayer y está registrada como un caso abierto en Salesforce. Compara la hora real de llegada de Demo - 12 al sitio del cliente con el caso y registra la prueba en el caso." },
@@ -768,6 +772,82 @@ window.SIM_I18N["es-419"] = {
         say: "¿Qué marca y modelo es Demo - 06?" },
       { label: "↩︎ Preguntar otra cosa",
         say: "Déjame probar otra cosa." },
+      { label: "↻ Reiniciar" },
+    ],
+  },
+  "ep-field-service-open": {
+    h: "a907cda7",
+    events: [
+      { text: "Hagamos la prueba. Imagina que estás por cerrar el día. Pregúntame cómo van tus trabajos de campo y si hay algo en tu bandeja de entrada que todavía requiera tu atención." },
+      { alt: "Diapositiva de servicio de campo que cruza datos operativos y muestra acciones de seguimiento en Slack y RingCentral." },
+    ],
+    choices: [
+      { label: "📨 Pedir una revisión de fin de día", say: "¿Cómo van los trabajos de campo de hoy? ¿Hay algo en mi bandeja que deba atender antes de cerrar el día?" },
+      { label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." },
+    ],
+  },
+  "ep-field-service-discover": {
+    h: "469eb0fa",
+    events: [
+      { text: "Voy a revisar el tablero de trabajos y los correos de despacho." },
+      { summary: "10 completados · 2 en curso" },
+      { summary: "Un correo de despacho pendiente" },
+      { summary: "Falta verificar el horario y la inspección de Unit 42" },
+      { text: "**ServiceTitan** muestra 10 trabajos marcados como completados y 2 todavía en curso.\n\nEn **Gmail** encontré un correo de despacho: **«Relevo de la tarde: ¿puedes revisar Unit 42?»** Dicen que el técnico aún estaba terminando aunque ST-1042 ya figuraba como completado. También dicen que la lista de inspección de la mañana está en blanco. No veo ninguna respuesta todavía. ¿Quieres que revise qué muestra Geotab?" },
+    ],
+    choices: [
+      { label: "🔎 Comparar Unit 42 con los registros", say: "Sí, revisa las dos cosas. Y fíjate si cuadran la hora de entrada y el cargo de combustible." },
+      { label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." },
+    ],
+  },
+  "ep-field-service-check": {
+    h: "6090aa74",
+    events: [
+      { text: "Sí. Voy a buscar el trabajo que menciona el correo y compararlo con los registros del vehículo, del turno y del combustible." },
+      { summary: "Unit 42 · TECH-07 · completado a las 2:10 PM" },
+      { summary: "Muestra de GPS · salió a las 7:08 AM · cerca del sitio a las 2:36 PM" },
+      { summary: "No se encontró un informe de inspección antes de la salida" },
+      { summary: "Entrada a las 7:00 AM" },
+      { summary: "Cargo de combustible de Unit 42 a las 8:03 AM" },
+      { text: "La entrada y el cargo de combustible cuadran: **Timesheets** registra la entrada del técnico a las 7:00 AM y el **registro de la tarjeta de combustible** muestra un cargo en la tarjeta asignada a Unit 42 a las 8:03 AM.\n\nYo dejaría el pendiente abierto. **Geotab** muestra que el vehículo salió a las 7:08 AM y no encontré ahí una inspección previa registrada antes de la salida. Eso no significa que no se haya hecho. **ServiceTitan** marcó ST-1042 como completado a las 2:10 PM, pero **Geotab** todavía ubicó al vehículo cerca del sitio a las 2:36 PM: 26 minutos después. Eso cuadra con lo que oyó despacho, pero el GPS no nos dice a qué hora acabó el trabajo." },
+    ],
+    choices: [
+      { label: "📝 Redactar los mensajes", say: "Redacta una nota para despacho y un SMS para el conductor. Quiero ver los dos primero." },
+      { label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." },
+    ],
+  },
+  "ep-field-service-drafts": {
+    h: "6ea8b44b",
+    events: [{ text: "Esto es lo que enviaría. Todavía no ha salido nada.\n\n**Slack · #dispatch**\n\n> " + window.SAMPLE_DATA.fieldService.slackMessage +
+      "\n\n**SMS por RingCentral · Conductor asignado a Unit 42**\n\n> " + window.SAMPLE_DATA.fieldService.driverMessage }],
+    choices: [
+      { label: "📤 Enviar ambos tal cual", say: "Se ven bien. Envía los dos tal cual." },
+      { label: "💬 Enviar solo por Slack", say: "Envía la nota de Slack, pero todavía no le mandes el SMS al conductor." },
+      { label: "No enviar ninguno", say: "Por ahora no envíes ninguno." },
+    ],
+  },
+  "ep-field-service-slack": {
+    h: "5baad1f8",
+    events: [
+      { summary: "Comprobante simulado · enviado a #dispatch" },
+      { text: "Publicado en #dispatch. El SMS al conductor sigue sin enviarse y dejé abierto el hilo de correo." },
+    ],
+    choices: [{ label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." }, { label: "↻ Reiniciar" }],
+  },
+  "ep-field-service-hold": {
+    h: "0688b14c",
+    events: [{ text: "No envié nada. Los dos borradores están aquí en el chat y el hilo de correo sigue abierto." }],
+    choices: [{ label: "📝 Volver a ver los borradores", say: "Muéstrame los borradores otra vez." }, { label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." }],
+  },
+  "ep-field-service-send": {
+    h: "98183b2a",
+    events: [
+      { summary: "Comprobante simulado · enviado a #dispatch" },
+      { summary: "Comprobante simulado · enviado al conductor asignado de Unit 42" },
+      { text: "Listo: publiqué los hallazgos en #dispatch y le mandé un SMS al conductor para que revise la inspección cuando esté estacionado de forma segura. Dejé abierto el hilo de correo." },
+    ],
+    choices: [
+      { label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." },
       { label: "↻ Reiniciar" },
     ],
   },

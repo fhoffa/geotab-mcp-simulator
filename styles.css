@@ -829,6 +829,28 @@ html.i18n-pending body { visibility: hidden; }
 .media-fallback.show { display: block; }
 .media-caption { font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
 
+/* ------------------------------------------------------------------- slide */
+.slide-card {
+  border: 1px solid var(--tool-line);
+  background: var(--tool-bg);
+  border-radius: 12px;
+  padding: 10px;
+  margin: 6px 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  animation: rise 0.25s ease both;
+}
+.slide-image {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  border-radius: 8px;
+  background: #071a2b;
+}
+.slide-caption { font-size: 12px; color: var(--ink-soft); margin: 8px 2px 1px; }
+
 /* ------------------------------------------------------------------- tray */
 .tray {
   position: sticky;

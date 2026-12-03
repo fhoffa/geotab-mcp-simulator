@@ -24,6 +24,7 @@
     "conn.geotab": "Connected · Geotab",
     "conn.carto": "Connected · Geotab + CARTO",
     "conn.motherduck": "Connected · Geotab + MotherDuck",
+    "conn.multi": "Connected · Seven systems",
     "speed.xfast": "xfast",
     "speed.realistic": "realistic",
     "game.off": "off",
@@ -35,7 +36,7 @@
     "tool.done": "done",
     "tool.request": "Request",
     "tool.response": "Response",
-    "tool.hint": "☝ That's an <strong>MCP tool call</strong> — the assistant using the Model Context Protocol to query MyGeotab. Click the card to see the exact request and response. Connect a real account and these calls run live against your fleet.",
+    "tool.hint": "☝ That's an <strong>MCP tool call</strong> — the assistant using the Model Context Protocol to work with a connected system. Click the card to see the exact request and response. With real connectors, these calls run live against the systems you authorize.",
     "confirm.head": "✅ Done — here's what changed in MyGeotab",
     "confirm.simulated": " (simulated)",
     "endcard.foot": "Same connector works in Microsoft Copilot, ChatGPT, Cursor, Windsurf, and other MCP clients · geotab.com",
@@ -473,9 +474,10 @@
       if (/^\s*$/.test(line)) { i++; continue; }
       var h = line.match(/^(#{1,3})\s+(.*)$/);
       if (h) { var lvl = h[1].length; html += "<h" + lvl + ">" + inline(h[2]) + "</h" + lvl + ">"; i++; continue; }
-      if (/^>\s?/.test(line)) {
+      // Lines are HTML-escaped before parsing, so a quote starts with &gt;.
+      if (/^&gt;(?:\s|$)/.test(line)) {
         var quote = [];
-        while (i < lines.length && /^>\s?/.test(lines[i])) { quote.push(lines[i].replace(/^>\s?/, "")); i++; }
+        while (i < lines.length && /^&gt;(?:\s|$)/.test(lines[i])) { quote.push(lines[i].replace(/^&gt;\s?/, "")); i++; }
         html += "<blockquote>" + inline(quote.join(" ")) + "</blockquote>";
         continue;
       }
@@ -1037,6 +1039,20 @@
     scrollDown();
   }
 
+  function addSlide(ev) {
+    var figure = el("figure", "slide-card");
+    var img = document.createElement("img");
+    img.className = "slide-image";
+    img.src = ev.src;
+    img.alt = ev.alt || "";
+    img.loading = "eager";
+    figure.appendChild(img);
+    if (ev.caption) figure.appendChild(el("figcaption", "slide-caption", escapeHtml(ev.caption)));
+    chatEl.appendChild(figure);
+    scrollDown();
+  }
+
+
   function showTyping() {
     var row = el("div", "row assistant typing-row");
     row.appendChild(el("div", "avatar assistant", ""));
@@ -1082,6 +1098,7 @@
     if (emptyStateEl) { emptyStateEl.remove(); emptyStateEl = null; }
     setConn(id !== "connect");
     if (node.mode === "carto") connEl.textContent = tr("conn.carto");
+    if (node.mode === "multi") connEl.textContent = tr("conn.multi");
     if (node.mode === "warehouse") {
       connEl.textContent = tr("conn.motherduck");
     } else if (motherduckPane) {
@@ -1150,6 +1167,11 @@
         await wait(timedDelay("tool"));
         if (myToken !== playToken) return;
         addMedia(ev);
+      } else if (ev.type === "slide") {
+        toolContainer = null;
+        await wait(timedDelay("tool"));
+        if (myToken !== playToken) return;
+        addSlide(ev);
       }
       await wait(timedDelay("gap"));
     }
@@ -1270,6 +1292,7 @@
       else if (ev.type === "confirm") addConfirmCard(ev);
       else if (ev.type === "endcard") addEndcard(ev.lines || []);
       else if (ev.type === "media") addMedia(ev);
+      else if (ev.type === "slide") addSlide(ev);
     });
   }
 
