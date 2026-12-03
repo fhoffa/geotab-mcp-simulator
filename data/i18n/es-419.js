@@ -826,10 +826,10 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-field-service-slack": {
-    h: "1f0988dd",
+    h: "5baad1f8",
     events: [
       { summary: "Comprobante simulado · enviado a #dispatch" },
-      { text: "Publicado en #dispatch en la simulación. El SMS al conductor sigue sin enviarse y dejé abierto el hilo de correo." },
+      { text: "Publicado en #dispatch. El SMS al conductor sigue sin enviarse y dejé abierto el hilo de correo." },
     ],
     choices: [{ label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." }, { label: "↻ Reiniciar" }],
   },
@@ -839,11 +839,11 @@ window.SIM_I18N["es-419"] = {
     choices: [{ label: "📝 Volver a ver los borradores", say: "Muéstrame los borradores otra vez." }, { label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." }],
   },
   "ep-field-service-send": {
-    h: "aa8bf7cf",
+    h: "98183b2a",
     events: [
       { summary: "Comprobante simulado · enviado a #dispatch" },
       { summary: "Comprobante simulado · enviado al conductor asignado de Unit 42" },
-      { text: "Listo: publiqué los hallazgos en #dispatch y le mandé un SMS al conductor para que revise la inspección cuando esté estacionado de forma segura. Dejé abierto el hilo de correo. Los dos envíos fueron simulados." },
+      { text: "Listo: publiqué los hallazgos en #dispatch y le mandé un SMS al conductor para que revise la inspección cuando esté estacionado de forma segura. Dejé abierto el hilo de correo." },
     ],
     choices: [
       { label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." },

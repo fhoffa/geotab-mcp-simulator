@@ -2208,7 +2208,7 @@ window.CONVERSATIONS = {
       id: "ep-field-service-slack",
       title: "Field service · Send only to dispatch",
       mode: "multi",
-      events: [fieldServiceSlackSend, { type: "assistant", text: "Posted to #dispatch in the simulation. The driver's text is still unsent, and I left the email thread open." }],
+      events: [fieldServiceSlackSend, { type: "assistant", text: "Posted to #dispatch. The driver's text is still unsent, and I left the email thread open." }],
       choices: [{ label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" }, { label: "↻ Restart", action: "restart" }],
     },
 
@@ -2237,7 +2237,7 @@ window.CONVERSATIONS = {
         },
         {
           type: "assistant",
-          text: "Done — I posted the findings in #dispatch and texted the driver to check the inspection when safely parked. I left the email thread open. Both sends were simulated.",
+          text: "Done — I posted the findings in #dispatch and texted the driver to check the inspection when safely parked. I left the email thread open.",
         },
       ],
       choices: [
