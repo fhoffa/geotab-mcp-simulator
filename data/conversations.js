@@ -48,6 +48,9 @@ var fieldServiceSlackSend = {
   write: true,
   result: '{ "simulated": true, "status": "sent", "channel": "#dispatch", "receipt": "sim-slack-42" }',
 };
+var fieldServiceRevisedSlackSend = Object.assign({}, fieldServiceSlackSend, {
+  args: Object.assign({}, fieldServiceSlackSend.args, { text: D.fieldService.revisedSlackMessage }),
+});
 function bars(list, labelKey, valueKey) {
   return (list || []).map(function (o) { return { label: o[labelKey], value: o[valueKey] }; });
 }
@@ -2208,6 +2211,7 @@ window.CONVERSATIONS = {
           "\n\n**RingCentral SMS · Unit 42's assigned driver**\n\n> " + D.fieldService.driverMessage,
       }],
       choices: [
+        { label: "✏️ Revise the tone", say: "Make the Slack note firmer, but keep the text to the driver friendly. I don’t want it to sound like we’re blaming them.", next: "ep-field-service-revised" },
         { label: "📤 Send both as written", say: "Looks good. Send both as written.", next: "ep-field-service-send" },
         { label: "💬 Send Slack only", say: "Send the Slack note, but don't text the driver yet.", next: "ep-field-service-slack" },
         { label: "Keep both unsent", say: "Hold off on both for now.", next: "ep-field-service-hold" },
@@ -2241,6 +2245,64 @@ window.CONVERSATIONS = {
           server: "ringcentral",
           name: "send_sms",
           args: { recipient_ref: D.fieldService.driverRef, text: D.fieldService.driverMessage },
+          summary: "simulated receipt · sent to Unit 42's assigned driver",
+          write: true,
+          result: '{ "simulated": true, "status": "sent", "recipient_ref": "DRIVER-07", "receipt": "sim-sms-42" }',
+        },
+        {
+          type: "assistant",
+          text: "Done — I posted the findings in #dispatch and texted the driver to check the inspection when safely parked. I left the email thread open.",
+        },
+      ],
+      choices: [
+        { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
+        { label: "↻ Restart", action: "restart" },
+      ],
+    },
+
+    "ep-field-service-revised": {
+      id: "ep-field-service-revised",
+      title: "Field service · Review the revised drafts",
+      mode: "multi",
+      events: [{
+        type: "assistant",
+        text: "I made the Slack note more direct and the text more casual. How do these sound?\n\n**Slack · #dispatch**\n\n> " + D.fieldService.revisedSlackMessage +
+          "\n\n**RingCentral SMS · Unit 42's assigned driver**\n\n> " + D.fieldService.revisedDriverMessage,
+      }],
+      choices: [
+        { label: "📤 Send both as written", say: "Looks good. Send both as written.", next: "ep-field-service-revised-send" },
+        { label: "💬 Send Slack only", say: "Send the Slack note, but don't text the driver yet.", next: "ep-field-service-revised-slack" },
+        { label: "Keep both unsent", say: "Hold off on both for now.", next: "ep-field-service-revised-hold" },
+      ],
+    },
+
+    "ep-field-service-revised-slack": {
+      id: "ep-field-service-revised-slack",
+      title: "Field service · Send revised Slack note",
+      mode: "multi",
+      events: [fieldServiceRevisedSlackSend, { type: "assistant", text: "Posted to #dispatch. The driver's text is still unsent, and I left the email thread open." }],
+      choices: [{ label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" }, { label: "↻ Restart", action: "restart" }],
+    },
+
+    "ep-field-service-revised-hold": {
+      id: "ep-field-service-revised-hold",
+      title: "Field service · Keep revised drafts unsent",
+      mode: "multi",
+      events: [{ type: "assistant", text: "Nothing sent. Both drafts are here in the chat, and the email thread stays open." }],
+      choices: [{ label: "📝 Review the drafts again", say: "Show me the drafts again.", next: "ep-field-service-revised" }, { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" }],
+    },
+
+    "ep-field-service-revised-send": {
+      id: "ep-field-service-revised-send",
+      title: "Field service · Send revised follow-ups",
+      mode: "multi",
+      events: [
+        fieldServiceRevisedSlackSend,
+        {
+          type: "tool",
+          server: "ringcentral",
+          name: "send_sms",
+          args: { recipient_ref: D.fieldService.driverRef, text: D.fieldService.revisedDriverMessage },
           summary: "simulated receipt · sent to Unit 42's assigned driver",
           write: true,
           result: '{ "simulated": true, "status": "sent", "recipient_ref": "DRIVER-07", "receipt": "sim-sms-42" }',
