@@ -265,6 +265,8 @@ window.SAMPLE_DATA = {
     ],
     slackMessage: "Can you confirm the wrap-up time for Unit 42 / ST-1042 before closing the handoff? ServiceTitan shows the job marked complete at 2:10 PM, but Geotab still had the truck near the site at 2:36 PM. I also couldn't find a pre-trip inspection record before the 7:08 AM departure.",
     driverMessage: "Hi, we couldn't find this morning's pre-trip inspection record for Unit 42. When you're safely parked, could you confirm whether you logged it? Thanks.",
+    revisedSlackMessage: "Please keep the Unit 42 / ST-1042 handoff open until you confirm the wrap-up time. ServiceTitan marked the job complete at 2:10 PM; Geotab still showed the truck near the site at 2:36 PM. I couldn't find a pre-trip inspection record before the 7:08 AM departure. Please flag any update here.",
+    revisedDriverMessage: "Hey! Quick check when you're safely parked: did you log Unit 42's pre-trip inspection this morning? I couldn't find it on my end. Thanks for checking!",
   },
 
   /* ============================== MotherDuck warehouse teaching experience === */

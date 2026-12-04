@@ -71,6 +71,11 @@ flowchart TD
     epFSDR -->|"send both as written"| epFSS["Field service · Slack + RingCentral (simulated)"]
     epFSDR -->|"send Slack only"| epFSO["Field service · Slack only (simulated)"]
     epFSDR -->|"hold both"| epFSH["Field service · Nothing sent"]
+    epFSDR -->|"revise the tone"| epFSR["Field service · Review revised drafts"]
+    epFSR -->|"send both"| epFSRS["Field service · Send both revisions"]
+    epFSR -->|"send Slack only"| epFSRO["Field service · Send revised Slack note only"]
+    epFSR -->|"hold both"| epFSRH["Field service · Hold revisions"]
+    epFSRH -->|"review again"| epFSR
     hub -->|"💼 Salesforce dispute"| ep13["Ep13 · Geotab + Salesforce"]
     hub -->|"📊 Board snapshot"| epX["Ep-Exec · Both fleets snapshot"]
 
@@ -126,7 +131,7 @@ flowchart TD
     hub -->|"🦆 Build a MotherDuck warehouse"| wh["Warehouse · intro → setup → first load → layering → incremental → operational mirror → quality → costs → answers"]
 ```
 
-## Nodes (117)
+## Nodes (121)
 
 | id | title | database | leads to |
 |---|---|---|---|
@@ -161,10 +166,14 @@ flowchart TD
 | `ep-field-service-open` | Field service · Seven systems, one conversation | — | `ep-field-service-discover`, `hub` |
 | `ep-field-service-discover` | Field service · Discover the open handoff | — | `ep-field-service-check`, `hub` |
 | `ep-field-service-check` | Field service · Reconcile Unit 42 | — | `ep-field-service-drafts`, `hub` |
-| `ep-field-service-drafts` | Field service · Review the drafts | — | `ep-field-service-send`, `ep-field-service-slack`, `ep-field-service-hold` |
+| `ep-field-service-drafts` | Field service · Review the drafts | — | `ep-field-service-revised`, `ep-field-service-send`, `ep-field-service-slack`, `ep-field-service-hold` |
 | `ep-field-service-slack` | Field service · Send only to dispatch | — | `hub`, restart |
 | `ep-field-service-hold` | Field service · Keep both drafts unsent | — | `ep-field-service-drafts`, `hub` |
 | `ep-field-service-send` | Field service · Send the follow-up | — | `hub`, restart |
+| `ep-field-service-revised` | Field service · Review the revised drafts | — | `ep-field-service-revised-send`, `ep-field-service-revised-slack`, `ep-field-service-revised-hold` |
+| `ep-field-service-revised-slack` | Field service · Send revised Slack note | — | `hub`, restart |
+| `ep-field-service-revised-hold` | Field service · Keep revised drafts unsent | — | `ep-field-service-revised`, `hub` |
+| `ep-field-service-revised-send` | Field service · Send revised follow-ups | — | `hub`, restart |
 | `ep13-salesforce` | Ep13 · Geotab + Salesforce | demo_fh4 | `ep13-close`, `ep13-leaveopen` |
 | `ep13-close` | Ep13 · Close the case | demo_fh4 | `ep9-fleet-12`, `hub`, restart |
 | `ep13-leaveopen` | Ep13 · Leave the case open | demo_fh4 | `ep9-fleet-12`, `hub`, restart |

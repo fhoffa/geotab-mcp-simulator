@@ -817,10 +817,11 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-field-service-drafts": {
-    h: "6ea8b44b",
+    h: "f0b68847",
     events: [{ text: "Esto es lo que enviaría. Todavía no ha salido nada.\n\n**Slack · #dispatch**\n\n> " + window.SAMPLE_DATA.fieldService.slackMessage +
       "\n\n**SMS por RingCentral · Conductor asignado a Unit 42**\n\n> " + window.SAMPLE_DATA.fieldService.driverMessage }],
     choices: [
+      { label: "✏️ Ajustar el tono", say: "Haz la nota de Slack más firme, pero mantén un tono amable en el SMS. No quiero que parezca que estamos culpando al conductor." },
       { label: "📤 Enviar ambos tal cual", say: "Se ven bien. Envía los dos tal cual." },
       { label: "💬 Enviar solo por Slack", say: "Envía la nota de Slack, pero todavía no le mandes el SMS al conductor." },
       { label: "No enviar ninguno", say: "Por ahora no envíes ninguno." },
@@ -840,6 +841,41 @@ window.SIM_I18N["es-419"] = {
     choices: [{ label: "📝 Volver a ver los borradores", say: "Muéstrame los borradores otra vez." }, { label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." }],
   },
   "ep-field-service-send": {
+    h: "98183b2a",
+    events: [
+      { summary: "Comprobante simulado · enviado a #dispatch" },
+      { summary: "Comprobante simulado · enviado al conductor asignado de Unit 42" },
+      { text: "Listo: publiqué los hallazgos en #dispatch y le mandé un SMS al conductor para que revise la inspección cuando esté estacionado de forma segura. Dejé abierto el hilo de correo." },
+    ],
+    choices: [
+      { label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." },
+      { label: "↻ Reiniciar" },
+    ],
+  },
+  "ep-field-service-revised": {
+    h: "e67e5713",
+    events: [{ text: "La nota de Slack quedó más directa y el SMS más informal. ¿Cómo los ves?\n\n**Slack · #dispatch**\n\n> " + window.SAMPLE_DATA.fieldService.revisedSlackMessage +
+      "\n\n**SMS por RingCentral · Conductor asignado a Unit 42**\n\n> " + window.SAMPLE_DATA.fieldService.revisedDriverMessage }],
+    choices: [
+      { label: "📤 Enviar ambos tal cual", say: "Se ven bien. Envía los dos tal cual." },
+      { label: "💬 Enviar solo por Slack", say: "Envía la nota de Slack, pero todavía no le mandes el SMS al conductor." },
+      { label: "No enviar ninguno", say: "Por ahora no envíes ninguno." },
+    ],
+  },
+  "ep-field-service-revised-slack": {
+    h: "5baad1f8",
+    events: [
+      { summary: "Comprobante simulado · enviado a #dispatch" },
+      { text: "Publicado en #dispatch. El SMS al conductor sigue sin enviarse y dejé abierto el hilo de correo." },
+    ],
+    choices: [{ label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." }, { label: "↻ Reiniciar" }],
+  },
+  "ep-field-service-revised-hold": {
+    h: "0688b14c",
+    events: [{ text: "No envié nada. Los dos borradores están aquí en el chat y el hilo de correo sigue abierto." }],
+    choices: [{ label: "📝 Volver a ver los borradores", say: "Muéstrame los borradores otra vez." }, { label: "↩︎ Preguntar otra cosa", say: "Déjame probar otra cosa." }],
+  },
+  "ep-field-service-revised-send": {
     h: "98183b2a",
     events: [
       { summary: "Comprobante simulado · enviado a #dispatch" },
