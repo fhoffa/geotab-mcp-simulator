@@ -59,7 +59,7 @@ These are real Geotab behaviours that an assistant gets wrong without context:
   the newest rows up to `resultsLimit` (often 200). The first page can make one
   vehicle look like a lone offender when the issue is fleet-wide. To rank
   vehicles — and to chart them — **aggregate the whole window** (e.g. via
-  Geotab Ace), never the first page.
+  the Geotab data agent, `AskDataAgent`), never the first page.
 - **A clean section is a finding, not a gap.** Zero active faults or zero DVIRs in
   the window is normal for many fleets — report "clean week," never invent data.
 - **Summarize repeating demo data.** Demo databases repeat events on a fixed
@@ -88,8 +88,9 @@ data; this skill deliberately stays asset-level so a routine review never does.
 1. `GetCountOf` `Device` → fleet size.
 2. `GetCountOf` / `Get` `FaultData` (with `fromDate`/`toDate`) → faults.
 3. `Get` `ExceptionEvent` for the window; for the ranking chart, use
-   `GetAceResults` ("top N vehicles by speeding events, last 7 days") — the
-   capped raw list can't be charted honestly.
+   `AskDataAgent` ("top N vehicles by speeding events, last 7 days. Include
+   every device; do not filter on IsTracked.") — the capped raw list can't be
+   charted honestly. Read the SQL it returns before trusting the ranking.
 4. HOS: spot-check `DutyStatusViolation` with a `userSearch` for a few drivers.
 5. `Get` `DVIRLog` for the window.
 6. Trips: bounded `Get` on `Trip`, or describe activity qualitatively.

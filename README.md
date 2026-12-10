@@ -45,7 +45,7 @@ themes** (plus a warehouse-building path — full map in
   your top-3 safety risks with fixes, "where is my fleet leaking money?" (an ROI
   case built live), and a guided **MotherDuck warehouse** build from MCP calls.
 - **🛟 Safety** — riskiest drivers, harsh braking by driver, school-zone speeding,
-  a "why are speeding alerts up?" diagnosis (a capped raw query vs **Geotab Ace**),
+  a "why are speeding alerts up?" diagnosis (a capped raw query vs the **Geotab data agent**),
   and settling a disputed flag with posted road speeds.
 - **🔧 Maintenance** — triage the shop's worklist, overdue service, fault codes by
   severity, unplanned downtime, a root-cause dig on one repeat offender, and a

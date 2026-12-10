@@ -48,7 +48,7 @@ window.SIM_I18N["es-419"] = {
     "settings.speed": "Velocidad:",
     "settings.speedAria": "Velocidad de reproducción",
     "speed.xfastCopy": "Ritmo actual del simulador: lo bastante rápido para demos y recorridos.",
-    "speed.realisticCopy": "Tiempos medidos de API/Ace: las llamadas a la API tardan segundos y Ace puede tardar 30–50 s. Haz clic en la transcripción para adelantar.",
+    "speed.realisticCopy": "Tiempos medidos: las llamadas a la API tardan uno o dos segundos y las preguntas al agente de datos, unos 6–10 s. Haz clic en la transcripción para adelantar.",
     "settings.size": "Tamaño de la conversación",
     "settings.sizeBody": "Agranda la conversación y las sugerencias para compartir pantalla o hacer una demo en un escenario, sin que el encabezado crezca. Úsalo en lugar del zoom del navegador.",
     "settings.sizeAria": "Tamaño de la conversación",
@@ -173,7 +173,7 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "hub": {
-    h: "d39c630e",
+    h: "50abab94",
     events: [
       /*0 assistant*/ { text: "Ya estás conectado. ¿Qué quieres revisar?\n" +
         "\n" +
@@ -208,8 +208,8 @@ window.SIM_I18N["es-419"] = {
         label: "🛣️ ¿De verdad esa vía era tan rápida?",
         say: "Un conductor está disputando una alerta de exceso de velocidad en Demo - 01. Obtén el límite de velocidad señalizado a lo largo de su ruta real para que podamos entrenarlo con hechos, no con recuerdos." },
       { group: "🛟 Seguridad",
-        label: "🤖 Hacerle una pregunta a Geotab Ace",
-        say: "Usando Geotab Ace: ¿qué 5 vehículos tuvieron más eventos de exceso de velocidad en los últimos 7 días, y cuántos cada uno?" },
+        label: "🤖 Preguntarle al agente de datos de Geotab",
+        say: "Pregúntale al agente de datos de Geotab: ¿qué 5 vehículos tuvieron más eventos de exceso de velocidad en los últimos 7 días, y cuántos cada uno?" },
       { group: "🔧 Mantenimiento",
         label: "🔧 Priorizar la lista de trabajo de mantenimiento",
         say: "Tengo un montón de fallas en la flota de España. ¿Están en todas partes o en unos pocos vehículos? Dame una lista de trabajo priorizada para el taller." },
@@ -273,7 +273,7 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep1-answer": {
-    h: "82b6fe8a",
+    h: "4a4dac82",
     events: [
       /*0 assistant*/ { text: "Déjame armar esto, empezando por cuántos vehículos están reportando realmente." },
       /*1 tool*/ null,
@@ -300,20 +300,20 @@ window.SIM_I18N["es-419"] = {
     choices: [
       { label: "📊 Demasiada prosa: grafica el exceso de velocidad",
         say: "Útil, pero la verdad el yo del lunes no va a leer cinco párrafos. Hazlo visual: grafica el exceso de velocidad para ver los vehículos principales de un vistazo." },
-      { label: "🤖 Verificar el exceso de velocidad con Ace",
-        say: "Verifica esa lectura del exceso de velocidad con Geotab Ace." },
+      { label: "🤖 Verificar el exceso de velocidad con el agente de datos",
+        say: "Verifica esa lectura del exceso de velocidad con el agente de datos de Geotab." },
       { label: "↩︎ Preguntar otra cosa",
         say: "Déjame probar otra cosa." },
     ],
   },
   "ep1-shape-viz": {
-    h: "4dc2c555",
+    h: "f83cafd8",
     events: [
       /*0 assistant*/ { text: "Es justo, y este es exactamente el momento de decirlo, mientras todavía le estamos dando forma.\n" +
         "\n" +
-        "Un detalle primero: no voy a graficar la consulta en bruto. Está limitada a las ~200 filas más recientes, así que un gráfico de eso sería solo una versión más bonita de un artefacto de paginación. Voy a pedirle a Ace que agregue toda la semana en toda la flota, y luego grafico el ranking real." },
+        "Un detalle primero: no voy a graficar la consulta en bruto. Está limitada a las ~200 filas más recientes, así que un gráfico de eso sería solo una versión más bonita de un artefacto de paginación. Voy a pedirle al agente de datos que agregue toda la semana en toda la flota, y luego grafico el ranking real." },
       /*1 tool*/ { summary: "agregado de toda la flota → los 5 principales agrupados entre 118–142" },
-      /*2 chart*/ { title: "Top 5 vehículos por eventos de exceso de velocidad · últimos 7 días (vía Ace)" },
+      /*2 chart*/ { title: "Top 5 vehículos por eventos de exceso de velocidad · últimos 7 días (vía agente de datos)" },
       /*3 assistant*/ { text: "Ahí está la imagen, y fíjate que sostiene el argumento que hacía el párrafo. Un solo vehículo malo se vería como una barra larga y luego un precipicio; esto es una meseta, cinco vehículos a unos 20 eventos entre sí. \"Problema de toda la flota, se arregla con política\": ahora de un vistazo en lugar de en una oración.\n" +
         "\n" +
         "(Yo no graficaría el lado de mantenimiento esta semana: todas las barras serían cero. Cuando un gráfico no tiene nada que decir, la frase \"cero fallas activas\" lo dice mejor.)\n" +
@@ -328,12 +328,12 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep1-shape-brief": {
-    h: "e33b5e6b",
+    h: "96b7b46f",
     events: [
       /*0 assistant*/ { text: "Trato hecho. La misma semana, con otra forma; así se ve tu resumen del lunes de ahora en adelante:\n" +
         "\n" +
         "**Camiones limpios, pies pesados: esta semana el exceso de velocidad es un problema de la flota, no de un conductor.**" },
-      /*1 chart*/ { title: "Top 5 vehículos por eventos de exceso de velocidad · últimos 7 días (vía Ace)" },
+      /*1 chart*/ { title: "Top 5 vehículos por eventos de exceso de velocidad · últimos 7 días (vía agente de datos)" },
       /*2 assistant*/ { text: "- Los 50 vehículos reportando, **cero fallas activas**: una semana de mantenimiento realmente limpia.\n" +
         "- **El exceso de velocidad es de toda la flota**: los cinco principales están entre 118 y 142 eventos, nadie se despega. La solución es una política más una alerta en vivo, no una sola conversación.\n" +
         "- **HOS limpio en la revisión por muestreo; DVIR sin registros**: HOS es solo por conductor, así que confirma que los equipos están llenando las inspecciones en vez de suponerlo.\n" +
@@ -356,14 +356,14 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep1-skill": {
-    h: "7840c88e",
+    h: "a486589e",
     events: [
       /*0 tool*/ { summary: "SKILL.md escrito: formato definido (titular → gráfico → 3 viñetas), reglas de fundamentación + sin PII por defecto" },
       /*1 assistant*/ { text: "La empaqueté como geotab-weekly-review; abre la tarjeta de arriba si quieres ver qué contiene. Cada línea se remonta a algo que pasó en esta conversación:\n" +
         "\n" +
         "- El **formato con el gráfico primero** está ahí porque dijiste que el tú del lunes no lee párrafos.\n" +
         "- El **límite de tres viñetas** y la **regla de no nombrar conductores** están ahí porque dijiste que el resumen se reenvía.\n" +
-        "- La regla **\"agrega toda la ventana, nunca hagas un ranking a partir de una lista limitada\"** está ahí porque la consulta en bruto habría contado la historia equivocada antes de que Ace la corrigiera.\n" +
+        "- La regla **\"agrega toda la ventana, nunca hagas un ranking a partir de una lista limitada\"** está ahí porque la consulta en bruto habría contado la historia equivocada antes de que el conteo de toda la semana del agente de datos la corrigiera.\n" +
         "- Además de las trampas que nunca me viste esquivar: el contador de Trip que ignora las fechas, y que HOS es solo por conductor.\n" +
         "\n" +
         "Ponla en las skills compartidas de tu equipo y cualquiera podrá decir \"corre mi revisión semanal\" y obtener exactamente el resumen que definimos: la versión cuidadosa cada vez, sin volver a discutir todo esto.\n" +
@@ -437,20 +437,20 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep2-answer": {
-    h: "1d4697dd",
+    h: "a8e012f7",
     events: [
       /*0 assistant*/ { text: "Primero voy a sacar los eventos de excepción en bruto para ver quién va adelante." },
       /*1 tool*/ { summary: "las 200 más recientes de ~5,645 filas → falsa impresión de 'un caso atípico'" },
-      /*2 assistant*/ { text: "En la consulta en bruto, Demo - 01 y Demo - 02 van muy por delante. Pero eso son solo los 200 eventos más recientes de unos 5,645 esta semana, aproximadamente el 3.5% de los datos. Antes de señalar a una camioneta, voy a pedirle a Ace que agregue toda la semana en toda la flota en lugar de solo la página más reciente." },
+      /*2 assistant*/ { text: "En la consulta en bruto, Demo - 01 y Demo - 02 van muy por delante. Pero eso son solo los 200 eventos más recientes de unos 5,645 esta semana, aproximadamente el 3.5% de los datos. Antes de señalar a una camioneta, voy a pedirle al agente de datos que agregue toda la semana en toda la flota en lugar de solo la página más reciente." },
       /*3 tool*/ { summary: "agregado de toda la flota → los 5 principales agrupados entre 118–142, ninguna camioneta se despega" },
       /*4 assistant*/ { text: "Esto es lo que realmente pasó. Una consulta rápida en bruto solo devuelve los ~200 eventos más recientes, y resulta que esos se concentran en un par de camionetas, lo que hace parecer que Demo - 01 es el problema.\n" +
         "\n" +
-        "No lo es: eso es un artefacto de paginación, no una respuesta. Esas 200 filas son alrededor del 3.5% de los 5,645 eventos de esta semana. Cuando Ace agrega toda la semana en todos los vehículos, Demo - 01 ni siquiera está en primer lugar: es Demo - 16 con 142, luego Demo - 01 con 134, luego 129, 121 y 118. Es una variación real, no un empate, pero nadie se despega como lo haría un verdadero caso atípico (piensa en 2–3 veces el siguiente vehículo, no 1.2 veces).\n" +
+        "No lo es: eso es un artefacto de paginación, no una respuesta. Esas 200 filas son alrededor del 3.5% de los 5,645 eventos de esta semana. Cuando el agente de datos cuenta toda la semana en todos los vehículos, Demo - 01 ni siquiera está en primer lugar: es Demo - 16 con 142, luego Demo - 01 con 134, luego 129, 121 y 118. Es una variación real, no un empate, pero nadie se despega como lo haría un verdadero caso atípico (piensa en 2–3 veces el siguiente vehículo, no 1.2 veces).\n" +
         "\n" +
         "Así que no es una camioneta, es toda la flota. El \"por qué\" no es una persona, es sistémico: rutas compartidas, límites compartidos, expectativas compartidas. Eso requiere otra solución: no una conversación con un conductor, sino un cambio de política más una barrera de control en vivo.\n" +
         "\n" +
         "(Para ser justos, recorrer los 5,645 eventos o simplemente contar bien por vehículo también lo habría detectado; simplemente no debí confiar en la primera página.)" },
-      /*5 chart*/ { title: "Top 5 vehículos por eventos de exceso de velocidad · últimos 7 días (vía Ace)" },
+      /*5 chart*/ { title: "Top 5 vehículos por eventos de exceso de velocidad · últimos 7 días (vía agente de datos)" },
     ],
     choices: [
       { label: "🔔 Configurar una alerta de velocidad para toda la flota",
@@ -943,17 +943,17 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep7-ace": {
-    h: "27f90de4",
+    h: "2fad7900",
     events: [
-      /*0 tool*/ { summary: "respuesta en ranking + gráfico de barras + traza de razonamiento" },
-      /*1 assistant*/ { text: "Ese es Geotab Ace haciendo lo suyo: pregunté en lenguaje natural, sin SQL, y escribió la consulta por su cuenta, la corrió en toda la flota y devolvió una respuesta en ranking, más un gráfico y su razonamiento.\n" +
+      /*0 tool*/ { summary: "SQL generado + 5 filas en ranking + enlace CSV" },
+      /*1 assistant*/ { text: "Ese es el agente de datos de Geotab haciendo lo suyo: pregunté en lenguaje natural, sin SQL, y en unos segundos escribió la consulta por su cuenta, la corrió en toda la flota y devolvió el SQL que ejecutó, las filas en ranking y un enlace al resultado completo en CSV. El gráfico de abajo es mío, hecho con esas filas.\n" +
         "\n" +
         "Pero fíjate en la forma: Demo - 08 se despega con 188, aproximadamente 3 veces el siguiente vehículo, y todos los demás van bajando normalmente después. Es la misma camioneta que ya apareció dos veces en esta revisión por fallas. Yo hablaría un momento con ese conductor antes de que se convierta en un tercer problema, aparentemente sin relación." },
-      /*2 chart*/ { title: "Top 5 vehículos por eventos de exceso de velocidad · últimos 7 días (vía Ace)" },
+      /*2 chart*/ { title: "Top 5 vehículos por eventos de exceso de velocidad · últimos 7 días (vía agente de datos)" },
     ],
     choices: [
-      { label: "🧠 Mostrar el razonamiento de Ace",
-        say: "Muéstrame cómo llegó Ace a eso." },
+      { label: "🧾 Mostrar el SQL que ejecutó",
+        say: "Muéstrame cómo llegó el agente de datos a eso." },
       { label: "🔔 Configurar una alerta de velocidad para toda la flota",
         say: "Configura una alerta por exceder el límite señalizado en toda la flota y envíala a un gerente de flota." },
       { label: "↩︎ Preguntar otra cosa",
@@ -961,16 +961,16 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep7-reasoning": {
-    h: "3b1485a0",
+    h: "5eb624eb",
     events: [
-      /*0 assistant*/ { text: "Ace muestra su trabajo, no solo la respuesta. Esto es lo que devolvió: entendió que querías los cinco vehículos con más eventos de exceso de velocidad en los últimos 7 días, con un conteo para cada uno. Para llegar ahí, recorrió los datos de eventos de la flota en ese periodo, aisló los eventos de exceso de velocidad por vehículo, los contó, los ordenó y devolvió los cinco principales: Demo - 08 con 188, luego 15, 01, 16 y 04, bajando hasta 39.\n" +
+      /*0 assistant*/ { text: "El agente de datos muestra su trabajo en forma de SQL, no solo la respuesta. Entendió tu pregunta como \"los cinco vehículos con más eventos de exceso de velocidad en los últimos 7 días, con un conteo para cada uno\" y ejecutó esto: toma la tabla `Events` (eventos de excepción), se queda con las reglas de exceso de velocidad de los últimos 7 días, une los nombres de los vehículos desde `LatestVehicleMetadata`, cuenta por vehículo, ordena y se queda con cinco: Demo - 08 con 188, luego 15, 01, 16 y 04, bajando hasta 39.\n" +
         "\n" +
-        "Es útil tener ese rastro por si algún número no cuadra y quieres saber exactamente qué contó." },
-      /*1 endcard*/ { lines: ["Conector MCP de Geotab", "Pregunta en lenguaje natural. Ace hace el análisis."] },
+        "Dos hábitos que vale la pena mantener. **Lee el SQL cuando un número no cuadre**: ahí es donde verías la tabla equivocada o un filtro que nunca pediste. Y **di \"incluye todos los dispositivos; no filtres por IsTracked\"** en las preguntas sobre toda la flota, como hice aquí: con sus valores por defecto, el agente tiende a agregar `IsTracked = TRUE`, lo que deja fuera del conteo, sin avisar, a los vehículos no rastreados." },
+      /*1 endcard*/ { lines: ["Conector MCP de Geotab", "Pregunta en lenguaje natural. Lee el SQL que ejecutó."] },
     ],
     choices: [
-      { label: "🔧 Ahora pregúntale a Ace por las fallas",
-        say: "Ahora pregúntale a Ace qué vehículos tienen más fallas esta semana." },
+      { label: "🔧 Ahora pregunta por las fallas",
+        say: "Ahora pregúntale al agente de datos qué vehículos tienen más fallas esta semana." },
       { label: "📋 Correr la revisión semanal completa",
         say: "Ahora dame la revisión semanal completa de la flota." },
       { label: "⚡ Probar otro",
@@ -979,18 +979,18 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep8-maintenance": {
-    h: "13e8eb8e",
+    h: "db4abc08",
     events: [
       /*0 assistant*/ { text: "Primero voy a contar los registros de fallas de esta semana." },
       /*1 tool*/ { summary: "599 registros de fallas esta semana" },
-      /*2 assistant*/ { text: "599 suena a incendios por todas partes. Antes de concluir eso, voy a pedirle a Ace que lo desglose por vehículo: ese número por sí solo no te dice dónde mirar realmente." },
+      /*2 assistant*/ { text: "599 suena a incendios por todas partes. Antes de concluir eso, voy a pedirle al agente de datos que lo desglose por vehículo: ese número por sí solo no te dice dónde mirar realmente." },
       /*3 tool*/ { summary: "un vehículo domina: Demo-08 con 112 de 599" },
       /*4 assistant*/ { text: "599 registros de fallas esta semana suena a un incendio que apagar en todas partes. En realidad no lo es.\n" +
         "\n" +
-        "Cuando Ace lo desglosa por vehículo, una camioneta concentra la mayoría: Demo - 08 registró 112 fallas, aproximadamente 1 de cada 5 del total de la flota. Todo lo demás está en un solo dígito, de 4 a 7 cada uno.\n" +
+        "Cuando el agente de datos lo desglosa por vehículo, una camioneta concentra la mayoría: Demo - 08 registró 112 fallas, aproximadamente 1 de cada 5 del total de la flota. Todo lo demás está en un solo dígito, de 4 a 7 cada uno.\n" +
         "\n" +
         "Así que tu lista de trabajo prácticamente se arma sola: lleva primero a Demo - 08; no son 50 problemas, es básicamente uno. Los otros cuatro pueden esperar. Y como contexto, la flota de Las Vegas tuvo cero fallas activas esta semana, así que esto realmente es específico de esta camioneta y no algo sistémico." },
-      /*5 chart*/ { title: "Top 5 vehículos por registros de fallas · últimos 7 días (vía Ace)" },
+      /*5 chart*/ { title: "Top 5 vehículos por registros de fallas · últimos 7 días (vía agente de datos)" },
     ],
     choices: [
       { label: "🛠️ Convertir esta priorización en una skill reutilizable",
@@ -1406,11 +1406,11 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-safety-risk": {
-    h: "365a3150",
+    h: "bf2ffbf6",
     events: [
       /*0 assistant*/ { text: "Voy a armarte un buen scorecard de seguridad de conductores para la semana; primero confirmo quién va realmente al volante de cada vehículo." },
       /*1 tool*/ { summary: "49 de 50 vehículos tienen un conductor asignado en turno esta semana" },
-      /*2 assistant*/ { text: "Bien: la identificación de conductor está activa, así que puedo atribuir el riesgo a la persona y no solo al vehículo. Ahora puntúo a cada conductor: Ace combina su exceso de velocidad, frenado/aceleración/giro bruscos, cinturón de seguridad y cualquier evento de colisión en una sola puntuación de seguridad ponderada, igual que lo hace el Safety Center de Geotab." },
+      /*2 assistant*/ { text: "Bien: la identificación de conductor está activa, así que puedo atribuir el riesgo a la persona y no solo al vehículo. Ahora puntúo a cada conductor: le pido al agente de datos que combine su exceso de velocidad, frenado/aceleración/giro bruscos, cinturón de seguridad y cualquier evento de colisión en una sola puntuación de seguridad ponderada, igual que lo hace el Safety Center de Geotab; los pesos quedan en el SQL que devuelve, así que puedes revisarlos." },
       /*3 tool*/ { summary: "10 conductores más riesgosos · puntuaciones 47–68 vs. promedio de la flota 78" },
       /*4 assistant*/ { text: "Esta es tu semana. La puntuación de seguridad promedio de la flota es **78** (la referencia de la comunidad Geotab para flotas similares es ~82) y bajó **6% respecto a la semana anterior**, así que la tendencia va en la dirección equivocada, sobre todo por la velocidad.\n" +
         "\n" +
@@ -1825,11 +1825,11 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-agentic-coaching": {
-    h: "8ca14333",
+    h: "e3903f2e",
     events: [
       /*0 system*/ { text: "Este flujo abarca dos conectores: Geotab + Gmail." },
-      /*1 assistant*/ { text: "La lista útil de coaching no es \"todos los que excedieron la velocidad\": eso es un problema de política, no de coaching. Es el puñado de personas cuyo riesgo es *individual* y específico. Voy a sacar a esos conductores con lo único concreto que cada uno debería escuchar." },
-      /*2 tool*/ { summary: "3 conductores marcados para coaching 1:1, cada uno con un dato específico" },
+      /*1 assistant*/ { text: "La lista útil de coaching no es \"todos los que excedieron la velocidad\": eso es un problema de política, no de coaching. Es el puñado de personas cuyo riesgo es *individual* y específico. Voy a sacar los datos detrás de las puntuaciones más bajas y luego elijo lo único concreto que cada conductor debería escuchar." },
+      /*2 tool*/ { summary: "las 3 puntuaciones más bajas · los datos específicos detrás de cada una" },
       /*3 assistant*/ { text: "Tres conductores, tres conversaciones distintas: redacto una nota con la que tu gerente directo pueda actuar de inmediato, un párrafo específico y justo para cada uno. La dejo en Borradores, sin enviarla." },
       /*4 tool*/ { summary: "Borrador guardado (NO enviado)" },
       /*5 assistant*/ { text: "El borrador está guardado, no enviado: abre la tarjeta de arriba para leerlo. Cada conductor recibe un párrafo específico, respaldado con evidencia y con un enfoque justo: los eventos de cinturón y de zona escolar de Marcus van primero porque no son negociables; la nota de Tina relaciona su hábito con el combustible para que no sea solo un regaño; y la de Sam señala explícitamente que su problema es en parte la ruta, no solo él.\n" +
@@ -1863,14 +1863,14 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "warehouse-intro": {
-    h: "439e4fc5",
+    h: "f40e8be3",
     events: [
       /*0 system*/ { text: "Partimos de un servidor MCP de Geotab ya conectado y una cuenta MotherDuck Lite." },
       /*1 assistant*/ { text: "**¿Esto siquiera es buena idea? Sí, en cuanto tus preguntas se vuelven más grandes que una sola llamada a la API.**\n" +
         "\n" +
         "El conector MCP en vivo es excelente para preguntas puntuales sobre el estado actual. Un almacén de datos es para las analíticas: **combinar viajes + fallas + excepciones + GPS**, cruzar todo eso **con tus propios datos** (tarjetas de combustible, ERP de mantenimiento, nómina, clima), agregar **toda la flota a la vez**, segmentar por grupo o tipo de vehículo y, claro, también tendencias en el tiempo. Las haces **una y otra vez y a bajo costo** sin volver a jalar datos de la API en vivo, sobre datos que **son tuyos y controlas**, así que puedes colgar de ahí dashboards, resúmenes programados y skills de agentes. El conector es la capa de acceso; MotherDuck es la capa de memoria duradera. (Si prefieres la ruta probada y sin MCP, el **MyGeotab API Adapter** de código abierto de Geotab lleva años replicando datos de flota en Postgres/SQL Server; pregunta *“¿Esto es lo que recomienda Geotab?”* abajo.)\n" +
         "\n" +
-        "Esta es la parte genuinamente interesante: **el asistente orquesta todo el pipeline con llamadas MCP**: sin servicio ETL, sin Airflow, sin código de pegamento. Le pide los datos a Geotab (MCP) y le dice a MotherDuck (MCP) que los cargue, transforme y programe. Extraer, cargar, transformar, refrescar: todo son simples llamadas a herramientas en este chat. Geotab Ace incluso devuelve una **URL de CSV firmada** que MotherDuck lee *directamente*, así que nunca se descarga nada.\n" +
+        "Esta es la parte genuinamente interesante: **el asistente orquesta todo el pipeline con llamadas MCP**: sin servicio ETL, sin Airflow, sin código de pegamento. Le pide los datos a Geotab (MCP) y le dice a MotherDuck (MCP) que los cargue, transforme y programe. Extraer, cargar, transformar, refrescar: todo son simples llamadas a herramientas en este chat. El agente de datos de Geotab (`AskDataAgent`) incluso devuelve una **URL de CSV firmada** con cada respuesta, y MotherDuck la lee *directamente*, así que nunca se descarga nada.\n" +
         "\n" +
         "Y elegimos **MotherDuck precisamente por su nivel gratuito**: una flota de 50 vehículos cuesta **$0** durante años, así que puedes montar todo esto sin una conversación de presupuesto.\n" +
         "\n" +
@@ -1911,12 +1911,12 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "warehouse-what-is": {
-    h: "0e463fdf",
+    h: "02781e42",
     events: [
       /*0 assistant*/ { text: "**MotherDuck** es un almacén de datos analítico serverless construido sobre **DuckDB**, el motor SQL en proceso y veloz. Obtienes la velocidad de DuckDB con almacenamiento en la nube, colaboración y escala, además de un nivel gratuito generoso, así que un almacén de flota como el que vamos a construir puede empezar en **$0**.\n" +
         "\n" +
         "Por qué encaja específicamente con este flujo de Geotab:\n" +
-        "- Puede leer *directamente* las **URL de CSV firmadas** que devuelve Geotab Ace (`read_csv_auto('https://…')`), sin descarga ni servicio ETL aparte.\n" +
+        "- Puede leer *directamente* las **URL de CSV firmadas** que devuelve el agente de datos de Geotab (`read_csv_auto('https://…')`), sin descarga ni servicio ETL aparte.\n" +
         "- Habla **SQL de DuckDB** estándar (funciones de ventana, `DISTINCT ON`, `QUALIFY`, espacial + H3), así que las transformaciones bronze/silver/gold son solo SQL.\n" +
         "- Las herramientas `query` / `query_rw` que el asistente llama aquí son la interfaz MCP real de MotherDuck: lo que ves es lo que ejecutarías.\n" +
         "\n" +
@@ -1932,11 +1932,11 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "warehouse-setup": {
-    h: "7c3f7b4d",
+    h: "fa044386",
     events: [
-      /*0 assistant*/ { text: "Voy a pedirle a Geotab Ace filas GPS crudas con columnas exactas. Sin dashboard, sin resumen. La respuesta incluye una URL de CSV firmada que MotherDuck puede leer directamente." },
+      /*0 assistant*/ { text: "Voy a pedirle al agente de datos de Geotab filas GPS crudas con columnas exactas. Sin dashboard, sin resumen, y le diré que no filtre por `IsTracked` ni `GpsValid`, porque con sus valores por defecto recorta la flota. La respuesta es pequeña: el SQL que ejecutó, una vista previa de 20 filas, el conteo de filas y una URL de CSV firmada que MotherDuck puede leer directamente." },
       /*1 tool*/ { summary: "URL de CSV firmada devuelta · 157,419 filas GPS" },
-      /*2 assistant*/ { text: "Listo: Ace devolvió **157,419 filas** como un CSV firmado (la URL vence en ~24 h). Todavía no se guarda nada. ¿Quieres que lo cargue directo en una tabla de MotherDuck?" },
+      /*2 assistant*/ { text: "Listo: el agente reporta **157,419 filas** en un solo CSV firmado (la URL vence en ~24 h). Revisé el SQL que ejecutó: `FROM GpsLogs`, las siete columnas que pedí, sin filtros extra. Todavía no se guarda nada. ¿Quieres que lo cargue directo en una tabla de MotherDuck?" },
       /*3 warehouse*/ { compactSubtitle: "gps_points listo",
         note: "Este es el puente más simple: un resultado grande en CSV firmado se puede leer directamente en MotherDuck.",
         stages: [{ name: "Base de datos" }] },
@@ -1949,10 +1949,10 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "warehouse-first-load": {
-    h: "77e245bf",
+    h: "5121500e",
     events: [
       /*0 assistant*/ { text: "Ahora creo **una tabla** llamada `gps_points` y dejo que MotherDuck lea directamente la URL de CSV firmada. Sin descarga en Python, sin archivo local, sin servicio ETL: solo llamadas MCP." },
-      /*1 tool*/ { summary: "gps_points creada a partir del CSV de Ace" },
+      /*1 tool*/ { summary: "gps_points creada a partir del CSV del agente de datos" },
       /*2 tool*/ { summary: "la tabla se puede consultar" },
       /*3 assistant*/ { text: "Listo: `gps_points` contiene las 157,419 filas y la consulta de prueba las devuelve. Fíjate en que las columnas llegaron como cadenas de texto crudas; eso es lo primero que vamos a arreglar." },
       /*4 warehouse*/ { compactSubtitle: "gps_points cargada",
@@ -1967,12 +1967,12 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "warehouse-layering": {
-    h: "fe548b6f",
+    h: "b70177cf",
     events: [
       /*0 assistant*/ { text: "Sigo la [skill geotab-motherduck-warehouse](https://github.com/fhoffa/geotab-vibe-guide/blob/main/skills/geotab-motherduck-warehouse/SKILL.md) que me indicaste. La carga en una sola tabla funcionó, pero aparecen tres problemas en cuanto la vuelves a correr mañana:\n" +
         "\n" +
-        "- La URL de CSV firmada vence, así que necesitas una copia duradera de exactamente lo que devolvió Ace.\n" +
-        "- Ace puede solapar segundos en los límites y a veces cambia sus decisiones de SQL, así que las cargas repetidas necesitan deduplicación y procedencia.\n" +
+        "- La URL de CSV firmada vence, así que necesitas una copia duradera de exactamente lo que devolvió el agente de datos.\n" +
+        "- El agente escribe SQL nuevo en cada llamada, y sus decisiones cambian (ventana hacia atrás, columna de timestamp, un filtro agregado), así que las cargas repetidas necesitan deduplicación y procedencia.\n" +
         "- Las columnas del CSV crudo son cadenas de texto; la analítica necesita timestamps tipados, números y claves estables.\n" +
         "\n" +
         "Así que refactorizamos la tabla simple `gps_points` en capas: **bronze** guarda las filas crudas y reproducibles, **silver** está tipada y deduplicada, y **gold** es la tabla lista para el negocio." },
@@ -1989,16 +1989,16 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "warehouse-incremental": {
-    h: "6776b756",
+    h: "68dfe6b4",
     events: [
-      /*0 assistant*/ { text: "Ahora puedo correr la versión diaria de forma segura: le pido a MotherDuck la marca de agua de silver, le paso ese timestamp a Ace, dejo el nuevo CSV en bronze y luego inserto en silver solo las filas más recientes que la marca de agua.\n" +
+      /*0 assistant*/ { text: "Ahora puedo correr la versión diaria de forma segura: le pido a MotherDuck la marca de agua de silver, le paso ese timestamp al agente de datos, dejo el nuevo CSV en bronze y luego inserto en silver solo las filas más recientes que la marca de agua.\n" +
         "\n" +
-        "En este paso es donde rinden las capas anteriores: **Ace solo respeta los límites de subsegundo hasta el segundo**, así que el solapamiento es normal, y **lee el SQL devuelto cada vez** antes de cargar, porque Ace puede inyectar predicados." },
+        "En este paso es donde rinden las capas anteriores: el agente escribe SQL nuevo en cada llamada, así que **lee el SQL devuelto cada vez** antes de cargar (puede agregar un filtro que no pediste o cambiar de columna de timestamp), **revisa `row_count`** contra lo que se carga, y deja que la deduplicación por clave natural absorba cualquier solapamiento en la marca de agua." },
       /*1 tool*/ { summary: "marca de agua encontrada" },
       /*2 tool*/ { summary: "CSV incremental devuelto" },
       /*3 tool*/ { summary: "lote incremental confirmado" },
       /*4 warehouse*/ { compactSubtitle: "Refresco incremental",
-        note: "En una implementación real esto se vuelve un trabajo programado: marca de agua → prompt a Ace → anexar a bronze → derivar silver → controles de calidad → refrescar gold." },
+        note: "En una implementación real esto se vuelve un trabajo programado: marca de agua → prompt al agente de datos → anexar a bronze → derivar silver → controles de calidad → refrescar gold." },
       /*5 assistant*/ { text: "Este es el ciclo de refresco duradero, no la meta: marca de agua → extraer → anexar a bronze → derivar silver → controles de calidad → refrescar gold.\n" +
         "\n" +
         "A partir de aquí puedes seguir construyendo: ¿quieres que agregue el resto del almacén operativo (viajes, fallas, estado, excepciones y las dimensiones que los decodifican)?" },
@@ -2018,17 +2018,22 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "warehouse-operational": {
-    h: "afb4f1fb",
+    h: "574e1aea",
     events: [
-      /*0 assistant*/ { text: "Exacto: el GPS demuestra que la tubería funciona, pero un almacén operativo también necesita las otras superficies de Geotab. La regla práctica de la skill es simple: **hechos con timestamp vía Ace hacia bronze**, y **listas de consulta vía Get hacia dimensiones**.\n" +
+      /*0 assistant*/ { text: "Exacto: el GPS demuestra que la tubería funciona, pero un almacén operativo también necesita las otras superficies de Geotab. La regla práctica de la skill es simple: **hechos con timestamp vía el agente de datos hacia bronze**, y **listas de consulta vía Get hacia dimensiones**.\n" +
         "\n" +
-        "Así que agregamos viajes, asignaciones de conductores, datos de estado/motor, eventos de excepción de seguridad y fallas como hechos. Luego agregamos usuarios/conductores, reglas, diagnósticos, grupos y zonas como dimensiones para que las filas de hechos sean legibles. El conductor es una trampa de Geotab: no existe el typeName `Driver`; los conductores son filas de `User` donde `isDriver=true`." },
+        "Así que agregamos viajes, datos de estado/motor, eventos de excepción de seguridad y fallas como hechos: una pregunta al agente de datos por tabla, porque cada llamada devuelve exactamente un conjunto de resultados (pueden correr en paralelo). **StatusData es la grande**: la llamada a la herramienta del agente se corta a los 60 segundos aproximadamente, así que la extraigo un día por llamada. Las asignaciones de conductores (`DriverChange`) y las listas de consulta (usuarios/conductores, reglas, diagnósticos, grupos y zonas) vienen de la API exacta `Get` para que las filas de hechos sean legibles. El conductor es una trampa de Geotab: no existe el typeName `Driver`; los conductores son filas de `User` donde `isDriver=true`." },
       /*1 tool*/ { summary: "52 tipos de entidad disponibles" },
-      /*2 tool*/ { summary: "5 extracciones masivas de hechos en cola" },
-      /*3 tool*/ { summary: "instantáneas de dimensiones devueltas" },
-      /*4 tool*/ { summary: "espejo operativo cargado" },
-      /*5 assistant*/ { text: "Cargado: el almacén ahora tiene **6 familias de hechos y 6 dimensiones**. El panel de arriba las muestra todas; los hechos ya se pueden unir con nombres legibles a través de las dimensiones." },
-      /*6 warehouse*/ { compactSubtitle: "Espejo operativo",
+      /*2 tool*/ { summary: "CSV de viajes · 8,412 filas" },
+      /*3 tool*/ { summary: "CSV de status_data · día 1 de 3 · 641,302 filas" },
+      /*4 tool*/ { summary: "CSV de status_data · día 2 de 3 · 637,915 filas" },
+      /*5 tool*/ { summary: "CSV de status_data · día 3 de 3 · 620,783 filas" },
+      /*6 tool*/ { summary: "CSV de exception_events · 42,806 filas" },
+      /*7 tool*/ { summary: "CSV de fault_data · 4,918 filas" },
+      /*8 tool*/ { summary: "instantáneas de dimensiones + cambios de conductor devueltos" },
+      /*9 tool*/ { summary: "espejo operativo cargado" },
+      /*10 assistant*/ { text: "Cargado: el almacén ahora tiene **6 familias de hechos y 6 dimensiones**. El panel de arriba las muestra todas; los hechos ya se pueden unir con nombres legibles a través de las dimensiones." },
+      /*11 warehouse*/ { compactSubtitle: "Espejo operativo",
         note: "Cargado, pero estos viajes entraron en modo de solo anexar como el GPS, y eso todavía no es seguro: mira lo que la redivisión de mañana les hace a estas filas.",
         stages: [null, { notes: [null, null, null, null, null, null, "el padrón completo de la flota (vía Get)", "los conductores son Users con isDriver=true", null, null, null, null] }, null] },
     ],
@@ -2085,16 +2090,16 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "warehouse-quality": {
-    h: "19ff24b2",
+    h: "cc10752a",
     events: [
       /*0 assistant*/ { text: "Antes de programar esto, decide qué cuenta como confiable. Los controles no buscan que cada vehículo y cada conductor aparezca en cada tabla de hechos; buscan huecos que no podemos explicar.\n" +
         "\n" +
-        "Ejemplos: los vehículos estacionados pueden no tener GPS/viajes hoy aunque `dim_device` siga listando toda la flota. Los viajes sin conductor asignado deben quedar explícitos como `UnknownDriverId`, no desaparecer del reporte. También conservamos dos advertencias **semánticas** que salen de leer el SQL que devolvió Ace (Ace agregó un filtro `Speed != 0` a un prompt de estado, y eligió una tabla de origen distinta para dos prompts de viajes equivalentes), porque esa deriva nunca aparece como una fila mala, solo como una forma equivocada." },
+        "Ejemplos: los vehículos estacionados pueden no tener GPS/viajes hoy aunque `dim_device` siga listando toda la flota. Los viajes sin conductor asignado deben quedar explícitos como `UnknownDriverId`, no desaparecer del reporte. También conservamos dos advertencias **semánticas** que salen de leer el SQL que devolvió el agente de datos (agregó un filtro `GpsValid = 1` a un prompt de GPS crudo, y respondió un prompt de \"lecturas del motor\" desde el catálogo `Diagnostic` en lugar de `StatusData`), porque esa deriva nunca aparece como una fila mala, solo como una forma equivocada." },
       /*1 tool*/ { summary: "batería de calidad: una fila por control, distinto de cero = investigar" },
       /*2 tool*/ { summary: "tablas de confianza creadas + las 2 advertencias semánticas guardadas" },
       /*3 assistant*/ { text: "Los controles están listos: todo pasa excepto la **cobertura de conductores en 88%** (el resto son `UnknownDriverId`, conservados de forma explícita), más las **2 advertencias semánticas** registradas para revisión. Todas las tablas de confianza viven ahora junto a los datos." },
       /*4 warehouse*/ { compactSubtitle: "Controles de calidad",
-        note: "Esto también enseña por qué el SQL que devuelve Ace es una ventaja: te permite detectar la deriva semántica antes de que los datos se conviertan en la verdad del negocio.",
+        note: "Esto también enseña por qué el SQL que devuelve el agente de datos es una ventaja: te permite detectar la deriva semántica antes de que los datos se conviertan en la verdad del negocio.",
         stages: [null,
           { notes: [null, null, null, null, null, null, null, null, null, null, null, null, "control de confianza", "control de confianza", "control de confianza", "control de confianza"] },
           { notes: [null, null, null, null, "50 retirados · 51 redivididos"] }] },
@@ -2175,13 +2180,13 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "warehouse-freshness": {
-    h: "6e2f4f43",
+    h: "a96465fa",
     events: [
       /*0 assistant*/ { text: "Pregunta justa, y es la diferencia arquitectónica honesta entre esta ruta y el adapter propio de Geotab.\n" +
         "\n" +
         "El MyGeotab API Adapter se sincroniza con **`GetFeed`**: una API oficial que devuelve un **cursor de versión** por tipo de entidad, así que el servicio puede consultar cada pocos segundos (configurable hasta 2 s) y nunca perder ni volver a traer una fila, incluso tras reinicios. **El conector MCP no expone `GetFeed`**: la skill auditó las 20 herramientas MCP y ninguna acepta un token de feed.\n" +
         "\n" +
-        "Así que este almacén usa el sustituto compatible con MCP: **marca de agua + deduplicación por clave natural**. Pide las filas más recientes que el último timestamp ya guardado y deja que la deduplicación absorba el solapamiento en los límites (recuerda: Ace solo respeta los límites hasta el segundo). Es la misma idea que un cursor de feed, reconstruida con lo que MCP sí ofrece.\n" +
+        "Así que este almacén usa el sustituto compatible con MCP: **marca de agua + deduplicación por clave natural**. Pide las filas más recientes que el último timestamp ya guardado y deja que la deduplicación absorba cualquier solapamiento en el límite (un seguro barato: el agente escribe su propio `WHERE` en cada llamada). Es la misma idea que un cursor de feed, reconstruida con lo que MCP sí ofrece.\n" +
         "\n" +
         "Lo que gana y lo que cuesta ese intercambio:\n" +
         "- **Cadencia:** este almacén se refresca cuando corre un agente, bajo demanda o con un calendario, normalmente de minutos a diario. El adapter es un servicio 24/7 que se refresca en segundos.\n" +
@@ -2202,17 +2207,17 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "warehouse-backfill": {
-    h: "736408fe",
+    h: "1a21de3e",
     events: [
       /*0 assistant*/ { text: "En esa pregunta se esconden dos problemas distintos: **darte cuenta de que vas atrasado** y **ponerte al día de forma segura**. La mayoría solo piensa en el segundo.\n" +
         "\n" +
         "Darte cuenta es trabajo del propio almacén. El adapter registra cursores por servicio en una tabla de salud; el nuestro es una vista: por cada tabla de hechos, la hora del evento más reciente, el retraso respecto a ahora y la última carga:" },
       /*1 tool*/ { summary: "una sola vista responde '¿hay algo atrasado?'" },
-      /*2 assistant*/ { text: "Ahí está: **`status_data` va 3.2 horas atrasada** y nada dio error. La extracción de estado de ayer devolvió *exactamente* el límite de página, y el ciclo trató una página llena como 'terminado'. Esa es la trampa para la que existe la heurística de ritmo del adapter:\n" +
+      /*2 assistant*/ { text: "Ahí está: **`status_data` va 3.2 horas atrasada** y nada dio error. La última ejecución programada le pidió al agente de datos una ventana de estado demasiado amplia, la llamada llegó al tiempo límite de ~60 segundos del agente, y el trabajo registró la falla como 'sin filas nuevas' y siguió de largo. Esa es la trampa para la que existe la heurística de ritmo del adapter, reconstruida para esta herramienta:\n" +
         "\n" +
-        "**Si la extracción de una ventana devuelve filas hasta el límite superior, o llena el límite de página, sigues atrasado: vuelve a extraer de inmediato. Solo una ventana parcial significa que estás al día.** Sin adivinar, sin esperas fijas." },
-      /*3 tool*/ { summary: "puesta al día al ritmo de la regla de parada" },
-      /*4 assistant*/ { text: "Al día en tres ventanas, y el resultado parcial de la tercera es la *prueba* de que estamos al día: el ciclo se gana su propia condición de parada.\n" +
+        "**Una ventana está terminada solo cuando su timestamp más reciente llega al final que pediste. Un tiempo agotado, un error o `row_count: 0` en una ventana con actividad significan que sigues atrasado, nunca 'nada nuevo'.** Mantén las ventanas de StatusData en un día o menos por llamada, reintenta una vez si se agota el tiempo y luego divide la ventana a la mitad. Sin adivinar, sin esperas fijas." },
+      /*3 tool*/ { summary: "ventana de 3.2 h en una llamada · el timestamp máximo llega al límite pedido" },
+      /*4 assistant*/ { text: "Al día en una llamada: 3.2 horas de lecturas de estado está muy por debajo del límite de un día, `row_count` coincide con el CSV y la lectura más reciente llega al final de la ventana que pedí: esa es la *prueba* de que estamos al día, así que el ciclo se gana su propia condición de parada.\n" +
         "\n" +
         "Una regla operativa más del adapter, que la impone con una protección por nombre de máquina; nosotros la adoptamos como disciplina: **un solo escritor por almacén**. Dos sesiones de agente refrescando las mismas tablas intercalarán cargas y se corromperán mutuamente las marcas de agua. Una sesión es dueña del refresco; todo lo demás solo lee." },
       /*5 warehouse*/ { compactSubtitle: "Salud + puesta al día",
@@ -2318,11 +2323,11 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-roi": {
-    h: "fc8e4fa5",
+    h: "9c45b9ba",
     events: [
       /*0 system*/ { text: "Cruzando seguridad, combustible, ralentí y mantenimiento para totalizar la oportunidad recuperable…" },
       /*1 assistant*/ { text: "Preguntaste a dónde se va el dinero: déjame totalizar la oportunidad *recuperable* en todo lo que hemos revisado, manteniendo cada número conservador. Un caso de ROI que exagera se desarma en la sala, así que uso el extremo bajo de cada rango." },
-      /*2 tool*/ { summary: "≈ $75,500 / año capturables (~$1,510 por vehículo) en 4 palancas" },
+      /*2 tool*/ { summary: "datos de 12 meses para el modelo de ahorro · $498k en combustible · 17.3 vs 18.6 mpg" },
       /*3 assistant*/ { text: "Aquí está el dinero, totalizado para la flota de Las Vegas: unos **$75,500 al año recuperables, aproximadamente $1,510 por vehículo**:\n" +
         "\n" +
         "- **Exceso de velocidad → combustible: ~$33,000.** Un 6–8% de una factura de combustible de ~$498k/año, cerrando la brecha entre tus 17.3 mpg y el rendimiento nominal. *Solución: la regla de límite señalizado en toda la flota + alerta.*\n" +

@@ -27,7 +27,7 @@ flowchart TD
     hub -->|"🚦 Riskiest drivers?"| epSR["Safety · Driver safety scorecard"]
     hub -->|"🛑 Harsh braking by driver"| epSH["Safety · Harsh braking by driver"]
     hub -->|"🏫 School-zone speeding?"| epSS["Safety · School zones"]
-    hub -->|"🤖 Ask Geotab Ace"| ep7["Ep7 · Ask Geotab Ace"]
+    hub -->|"🤖 Ask the Geotab data agent"| ep7["Ep7 · Ask the Geotab data agent"]
     epSH -->|"map the worst driver"| epSHs["Safety · Harsh-braking hotspot"]
     epSS -->|"make it enforceable"| epSSc["Safety · School-zone alert (write)"]
 
@@ -177,8 +177,8 @@ flowchart TD
 | `ep13-salesforce` | Ep13 · Geotab + Salesforce | demo_fh4 | `ep13-close`, `ep13-leaveopen` |
 | `ep13-close` | Ep13 · Close the case | demo_fh4 | `ep9-fleet-12`, `hub`, restart |
 | `ep13-leaveopen` | Ep13 · Leave the case open | demo_fh4 | `ep9-fleet-12`, `hub`, restart |
-| `ep7-ace` | Ep7 · Ask Geotab Ace | demo_fh_vegas4 | `ep7-reasoning`, `ep2-action`, `hub` |
-| `ep7-reasoning` | Ep7 · Ace reasoning | demo_fh_vegas4 | `ep8-maintenance`, `ep1-answer`, `hub`, restart |
+| `ep7-ace` | Ep7 · Ask the Geotab data agent | demo_fh_vegas4 | `ep7-reasoning`, `ep2-action`, `hub` |
+| `ep7-reasoning` | Ep7 · The SQL behind the answer | demo_fh_vegas4 | `ep8-maintenance`, `ep1-answer`, `hub`, restart |
 | `ep8-maintenance` | Ep8 · Triage the worklist | demo_fh4 | `ep-maint-skill`, `ep9-fleet-08`, `ep12-investigate`, `ep5-answer`, `hub` |
 | `ep9-fleet-08` | Ep9 · What is Demo - 08 | demo_fh4 | `ep12-investigate`, `ep5-answer`, `ep9-fleet`, `hub` |
 | `ep9-fleet-06` | Ep9 · What is Demo - 06 | demo_fh4 | `ep9-fleet`, `hub`, restart |
@@ -281,7 +281,7 @@ CARTO TODOs:
 - Native-speaker review of the CARTO Spanish (es-419 and es-ES).
 
 The **Safety / Maintenance / Operations / Agentic** scenarios are anchored to
-the live demo accounts (API + Ace) — fleet sizes, vehicle mix, the fleet-wide
+the live demo accounts (API + natural-language queries) — fleet sizes, vehicle mix, the fleet-wide
 speeding pattern, and the Sprinter fault cluster are all real — but the demo
 databases are sparse (no driver assignments, only speeding exceptions, only
 GO-device faults). Since these scenarios are meant to show what a **real,

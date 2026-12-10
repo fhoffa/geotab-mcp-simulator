@@ -55,6 +55,61 @@ function bars(list, labelKey, valueKey) {
   return (list || []).map(function (o) { return { label: o[labelKey], value: o[valueKey] }; });
 }
 
+/* ------------------------------------------- Geotab data agent (AskDataAgent)
+ * The MyGeotab MCP's natural-language tool. Mechanics mirror the real tool as
+ * measured in the vibe guide (skills/geotab-motherduck-warehouse/references/
+ * DATA_AGENT_TO_CSV.md):
+ *   args     { database, prompt, delegation_context? }. Stateless: no chat id,
+ *            each call stands alone (a follow-up restates the ask in full).
+ *   returns  one small JSON envelope: the BigQuery SQL it generated and ran,
+ *            a preview of up to 20 rows, the full row_count, a signed CSV link
+ *            (data_uri, one file, valid 24 h), a turn_id and a freshness verdict.
+ *            No prose answer, chart or reasoning: the assistant reads the rows
+ *            and the SQL and writes the answer itself.
+ *   timing   ≈ 6–10 s for an aggregate question; the tool call times out at
+ *            ~60 s, so big raw pulls are bounded windows (StatusData ≤ 1 day).
+ * The agent adds default filters on its own (IsTracked = TRUE on fleet-wide
+ * asks), so whole-fleet prompts say "do not filter on IsTracked".
+ * o: { database, prompt, summary, sql, preview:[rows], rowCount?, freshness?,
+ *      delegation_context?, bulk? }. `bulk: true` marks a raw-row export (the
+ *      realistic-speed profile gives those longer). */
+var AGENT_NOTRACK = " Include every device; do not filter on IsTracked.";
+function agentUuid(seed) {
+  // deterministic fake UUID for the signed-URL path (fictional, stable per prompt)
+  var h = 2166136261, out = "";
+  for (var i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619) >>> 0;
+  for (var j = 0; out.length < 32; j++) {
+    h = Math.imul(h ^ (j + 1), 16777619) >>> 0;
+    out += ("0000000" + h.toString(16)).slice(-8);
+  }
+  return out.slice(0, 8) + "-" + out.slice(8, 12) + "-4" + out.slice(13, 16) + "-a" + out.slice(17, 20) + "-" + out.slice(20, 32);
+}
+function agentResult(o) {
+  var rows = o.preview || [];
+  var count = o.rowCount != null ? o.rowCount : rows.length;
+  var shown = rows.map(function (r) { return "    " + JSON.stringify(r); });
+  if (count > rows.length && rows.length < 20) shown.push("    … (" + (Math.min(count, 20) - rows.length) + " more preview rows)");
+  return (
+    "{\n" +
+    '  "status": "success",\n' +
+    '  "sql": ' + JSON.stringify(o.sql) + ",\n" +
+    '  "data_preview": [\n' + shown.join(",\n") + "\n  ],\n" +
+    '  "row_count": ' + count + ",\n" +
+    '  "data_uri": "https://storage.googleapis.com/ace-cli-sessions-prod-eu/query-results/' + agentUuid(o.prompt + "\n" + o.summary) +
+    '/turn_0.csv?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Expires=86400&X-Goog-Signature=…",\n' +
+    '  "turn_id": 0,\n' +
+    '  "freshness": ' + JSON.stringify(o.freshness || { status: "fresh" }) + "\n" +
+    "}"
+  );
+}
+function dataAgent(o) {
+  var args = { database: o.database, prompt: o.prompt };
+  if (o.delegation_context) args.delegation_context = o.delegation_context;
+  var ev = { type: "tool", server: "geotab", name: "AskDataAgent", args: args, summary: o.summary, result: agentResult(o) };
+  if (o.bulk) ev.bulk = true;
+  return ev;
+}
+
 /* The CARTO path's maps are the assistant's renders of this session's results
  * (assets/carto-*.webp, one shared framing); `cartoMap` adds the chrome and
  * labels points from D.carto by their x/y. opts: layer (chip text), source
@@ -300,8 +355,8 @@ window.CONVERSATIONS = {
         },
         {
           group: "🛟 Safety",
-          label: "🤖 Ask Geotab Ace a question",
-          say: "Using Geotab Ace — which 5 vehicles had the most speeding events in the last 7 days, and how many each?",
+          label: "🤖 Ask the Geotab data agent",
+          say: "Ask the Geotab data agent: which 5 vehicles had the most speeding events in the last 7 days, and how many each?",
           next: "ep7-ace",
         },
 
@@ -498,7 +553,7 @@ window.CONVERSATIONS = {
             '[\n  { "rule": "RulePostedSpeedingId", "device": "b1", "activeFrom": "…" },\n' +
             '  { "rule": "RulePostedSpeedingId", "device": "b2", "activeFrom": "…" },\n' +
             '  …\n]\n' +
-            '// the whole-fleet aggregate (via Ace) shows the top vehicles clustered 118–142 — no runaway outlier',
+            '// the whole-fleet aggregate (via the data agent) shows the top vehicles clustered 118–142 — no runaway outlier',
         },
         {
           type: "assistant",
@@ -543,7 +598,7 @@ window.CONVERSATIONS = {
             "so I can see the top vehicles at a glance.",
           next: "ep1-shape-viz",
         },
-        { label: "🤖 Double-check the speeding with Ace", say: "Double-check that speeding read with Geotab Ace.", next: "ep7-ace" },
+        { label: "🤖 Double-check the speeding with the data agent", say: "Double-check that speeding read with the Geotab data agent.", next: "ep7-ace" },
         { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
       ],
     },
@@ -563,21 +618,25 @@ window.CONVERSATIONS = {
           text:
             "Fair — and this is exactly the moment to say so, while we're still shaping the thing.\n\n" +
             "One catch first: I won't chart the raw pull. It's capped at the newest ~200 rows, so a chart of it " +
-            "would just be a prettier version of a paging artifact. Let me have Ace aggregate the whole week " +
+            "would just be a prettier version of a paging artifact. Let me have the data agent aggregate the whole week " +
             "across the whole fleet, then chart the real ranking.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: { database: "demo_fh_vegas4", prompt: "Top 5 vehicles by speeding events, last 7 days?", new_chat: true },
+        dataAgent({
+          database: "demo_fh_vegas4",
+          prompt: "Top 5 vehicles by speeding events, last 7 days?" + AGENT_NOTRACK,
           summary: "whole-fleet aggregate → top 5 cluster 118–142",
-          result:
-            '{ "answer": "1. Demo-16: 142  2. Demo-01: 134  3. Demo-08: 129  4. Demo-15: 121  5. Demo-04: 118" }',
-        },
+          sql: "SELECT m.DeviceName, COUNT(*) AS speeding_events FROM Events e LEFT JOIN LatestVehicleMetadata m ON e.DeviceId = m.DeviceId WHERE e.RuleName LIKE '%Speeding%' AND e.UTC_ActiveFrom >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY) GROUP BY m.DeviceName ORDER BY speeding_events DESC LIMIT 5",
+          preview: [
+            { DeviceName: "Demo - 16", speeding_events: 142 },
+            { DeviceName: "Demo - 01", speeding_events: 134 },
+            { DeviceName: "Demo - 08", speeding_events: 129 },
+            { DeviceName: "Demo - 15", speeding_events: 121 },
+            { DeviceName: "Demo - 04", speeding_events: 118 },
+          ],
+        }),
         {
           type: "chart",
-          title: "Top 5 vehicles by speeding events · last 7 days (via Ace)",
+          title: "Top 5 vehicles by speeding events · last 7 days (via data agent)",
           bars: [
             { label: "Demo - 16", value: 142 },
             { label: "Demo - 01", value: 134 },
@@ -621,7 +680,7 @@ window.CONVERSATIONS = {
         },
         {
           type: "chart",
-          title: "Top 5 vehicles by speeding events · last 7 days (via Ace)",
+          title: "Top 5 vehicles by speeding events · last 7 days (via data agent)",
           bars: [
             { label: "Demo - 16", value: 142 },
             { label: "Demo - 01", value: 134 },
@@ -709,7 +768,7 @@ window.CONVERSATIONS = {
             "## Grounding rules (avoid these traps)\n" +
             "- Never report a raw Trip count — GetCountOf on Trip ignores the date window.\n" +
             "- HOS is per-driver — DutyStatusViolation needs a userSearch; treat as a spot-check.\n" +
-            "- Don't infer outliers from a capped ExceptionEvent list — aggregate the whole window (e.g. via Ace).\n" +
+            "- Don't infer outliers from a capped ExceptionEvent list — aggregate the whole window (e.g. via AskDataAgent).\n" +
             "- A clean section is a finding, not a gap — report \"clean week,\" never invent data.\n" +
             "- Summarize repeating demo data — report counts, don't dump raw rows.\n\n" +
             "## No-PII default\n" +
@@ -717,7 +776,7 @@ window.CONVERSATIONS = {
             "- Watch the name field itself — some device names encode a person; fall back to make/model + a non-identifying id.\n" +
             "- Never return emails, phone numbers, employee numbers, or per-person location histories.\n\n" +
             "## Suggested tool flow\n" +
-            "GetCountOf Device → Get/GetCountOf FaultData → GetAceResults to rank exceptions for the chart → " +
+            "GetCountOf Device → Get/GetCountOf FaultData → AskDataAgent to rank exceptions for the chart → " +
             "spot-check DutyStatusViolation → Get DVIRLog → bounded Get Trip.\n\n" +
             "(~100 lines total — this is the trimmed preview.)",
         },
@@ -730,7 +789,7 @@ window.CONVERSATIONS = {
             "- The **three-bullet cap** and the **no-driver-names rule** are in there because you said the brief " +
             "gets forwarded.\n" +
             "- The **\"aggregate the whole window, never rank from a capped list\"** rule is in there because the " +
-            "raw pull would have told the wrong story before Ace corrected it.\n" +
+            "raw pull would have told the wrong story before the data agent's whole-week count corrected it.\n" +
             "- Plus the traps you never saw me dodge: the Trip counter that ignores dates, HOS being per-driver only.\n\n" +
             "Drop it in your team's shared skills and anyone can just say \"run my weekly review\" and get exactly " +
             "the brief we shaped — the careful version every time, without re-litigating any of this first.\n\n" +
@@ -787,14 +846,14 @@ window.CONVERSATIONS = {
             "## Grounding rules (avoid these traps)\n" +
             "- Score is weighted, not a raw tally — severity outweighs volume (a driver with fewer but severe events can outrank a high-count one). Say so.\n" +
             "- A tight cluster within a few points = a systemic problem (shared routes/limits), not bad actors → policy + live alert, not 10 chats.\n" +
-            "- Don't infer outliers from a capped ExceptionEvent page — aggregate the whole window (e.g. via Ace).\n" +
+            "- Don't infer outliers from a capped ExceptionEvent page — aggregate the whole window (e.g. via AskDataAgent).\n" +
             "- Map severe events before blaming a driver — a single-corner cluster is a route problem.\n" +
             "- A clean week is a finding, not a gap.\n\n" +
             "## No-PII default\n" +
             "- Attribute to the driver only where Driver ID is on AND the viewer has permission; otherwise use device names.\n" +
             "- Never return emails, phone numbers, employee numbers, or per-person location histories.\n\n" +
             "## Suggested tool flow\n" +
-            "Get DriverChange (who's driving) → GetAceResults to rank by weighted score → " +
+            "Get DriverChange (who's driving) → AskDataAgent to rank by weighted score → " +
             "Get ExceptionEvent for the per-type breakdown → map severe events for any single-driver spike.\n\n" +
             "## Output style\n" +
             "Plain language, manager-ready. Lead with the read, not the table. No jargon, no raw JSON, no PII.\n\n" +
@@ -860,7 +919,7 @@ window.CONVERSATIONS = {
             "- Never return emails, phone numbers, or employee numbers.\n\n" +
             "## Suggested tool flow\n" +
             "GetCountOf FaultData → Get FaultData (redStopLamp, amberWarningLamp) → group by device → " +
-            "GetAceResults for overdue reminders vs odometer → ExecuteMultiCall to book the criticals.\n\n" +
+            "AskDataAgent for overdue reminders vs odometer → ExecuteMultiCall to book the criticals.\n\n" +
             "## Output style\n" +
             "Plain language, shop-ready. Lead with what comes off the road today. No raw JSON, no PII.\n\n" +
             "(96 lines total — trimmed preview.)",
@@ -922,7 +981,7 @@ window.CONVERSATIONS = {
             "## No-PII default\n" +
             "- Aggregate figures only; name drivers only with permission, and never in a doc headed upstairs.\n\n" +
             "## Suggested tool flow\n" +
-            "GetAceResults fuel by type → safety scorecard (collision risk) → maintenance/downtime → " +
+            "AskDataAgent fuel by type → safety scorecard (collision risk) → maintenance/downtime → " +
             "idling hours → sum conservatively, then draft the one-pager.\n\n" +
             "## Output style\n" +
             "Board-ready: headline number, four levers, one recommendation, caveats. No jargon, no PII.\n\n" +
@@ -972,25 +1031,29 @@ window.CONVERSATIONS = {
           type: "assistant",
           text:
             "On the raw pull, Demo - 01 and Demo - 02 are way out in front. But that's only the newest 200 of about " +
-            "5,645 events this week — roughly 3.5% of the data. Before I point a finger at a van, let me have Ace " +
+            "5,645 events this week — roughly 3.5% of the data. Before I point a finger at a van, let me have the data agent " +
             "aggregate the whole week across the whole fleet instead of just the most recent page.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: { database: "demo_fh_vegas4", prompt: "Top 5 vehicles by speeding events, last 7 days?", new_chat: true },
+        dataAgent({
+          database: "demo_fh_vegas4",
+          prompt: "Top 5 vehicles by speeding events, last 7 days?" + AGENT_NOTRACK,
           summary: "whole-fleet aggregate → top 5 cluster 118–142, no van running away with it",
-          result:
-            '{ "answer": "1. Demo-16: 142  2. Demo-01: 134  3. Demo-08: 129  4. Demo-15: 121  5. Demo-04: 118" }',
-        },
+          sql: "SELECT m.DeviceName, COUNT(*) AS speeding_events FROM Events e LEFT JOIN LatestVehicleMetadata m ON e.DeviceId = m.DeviceId WHERE e.RuleName LIKE '%Speeding%' AND e.UTC_ActiveFrom >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY) GROUP BY m.DeviceName ORDER BY speeding_events DESC LIMIT 5",
+          preview: [
+            { DeviceName: "Demo - 16", speeding_events: 142 },
+            { DeviceName: "Demo - 01", speeding_events: 134 },
+            { DeviceName: "Demo - 08", speeding_events: 129 },
+            { DeviceName: "Demo - 15", speeding_events: 121 },
+            { DeviceName: "Demo - 04", speeding_events: 118 },
+          ],
+        }),
         {
           type: "assistant",
           text:
             "So here's what actually happened. A quick raw pull only returns the newest ~200 events, and those " +
             "happen to cluster on a couple of vans, which makes it look like Demo - 01 is the problem.\n\n" +
             "It isn't — that's a paging artifact, not an answer. Those 200 rows are about 3.5% of the 5,645 events " +
-            "this week. Once Ace aggregates the whole week across every vehicle, Demo - 01 isn't even in first place: " +
+            "this week. Once the data agent counts the whole week across every vehicle, Demo - 01 isn't even in first place: " +
             "it's Demo - 16 at 142, then Demo - 01 at 134, then 129, 121, and 118. That's real variance, not a tie — " +
             "but nobody's running away with it the way an actual outlier would (think 2–3x the next vehicle, not 1.2x).\n\n" +
             "So it's not one van, it's fleet-wide. The \"why\" isn't a person, it's systemic — shared routes, shared " +
@@ -1001,7 +1064,7 @@ window.CONVERSATIONS = {
         },
         {
           type: "chart",
-          title: "Top 5 vehicles by speeding events · last 7 days (via Ace)",
+          title: "Top 5 vehicles by speeding events · last 7 days (via data agent)",
           bars: [
             { label: "Demo - 16", value: 142 },
             { label: "Demo - 01", value: 134 },
@@ -2441,39 +2504,38 @@ window.CONVERSATIONS = {
       ],
     },
 
-    /* --------------------------------------------------------------- ep7 · Ace */
+    /* ---------------------------------------------------- ep7 · the data agent */
     "ep7-ace": {
       id: "ep7-ace",
-      title: "Ep7 · Ask Geotab Ace",
+      title: "Ep7 · Ask the Geotab data agent",
       db: "demo_fh_vegas4",
       events: [
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: {
-            database: "demo_fh_vegas4",
-            prompt: "Which 5 vehicles had the most speeding events in the last 7 days, and how many each?",
-            new_chat: true,
-          },
-          summary: "ranked answer + bar chart + reasoning trace",
-          result:
-            '{\n  "answer": "1. Demo - 08: 188\\n2. Demo - 15: 61\\n3. Demo - 01: 54\\n4. Demo - 16: 47\\n5. Demo - 04: 39",\n' +
-            '  "chart": { "type": "bar", "title": "Top 5 Vehicles by Number of Speeding Events" },\n' +
-            '  "reasoning": "Outcome / Understanding / Process …"\n}',
-        },
+        dataAgent({
+          database: "demo_fh_vegas4",
+          prompt: "Which 5 vehicles had the most speeding events in the last 7 days, and how many each?" + AGENT_NOTRACK,
+          summary: "generated SQL + 5 ranked rows + CSV link",
+          sql: "SELECT m.DeviceName, COUNT(*) AS speeding_events FROM Events e LEFT JOIN LatestVehicleMetadata m ON e.DeviceId = m.DeviceId WHERE e.RuleName LIKE '%Speeding%' AND e.UTC_ActiveFrom >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY) GROUP BY m.DeviceName ORDER BY speeding_events DESC LIMIT 5",
+          preview: [
+            { DeviceName: "Demo - 08", speeding_events: 188 },
+            { DeviceName: "Demo - 15", speeding_events: 61 },
+            { DeviceName: "Demo - 01", speeding_events: 54 },
+            { DeviceName: "Demo - 16", speeding_events: 47 },
+            { DeviceName: "Demo - 04", speeding_events: 39 },
+          ],
+        }),
         {
           type: "assistant",
           text:
-            "That's Geotab Ace doing its thing — I asked in plain English, no SQL, and it wrote the query itself, " +
-            "ran it across the whole fleet, and handed back a ranked answer plus a chart and its reasoning.\n\n" +
+            "That's the Geotab data agent doing its thing — I asked in plain English, no SQL, and in a few seconds it " +
+            "wrote the query itself, ran it across the whole fleet, and handed back the SQL it ran, the ranked rows, " +
+            "and a link to the full result as a CSV. The chart below is mine, drawn from those rows.\n\n" +
             "Look at the shape of it though: Demo - 08 is running away with it at 188, roughly 3x the next vehicle, " +
             "and everyone else trails off normally after that. That's the same van that's already come up twice this " +
             "review for faults. I'd have a quick word with that driver before it turns into a third, seemingly unrelated, problem.",
         },
         {
           type: "chart",
-          title: "Top 5 vehicles by speeding events · last 7 days (via Ace)",
+          title: "Top 5 vehicles by speeding events · last 7 days (via data agent)",
           bars: [
             { label: "Demo - 08", value: 188 },
             { label: "Demo - 15", value: 61 },
@@ -2484,7 +2546,7 @@ window.CONVERSATIONS = {
         },
       ],
       choices: [
-        { label: "🧠 Show Ace's reasoning", say: "Show me how Ace got there.", next: "ep7-reasoning" },
+        { label: "🧾 Show the SQL it ran", say: "Show me how the data agent got there.", next: "ep7-reasoning" },
         { label: "🔔 Set a fleet-wide speed alert", say: "Set up a posted-speed alert across the fleet and send it to one fleet manager.", next: "ep2-action" },
         { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
       ],
@@ -2492,22 +2554,26 @@ window.CONVERSATIONS = {
 
     "ep7-reasoning": {
       id: "ep7-reasoning",
-      title: "Ep7 · Ace reasoning",
+      title: "Ep7 · The SQL behind the answer",
       db: "demo_fh_vegas4",
       events: [
         {
           type: "assistant",
           text:
-            "Ace shows its work, not just the answer. Here's what it gave back: it understood you wanted the five " +
-            "vehicles with the most speeding events over the last 7 days, with a count for each. To get there, it " +
-            "went through the fleet's event data for that window, isolated speeding events per vehicle, counted and " +
-            "ranked them, and returned the top five — Demo - 08 at 188, then 15, 01, 16, and 04 trailing down to 39.\n\n" +
-            "Useful to have that trail if a number ever looks off and you want to know exactly what it counted.",
+            "The data agent shows its work as SQL, not just the answer. It read your question as \"the five " +
+            "vehicles with the most speeding events over the last 7 days, with a count for each\" and ran this: take " +
+            "the `Events` table (exception events), keep speeding rules from the last 7 days, join the vehicle names " +
+            "from `LatestVehicleMetadata`, count per vehicle, sort, keep five — Demo - 08 at 188, then 15, 01, 16, " +
+            "and 04 trailing down to 39.\n\n" +
+            "Two habits worth keeping. **Read the SQL whenever a number looks off** — that's where you'd spot the " +
+            "wrong table or a filter you never asked for. And **say \"include every device; do not filter on " +
+            "IsTracked\"** on whole-fleet questions, as I did here: left to its defaults, the agent tends to add " +
+            "`IsTracked = TRUE`, which quietly drops untracked vehicles from the count.",
         },
-        { type: "endcard", lines: ["Geotab MCP Connector", "Ask in plain English. Ace does the analysis."] },
+        { type: "endcard", lines: ["Geotab MCP Connector", "Ask in plain English. Read the SQL it ran."] },
       ],
       choices: [
-        { label: "🔧 Now ask Ace about faults", say: "Now ask Ace which vehicles have the most faults this week.", next: "ep8-maintenance" },
+        { label: "🔧 Now ask about faults", say: "Now ask the data agent which vehicles have the most faults this week.", next: "ep8-maintenance" },
         { label: "📋 Run the full weekly review", say: "Now give me the full weekly fleet review.", next: "ep1-answer" },
         { label: "⚡ Try another", say: "Show me something else.", next: "hub" },
         { label: "↻ Restart", action: "restart" },
@@ -2534,22 +2600,26 @@ window.CONVERSATIONS = {
         },
         {
           type: "assistant",
-          text: "599 sounds like fires everywhere. Before I jump to that, let me have Ace break it down per vehicle — that number on its own doesn't tell you where to actually look.",
+          text: "599 sounds like fires everywhere. Before I jump to that, let me have the data agent break it down per vehicle — that number on its own doesn't tell you where to actually look.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: { database: "demo_fh4", prompt: "Which 5 vehicles had the most fault data records in the last 7 days, and how many each?", new_chat: true },
+        dataAgent({
+          database: "demo_fh4",
+          prompt: "Which 5 vehicles had the most fault data records in the last 7 days, and how many each?" + AGENT_NOTRACK,
           summary: "one vehicle dominates — Demo-08: 112 of 599",
-          result:
-            '{ "answer": "1. Demo - 08: 112  2. Demo - 22: 7  3. Demo - 26: 7  4. Demo - 21: 7  5. Demo - 27: 4" }',
-        },
+          sql: "SELECT m.DeviceName, COUNT(*) AS fault_records FROM FaultData f LEFT JOIN LatestVehicleMetadata m ON f.DeviceId = m.DeviceId WHERE f.UTC_FaultDateTime >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY) GROUP BY m.DeviceName ORDER BY fault_records DESC LIMIT 5",
+          preview: [
+            { DeviceName: "Demo - 08", fault_records: 112 },
+            { DeviceName: "Demo - 22", fault_records: 7 },
+            { DeviceName: "Demo - 26", fault_records: 7 },
+            { DeviceName: "Demo - 21", fault_records: 7 },
+            { DeviceName: "Demo - 27", fault_records: 4 },
+          ],
+        }),
         {
           type: "assistant",
           text:
             "599 fault records this week sounds like a fire to fight everywhere. It isn't, really.\n\n" +
-            "Once Ace breaks it down per vehicle, one van owns most of it — Demo - 08 logged 112 faults, about 1 in " +
+            "Once the data agent breaks it down per vehicle, one van owns most of it — Demo - 08 logged 112 faults, about 1 in " +
             "5 of the fleet's total. Everything else is in the single digits, 4 to 7 each.\n\n" +
             "So your worklist basically writes itself: pull Demo - 08 in first, this isn't 50 problems, it's " +
             "basically one. The other four can wait. And for context, the Vegas fleet had zero active faults this " +
@@ -2557,7 +2627,7 @@ window.CONVERSATIONS = {
         },
         {
           type: "chart",
-          title: "Top 5 vehicles by fault records · last 7 days (via Ace)",
+          title: "Top 5 vehicles by fault records · last 7 days (via data agent)",
           bars: [
             { label: "Demo - 08", value: 112 },
             { label: "Demo - 22", value: 7 },
@@ -3503,28 +3573,19 @@ window.CONVERSATIONS = {
           type: "assistant",
           text:
             "Good — Driver ID is on, so I can attribute risk to the person, not just the vehicle. Now scoring each " +
-            "driver: Ace blends their speeding, harsh braking/acceleration/cornering, seatbelt and any collision " +
-            "events into one weighted safety score, the same way the Geotab Safety Center does.",
+            "driver: I'm asking the data agent to blend their speeding, harsh braking/acceleration/cornering, seatbelt " +
+            "and any collision events into one weighted safety score, the same way the Geotab Safety Center does — " +
+            "the weights end up in the SQL it returns, so you can check them.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: { database: "demo_fh_vegas4", prompt: "Rank drivers by weighted safety score for the last 7 days. For each, give the score (0-100, higher is safer), total risk events, and the breakdown by event type.", new_chat: true },
+        dataAgent({
+          database: "demo_fh_vegas4",
+          prompt: "Rank drivers by weighted safety score for the last 7 days. For each, give the score (0-100, higher is safer), total risk events, and the breakdown by event type." + AGENT_NOTRACK,
           summary: "10 riskiest drivers · scores 47–68 vs fleet avg 78",
-          result:
-            '{ "answer": [\n' +
-            '  { "rank": 1,  "driver": "Marcus Bell (Demo - 08)",   "score": 47, "events": 131, "mix": "Speeding 109 · Harsh brake 14 · Seatbelt 8" },\n' +
-            '  { "rank": 2,  "driver": "Tina Alvarez (Demo - 22)",  "score": 52, "events": 119, "mix": "Harsh accel 31 · Speeding 74 · Cornering 14" },\n' +
-            '  { "rank": 3,  "driver": "Sam Whitfield (Demo - 33)", "score": 55, "events": 102, "mix": "Harsh brake 41 · Speeding 56 · Cornering 5" },\n' +
-            '  { "rank": 4,  "driver": "Devon Carter (Demo - 15)",  "score": 58, "events": 118, "mix": "Speeding 107 · Harsh brake 9 · Seatbelt 2" },\n' +
-            '  { "rank": 5,  "driver": "Priya Nair (Demo - 01)",    "score": 61, "events": 121, "mix": "Speeding 111 · Cornering 7 · Harsh brake 3" },\n' +
-            '  { "rank": 6,  "driver": "Luis Romero (Demo - 04)",   "score": 63, "events": 117, "mix": "Speeding 110 · Harsh accel 5 · Seatbelt 2" },\n' +
-            '  { "rank": 7,  "driver": "Grace Kim (Demo - 10)",     "score": 65, "events": 116, "mix": "Speeding 110 · Harsh brake 4 · Accel 2" },\n' +
-            '  { "rank": 8,  "driver": "Andre Foster (Demo - 25)",  "score": 66, "events": 110, "mix": "Speeding 107 · Seatbelt 3" },\n' +
-            '  { "rank": 9,  "driver": "Ben Ortiz (Demo - 16)",     "score": 67, "events": 113, "mix": "Speeding 107 · Harsh accel 6" },\n' +
-            '  { "rank": 10, "driver": "Chloe Tran (Demo - 20)",    "score": 68, "events": 109, "mix": "Speeding 107 · Harsh brake 2" } ] }',
-        },
+          sql: "WITH ev AS (SELECT e.DriverId, e.DeviceId, e.RuleName, COUNT(*) AS n FROM Events e WHERE e.UTC_ActiveFrom >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY) GROUP BY 1, 2, 3), km AS (SELECT DriverId, SUM(TripDistance_Km) AS km FROM Trip WHERE UTC_TripStart >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY) GROUP BY 1) SELECT u.DriverName AS driver, m.DeviceName AS vehicle, ROUND(100 - 100 * SAFE_DIVIDE(SUM(ev.n * CASE WHEN ev.RuleName LIKE '%Collision%' THEN 10 WHEN ev.RuleName LIKE '%Seatbelt%' THEN 3 WHEN ev.RuleName LIKE '%Harsh%' THEN 2 ELSE 1 END), ANY_VALUE(km.km))) AS score, SUM(ev.n) AS risk_events, STRING_AGG(CONCAT(ev.RuleName, ' ', CAST(ev.n AS STRING)), ' · ' ORDER BY ev.n DESC) AS mix FROM ev JOIN km USING (DriverId) LEFT JOIN Users u ON ev.DriverId = u.UserId LEFT JOIN LatestVehicleMetadata m ON ev.DeviceId = m.DeviceId GROUP BY driver, vehicle ORDER BY score ASC LIMIT 10",
+          preview: D.vegas.safetyScorecard.map(function (r) {
+            return { driver: r.driver, vehicle: r.vehicle, score: r.score, risk_events: r.events, mix: r.mix };
+          }),
+        }),
         {
           type: "assistant",
           text:
@@ -3583,20 +3644,15 @@ window.CONVERSATIONS = {
             "Let me pull harsh-braking events for the last 30 days, broken out by driver — and graded by severity, " +
             "because a gentle tap and a near-collision both log as \"harsh brake\" but they're not the same problem.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: { database: "demo_fh_vegas4", prompt: "Harsh braking events in the last 30 days by driver. For the top drivers give total events split into severe / moderate / mild by deceleration g-force, plus their change vs the previous 30 days.", new_chat: true },
+        dataAgent({
+          database: "demo_fh_vegas4",
+          prompt: "Harsh braking events in the last 30 days by driver. For the top drivers give total events split into severe / moderate / mild by deceleration g-force, plus their change vs the previous 30 days." + AGENT_NOTRACK,
           summary: "412 events fleet-wide · top 5 drivers own 196 (48%)",
-          result:
-            '{ "fleetTotal": 412, "fleetTrendVsPrev30d": "-12%", "byDriver": [\n' +
-            '  { "driver": "Sam Whitfield (Demo - 33)",  "total": 58, "severe": 9, "moderate": 21, "mild": 28, "trend": "+22%" },\n' +
-            '  { "driver": "Tina Alvarez (Demo - 22)",   "total": 47, "severe": 6, "moderate": 18, "mild": 23, "trend": "+4%" },\n' +
-            '  { "driver": "Marcus Bell (Demo - 08)",    "total": 39, "severe": 5, "moderate": 14, "mild": 20, "trend": "-8%" },\n' +
-            '  { "driver": "Grace Kim (Demo - 10)",      "total": 28, "severe": 2, "moderate": 9,  "mild": 17, "trend": "-15%" },\n' +
-            '  { "driver": "Devon Carter (Demo - 15)",   "total": 24, "severe": 1, "moderate": 8,  "mild": 15, "trend": "-3%" } ] }',
-        },
+          sql: "WITH hb AS (SELECT e.DriverId, e.DeviceId, e.UTC_ActiveFrom, e.PeakDeceleration_G AS g FROM Events e WHERE e.RuleName LIKE '%Harsh Braking%' AND e.UTC_ActiveFrom >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 60 DAY)), cur AS (SELECT * FROM hb WHERE UTC_ActiveFrom >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)), prev AS (SELECT DriverId, COUNT(*) AS n FROM hb WHERE UTC_ActiveFrom < TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY) GROUP BY 1) SELECT u.DriverName AS driver, m.DeviceName AS vehicle, COUNT(*) AS total, COUNTIF(g >= 0.5) AS severe, COUNTIF(g >= 0.4 AND g < 0.5) AS moderate, COUNTIF(g < 0.4) AS mild, CONCAT(FORMAT('%+d', CAST(ROUND(100 * (COUNT(*) - ANY_VALUE(p.n)) / ANY_VALUE(p.n)) AS INT64)), '%') AS trend_vs_prev_30d, SUM(COUNT(*)) OVER () AS fleet_total, (SELECT CONCAT(FORMAT('%+d', CAST(ROUND(100 * (c.n - p.n) / p.n) AS INT64)), '%') FROM (SELECT COUNT(*) AS n FROM cur) c, (SELECT SUM(n) AS n FROM prev) p) AS fleet_trend_vs_prev_30d FROM cur LEFT JOIN prev p USING (DriverId) LEFT JOIN Users u ON cur.DriverId = u.UserId LEFT JOIN LatestVehicleMetadata m ON cur.DeviceId = m.DeviceId GROUP BY driver, vehicle QUALIFY ROW_NUMBER() OVER (ORDER BY total DESC) <= 5",
+          preview: D.vegas.harshBraking.byDriver.map(function (r) {
+            return { driver: r.driver, vehicle: r.vehicle, total: r.total, severe: r.severe, moderate: r.moderate, mild: r.mild, trend_vs_prev_30d: r.trend, fleet_total: D.vegas.harshBraking.fleetTotal30d, fleet_trend_vs_prev_30d: D.vegas.harshBraking.fleetTrendVsPrev30d };
+          }),
+        }),
         {
           type: "assistant",
           text:
@@ -3748,19 +3804,17 @@ window.CONVERSATIONS = {
             "this month's speeding events against the low-limit (≤20 mph) segments that sit next to Clark County " +
             "schools.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: { database: "demo_fh_vegas4", prompt: "This month, speeding events on ≤20 mph posted segments within 150 m of a school, by driver — with the school and the worst speed.", new_chat: true },
+        dataAgent({
+          database: "demo_fh_vegas4",
+          prompt: "This month, speeding events on ≤20 mph posted segments within 150 m of a school, by driver — with the school and the worst speed." + AGENT_NOTRACK,
           summary: "7 violations · 3 drivers · all during school hours",
-          result:
-            '{ "answer": [\n' +
-            '  { "driver": "Marcus Bell (Demo - 08)",  "violations": 4, "near": "Walter Bracken STEAM",  "worst": "34 in a 15 mph zone", "when": "07:50, school in" },\n' +
-            '  { "driver": "Devon Carter (Demo - 15)", "violations": 2, "near": "John S. Park Elementary", "worst": "29 in a 15 mph zone", "when": "15:10, school out" },\n' +
-            '  { "driver": "Chloe Tran (Demo - 20)",   "violations": 1, "near": "Las Vegas Academy",       "worst": "26 in a 20 mph zone", "when": "08:05, school in" } ],\n' +
-            '  "note": "proxy match — confirm with dedicated geofences for enforcement-grade numbers" }',
-        },
+          sql: "SELECT u.DriverName AS driver, m.DeviceName AS vehicle, COUNT(*) AS violations, ANY_VALUE(z.ZoneName) AS near_school, MAX(e.MaxSpeed_Mph) AS worst_mph, MIN(e.PostedSpeedLimit_Mph) AS posted_mph, FORMAT_TIMESTAMP('%H:%M', ARRAY_AGG(e.ActiveFrom ORDER BY e.MaxSpeed_Mph DESC LIMIT 1)[OFFSET(0)]) AS worst_local_time FROM Events e JOIN Zones z ON ST_DWITHIN(ST_GEOGPOINT(e.Longitude, e.Latitude), z.ZoneGeography, 150) AND z.ZoneTypes LIKE '%School%' LEFT JOIN Users u ON e.DriverId = u.UserId LEFT JOIN LatestVehicleMetadata m ON e.DeviceId = m.DeviceId WHERE e.RuleName LIKE '%Speeding%' AND e.PostedSpeedLimit_Mph <= 20 AND e.UTC_ActiveFrom >= TIMESTAMP_TRUNC(CURRENT_TIMESTAMP(), MONTH) GROUP BY driver, vehicle ORDER BY violations DESC",
+          preview: [
+            { driver: "Marcus Bell", vehicle: "Demo - 08", violations: 4, near_school: "Walter Bracken STEAM", worst_mph: 34, posted_mph: 15, worst_local_time: "07:50" },
+            { driver: "Devon Carter", vehicle: "Demo - 15", violations: 2, near_school: "John S. Park Elementary", worst_mph: 29, posted_mph: 15, worst_local_time: "15:10" },
+            { driver: "Chloe Tran", vehicle: "Demo - 20", violations: 1, near_school: "Las Vegas Academy", worst_mph: 26, posted_mph: 20, worst_local_time: "08:05" },
+          ],
+        }),
         {
           type: "assistant",
           text:
@@ -3932,20 +3986,15 @@ window.CONVERSATIONS = {
             "Let me read your maintenance reminders against each vehicle's live odometer and engine hours, and pull " +
             "everything that's past due right now.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: { database: "demo_fh4", prompt: "Which vehicles are past due on any maintenance reminder right now? Give the service type, how far overdue (km or days), and the assigned driver.", new_chat: true },
+        dataAgent({
+          database: "demo_fh4",
+          prompt: "Which vehicles are past due on any maintenance reminder right now? Give the service type, how far overdue (km or days), and the assigned driver." + AGENT_NOTRACK,
           summary: "5 vehicles overdue · 1 is a legal roadworthiness inspection",
-          result:
-            '{ "answer": [\n' +
-            '  { "vehicle": "Demo - 25 (MAN coach)",   "driver": "Núria Pons",  "service": "Annual roadworthiness (ITV)", "overdue": "19 days", "priority": "CRITICAL — legal" },\n' +
-            '  { "vehicle": "Demo - 02 (MAN coach)",   "driver": "Iker Sáez",   "service": "Brake inspection",           "overdue": "6,100 km", "priority": "HIGH — passenger safety" },\n' +
-            '  { "vehicle": "Demo - 14 (Actros truck)","driver": "Marta Ferrer","service": "Engine oil & filter",        "overdue": "8,400 km", "priority": "HIGH" },\n' +
-            '  { "vehicle": "Demo - 19 (Actros truck)","driver": "Bruno Gil",   "service": "Engine oil & filter",        "overdue": "4,700 km", "priority": "MEDIUM" },\n' +
-            '  { "vehicle": "Demo - 41 (Renault T)",   "driver": "Aitor Vidal", "service": "DPF service / tyre rotation", "overdue": "3,900 km", "priority": "MEDIUM" } ] }',
-        },
+          sql: "SELECT m.DeviceName AS vehicle, m.VehicleType AS type, u.DriverName AS driver, r.ReminderName AS service, CASE WHEN r.DueDate < CURRENT_DATE() THEN CONCAT(CAST(DATE_DIFF(CURRENT_DATE(), r.DueDate, DAY) AS STRING), ' days') ELSE CONCAT(CAST(CAST(m.Odometer_Km - r.DueOdometer_Km AS INT64) AS STRING), ' km') END AS overdue FROM MaintenanceReminders r LEFT JOIN LatestVehicleMetadata m ON r.DeviceId = m.DeviceId LEFT JOIN Users u ON m.CurrentDriverId = u.UserId WHERE r.DueDate < CURRENT_DATE() OR m.Odometer_Km > r.DueOdometer_Km ORDER BY vehicle",
+          preview: D.spain.overdue.map(function (r) {
+            return { vehicle: r.vehicle, type: r.type, driver: r.driver, service: r.service, overdue: r.overdue };
+          }),
+        }),
         {
           type: "assistant",
           text:
@@ -4201,20 +4250,16 @@ window.CONVERSATIONS = {
             "peer group was working — and tie each spell to the fault that caused it and what the lost availability " +
             "cost. Pulling the quarter.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: { database: "demo_fh4", prompt: "This quarter, rank vehicles by unplanned downtime days (out of service while peers were active). For each give the likely cause and estimated cost of lost availability.", new_chat: true },
+        dataAgent({
+          database: "demo_fh4",
+          prompt: "This quarter, rank vehicles by unplanned downtime days (out of service while peers were active). For each give the most frequent fault in that time and the estimated cost of lost availability at €400 per day for vans and €800 per day for coaches and trucks." + AGENT_NOTRACK,
           summary: "≈38 down-days fleet-wide · top 5 = 27.8 (73%) · est. €23k lost",
-          result:
-            '{ "fleetDownDays": 38, "estLostAvailabilityEUR": 23400, "byVehicle": [\n' +
-            '  { "vehicle": "Demo - 08 (Sprinter)", "downDays": 9.2, "cause": "recurring power/connector fault",      "estCostEUR": 3700 },\n' +
-            '  { "vehicle": "Demo - 06 (Sprinter)", "downDays": 6.1, "cause": "connector fault + awaiting parts",     "estCostEUR": 2450 },\n' +
-            '  { "vehicle": "Demo - 28 (MAN coach)","downDays": 4.2, "cause": "coolant/overheat repair",             "estCostEUR": 3360 },\n' +
-            '  { "vehicle": "Demo - 12 (Actros)",   "downDays": 3.5, "cause": "brake system repair",                 "estCostEUR": 2800 },\n' +
-            '  { "vehicle": "Demo - 07 (Sprinter)", "downDays": 4.8, "cause": "connector fault",                     "estCostEUR": 1920 } ] }',
-        },
+          sql: "WITH days AS (SELECT DeviceId, Local_Date FROM VehicleKPI_Daily WHERE Local_Date >= DATE_TRUNC(CURRENT_DATE(), QUARTER) AND DriveDuration_Seconds = 0 AND Local_Date IN (SELECT Local_Date FROM VehicleKPI_Daily GROUP BY Local_Date HAVING COUNTIF(DriveDuration_Seconds > 0) > 0)), down AS (SELECT DeviceId, COUNT(*) AS down_days FROM days GROUP BY 1) SELECT m.DeviceName AS vehicle, m.VehicleType AS type, ROUND(d.down_days, 1) AS down_days, (SELECT f.FaultDescription FROM FaultData f WHERE f.DeviceId = d.DeviceId AND DATE(f.UTC_FaultDateTime) >= DATE_TRUNC(CURRENT_DATE(), QUARTER) GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1) AS top_fault, ROUND(d.down_days * IF(m.VehicleType = 'Sprinter van', 400, 800)) AS est_cost_eur, SUM(d.down_days) OVER () AS fleet_down_days, SUM(ROUND(d.down_days * IF(m.VehicleType = 'Sprinter van', 400, 800))) OVER () AS fleet_est_cost_eur FROM down d LEFT JOIN LatestVehicleMetadata m ON d.DeviceId = m.DeviceId ORDER BY down_days DESC",
+          rowCount: 19,
+          preview: D.spain.downtime.byVehicle.map(function (r) {
+            return { vehicle: r.label, down_days: r.downDays, top_fault: r.cause, est_cost_eur: r.estCostEUR, fleet_down_days: D.spain.downtime.fleetDownDays, fleet_est_cost_eur: D.spain.downtime.lostEUR };
+          }),
+        }),
         {
           type: "assistant",
           text:
@@ -4259,21 +4304,17 @@ window.CONVERSATIONS = {
             "cargo vans and 15 F-150 pickups — so let me split consumption and distance that way, and put a dollar " +
             "figure on it.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: { database: "demo_fh_vegas4", prompt: "This month, average fuel economy (mpg) by vehicle type, total fuel spend, and the 3 vehicles dragging their type's average down with their drivers.", new_chat: true },
+        dataAgent({
+          database: "demo_fh_vegas4",
+          prompt: "This month, average fuel economy (mpg) by vehicle type against its rated mpg, total fuel spend, and the 3 vehicles furthest below their type's average, with their drivers." + AGENT_NOTRACK,
           summary: "Vans 18.2 mpg · pickups 15.1 · $41.5k spend · 3 outliers identified",
-          result:
-            '{ "byType": [ { "type": "Ford Transit 250 (van)", "count": 35, "mpg": 18.2, "ratedMpg": 19.5 },\n' +
-            '              { "type": "Ford F-150 (pickup)",   "count": 15, "mpg": 15.1, "ratedMpg": 16.0 } ],\n' +
-            '  "fleetMonthlyFuelUSD": 41500, "fleetBlendedMpg": 17.3,\n' +
-            '  "worstVsTypeAvg": [\n' +
-            '    { "driver": "Marcus Bell (Demo - 08)",  "mpg": 14.9, "vsType": "-18%" },\n' +
-            '    { "driver": "Devon Carter (Demo - 15)", "mpg": 15.6, "vsType": "-14%" },\n' +
-            '    { "driver": "Priya Nair (Demo - 01)",   "mpg": 16.0, "vsType": "-12%" } ] }',
-        },
+          sql: "WITH v AS (SELECT k.DeviceId, m.VehicleType, SUM(k.Distance_Km) * 0.621371 AS miles, SUM(k.FuelUsed_L) * 0.264172 AS gallons FROM VehicleKPI_Daily k LEFT JOIN LatestVehicleMetadata m ON k.DeviceId = m.DeviceId WHERE k.Local_Date >= DATE_TRUNC(CURRENT_DATE(), MONTH) GROUP BY 1, 2), t AS (SELECT VehicleType, COUNT(*) AS vehicles, SUM(miles) / SUM(gallons) AS mpg FROM v GROUP BY 1) SELECT 'type' AS level, t.VehicleType AS name, t.vehicles, ROUND(t.mpg, 1) AS mpg, ANY_VALUE(r.RatedMpg) AS rated_mpg, NULL AS vs_type_avg, (SELECT ROUND(SUM(Amount_USD)) FROM FuelTransactions WHERE DATE(UTC_DateTime) >= DATE_TRUNC(CURRENT_DATE(), MONTH)) AS fleet_fuel_spend_usd FROM t LEFT JOIN RatedEconomy r USING (VehicleType) GROUP BY 1, 2, 3, 4 UNION ALL SELECT * FROM (SELECT 'driver', CONCAT(u.DriverName, ' (', m.DeviceName, ')'), 1, ROUND(v.miles / v.gallons, 1), NULL, CONCAT(FORMAT('%d', CAST(ROUND(100 * (v.miles / v.gallons - t.mpg) / t.mpg) AS INT64)), '%'), NULL FROM v JOIN t USING (VehicleType) LEFT JOIN LatestVehicleMetadata m ON v.DeviceId = m.DeviceId LEFT JOIN Users u ON m.CurrentDriverId = u.UserId ORDER BY (v.miles / v.gallons - t.mpg) / t.mpg LIMIT 3)",
+          preview: D.vegas.fuel.byType.map(function (t) {
+            return { level: "type", name: t.type, vehicles: t.count, mpg: t.mpg, rated_mpg: t.ratedMpg, vs_type_avg: null, fleet_fuel_spend_usd: D.vegas.fuel.monthlyUSD };
+          }).concat(D.vegas.fuel.worstVsTypeAvg.map(function (w) {
+            return { level: "driver", name: w.driver + " (" + w.vehicle + ")", vehicles: 1, mpg: w.mpg, rated_mpg: null, vs_type_avg: w.vsType, fleet_fuel_spend_usd: null };
+          })),
+        }),
         {
           type: "assistant",
           text:
@@ -4321,21 +4362,15 @@ window.CONVERSATIONS = {
             "Let me rank last week's idling by driver, and convert the hours into the thing that actually lands in a " +
             "budget meeting — fuel burned and dollars, for zero miles moved.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: { database: "demo_fh_vegas4", prompt: "Last 7 days: total engine idle hours fleet-wide and by driver (top 5), with estimated fuel wasted in gallons, dollars, and CO2.", new_chat: true },
+        dataAgent({
+          database: "demo_fh_vegas4",
+          prompt: "Last 7 days: total engine idle hours fleet-wide and by driver (top 5), with estimated fuel wasted in gallons, dollars, and CO2." + AGENT_NOTRACK,
           summary: "118 idle-hours fleet · ≈59 gal · ≈$210/wk ($10.9k/yr) · top 5 = 40%",
-          result:
-            '{ "fleetIdleHours7d": 118, "gallons": 59, "costUSD": 210, "annualizedUSD": 10920, "co2_kg": 525,\n' +
-            '  "topByDriver": [\n' +
-            '    { "driver": "Hannah Brooks (Demo - 17)", "idleHours": 6.1, "costUSD": 10.9 },\n' +
-            '    { "driver": "Eddie Vance (Demo - 29)",   "idleHours": 5.4, "costUSD": 9.6 },\n' +
-            '    { "driver": "Sam Whitfield (Demo - 33)", "idleHours": 4.8, "costUSD": 8.5 },\n' +
-            '    { "driver": "Rosa Mendez (Demo - 41)",   "idleHours": 4.3, "costUSD": 7.6 },\n' +
-            '    { "driver": "Will Dawson (Demo - 05)",   "idleHours": 3.9, "costUSD": 6.9 } ] }',
-        },
+          sql: "WITH d AS (SELECT t.DriverId, t.DeviceId, SUM(t.IdlingDuration) / 3600 AS idle_hours FROM Trip t WHERE t.UTC_TripStart >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY) GROUP BY 1, 2) SELECT u.DriverName AS driver, m.DeviceName AS vehicle, ROUND(d.idle_hours, 1) AS idle_hours, ROUND(d.idle_hours * 0.5 * 3.56, 1) AS cost_usd, ROUND(SUM(d.idle_hours) OVER ()) AS fleet_idle_hours, ROUND(SUM(d.idle_hours) OVER () * 0.5) AS fleet_gallons, ROUND(SUM(d.idle_hours) OVER () * 0.5 * 3.56) AS fleet_cost_usd, ROUND(SUM(d.idle_hours) OVER () * 0.5 * 8.887) AS fleet_co2_kg FROM d LEFT JOIN Users u ON d.DriverId = u.UserId LEFT JOIN LatestVehicleMetadata m ON d.DeviceId = m.DeviceId ORDER BY idle_hours DESC LIMIT 5  -- assumes 0.5 gal/h idle burn, $3.56/gal, 8.887 kg CO2/gal",
+          preview: D.vegas.idle.byDriver.map(function (r) {
+            return { driver: r.driver, vehicle: r.vehicle, idle_hours: r.idleHours, cost_usd: r.costUSD, fleet_idle_hours: D.vegas.idle.fleetIdleHours7d, fleet_gallons: D.vegas.idle.gallons, fleet_cost_usd: D.vegas.idle.costUSD, fleet_co2_kg: D.vegas.idle.co2kg };
+          }),
+        }),
         {
           type: "assistant",
           text:
@@ -4444,18 +4479,15 @@ window.CONVERSATIONS = {
           type: "assistant",
           text: "Nearly 5,000 this week. Now the shape of it — scoring drivers and checking where the severe events land.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: { database: "demo_fh_vegas4", prompt: "Summarize fleet safety this week: event mix, fleet safety score vs benchmark and trend, the multi-factor high-risk drivers, and any speeding near schools.", new_chat: true },
+        dataAgent({
+          database: "demo_fh_vegas4",
+          prompt: "Fleet safety this week, one row: the share of events by type (speeding, harsh braking, harsh acceleration, seatbelt), the fleet weighted safety score this week and last week, the drivers with three or more different event types, and the number of speeding events within 150 m of a school on ≤20 mph segments and the drivers involved." + AGENT_NOTRACK,
           summary: "score 78 (▼6%) · 90% speeding · 3 multi-factor drivers · 7 school-zone events",
-          result:
-            '{ "fleetSafetyScore": 78, "benchmark": 82, "trendWoW": "-6%",\n' +
-            '  "eventMix": { "speeding": "90%", "harshBrake": "6%", "harshAccel": "3%", "seatbelt": "1%" },\n' +
-            '  "multiFactorDrivers": ["Marcus Bell (Demo - 08)", "Tina Alvarez (Demo - 22)", "Sam Whitfield (Demo - 33)"],\n' +
-            '  "schoolZoneEvents": 7, "schoolZoneDrivers": ["Marcus Bell", "Devon Carter", "Chloe Tran"] }',
-        },
+          sql: "WITH ev AS (SELECT e.DriverId, e.RuleName, e.UTC_ActiveFrom, e.PostedSpeedLimit_Mph, e.Latitude, e.Longitude FROM Events e WHERE e.UTC_ActiveFrom >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 14 DAY)), wk AS (SELECT * FROM ev WHERE UTC_ActiveFrom >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)) SELECT ROUND(100 * COUNTIF(RuleName LIKE '%Speeding%') / COUNT(*)) AS speeding_pct, ROUND(100 * COUNTIF(RuleName LIKE '%Harsh Braking%') / COUNT(*)) AS harsh_brake_pct, ROUND(100 * COUNTIF(RuleName LIKE '%Harsh Acceleration%') / COUNT(*)) AS harsh_accel_pct, ROUND(100 * COUNTIF(RuleName LIKE '%Seatbelt%') / COUNT(*)) AS seatbelt_pct, (SELECT score FROM FleetSafetyScore_Weekly ORDER BY WeekStart DESC LIMIT 1) AS score_this_week, (SELECT score FROM FleetSafetyScore_Weekly ORDER BY WeekStart DESC LIMIT 1 OFFSET 1) AS score_last_week, (SELECT STRING_AGG(u.DriverName, ', ') FROM (SELECT DriverId FROM wk GROUP BY 1 HAVING COUNT(DISTINCT RuleName) >= 3) x LEFT JOIN Users u ON x.DriverId = u.UserId) AS multi_factor_drivers, (SELECT COUNT(*) FROM wk JOIN Zones z ON ST_DWITHIN(ST_GEOGPOINT(wk.Longitude, wk.Latitude), z.ZoneGeography, 150) AND z.ZoneTypes LIKE '%School%' WHERE wk.RuleName LIKE '%Speeding%' AND wk.PostedSpeedLimit_Mph <= 20) AS school_zone_events FROM wk",
+          preview: [
+            { speeding_pct: D.vegas.eventMixPct.speeding, harsh_brake_pct: D.vegas.eventMixPct.harshBrake, harsh_accel_pct: D.vegas.eventMixPct.harshAccel, seatbelt_pct: D.vegas.eventMixPct.seatbelt, score_this_week: D.vegas.fleetSafetyScore, score_last_week: 83, multi_factor_drivers: "Marcus Bell, Tina Alvarez, Sam Whitfield", school_zone_events: 7, school_zone_drivers: "Marcus Bell, Devon Carter, Chloe Tran" },
+          ],
+        }),
         {
           type: "assistant",
           text:
@@ -4516,21 +4548,20 @@ window.CONVERSATIONS = {
           type: "assistant",
           text:
             "The useful coaching list isn't \"everyone who sped\" — that's a policy problem, not a coaching one. It's the " +
-            "handful whose risk is *individual* and specific. Let me pull those drivers with the one concrete thing " +
-            "each should hear.",
+            "handful whose risk is *individual* and specific. Let me pull the facts behind the lowest scores, then pick " +
+            "the one concrete thing each driver should hear.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: { database: "demo_fh_vegas4", prompt: "Which drivers need 1:1 safety coaching this week (individual, non-systemic risk), and what is the single most specific, fact-based talking point for each?", new_chat: true },
-          summary: "3 drivers flagged for 1:1 coaching, each with a specific data point",
-          result:
-            '{ "answer": [\n' +
-            '  { "driver": "Marcus Bell (Demo - 08)",   "why": "multi-factor: speed + harsh braking + 8 seatbelt + 4 school-zone events", "score": 47 },\n' +
-            '  { "driver": "Tina Alvarez (Demo - 22)",  "why": "31 harsh accelerations — aggressive launches, up 4%", "score": 52 },\n' +
-            '  { "driver": "Sam Whitfield (Demo - 33)", "why": "9 severe brakes, 40% at Charleston & Rancho 16:00-18:00", "score": 55 } ] }',
-        },
+        dataAgent({
+          database: "demo_fh_vegas4",
+          prompt: "For the three drivers with the lowest weighted safety score this week, give: the score, their event counts by type this week, their speeding events near schools this month, and their severe harsh brakes in the last 30 days with the intersection and hour where those cluster." + AGENT_NOTRACK,
+          summary: "3 lowest scores · the specific facts behind each",
+          sql: "WITH s AS (SELECT DriverId, score FROM DriverSafetyScore_Weekly WHERE WeekStart = DATE_TRUNC(CURRENT_DATE(), WEEK) ORDER BY score ASC LIMIT 3) SELECT u.DriverName AS driver, m.DeviceName AS vehicle, s.score, (SELECT STRING_AGG(CONCAT(RuleName, ' ', CAST(n AS STRING)), ' · ' ORDER BY n DESC) FROM (SELECT RuleName, COUNT(*) AS n FROM Events WHERE DriverId = s.DriverId AND UTC_ActiveFrom >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY) GROUP BY 1)) AS mix_7d, (SELECT COUNT(*) FROM Events e JOIN Zones z ON ST_DWITHIN(ST_GEOGPOINT(e.Longitude, e.Latitude), z.ZoneGeography, 150) AND z.ZoneTypes LIKE '%School%' WHERE e.DriverId = s.DriverId AND e.RuleName LIKE '%Speeding%' AND e.UTC_ActiveFrom >= TIMESTAMP_TRUNC(CURRENT_TIMESTAMP(), MONTH)) AS school_zone_mtd, (SELECT COUNTIF(PeakDeceleration_G >= 0.5) FROM Events WHERE DriverId = s.DriverId AND RuleName LIKE '%Harsh Braking%' AND UTC_ActiveFrom >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)) AS severe_brakes_30d, (SELECT CONCAT(NearestIntersection, ' · ', FORMAT('%02d:00', EXTRACT(HOUR FROM ActiveFrom)), ' · ', CAST(COUNT(*) AS STRING)) FROM Events WHERE DriverId = s.DriverId AND RuleName LIKE '%Harsh Braking%' AND UTC_ActiveFrom >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY) GROUP BY NearestIntersection, EXTRACT(HOUR FROM ActiveFrom) ORDER BY COUNT(*) DESC LIMIT 1) AS brake_cluster_30d FROM s LEFT JOIN Users u ON s.DriverId = u.UserId LEFT JOIN LatestVehicleMetadata m ON u.CurrentDeviceId = m.DeviceId ORDER BY s.score",
+          preview: [
+            { driver: "Marcus Bell", vehicle: "Demo - 08", score: 47, mix_7d: "Speeding 109 · Harsh brake 14 · Seatbelt 8", school_zone_mtd: 4, severe_brakes_30d: 5, brake_cluster_30d: null },
+            { driver: "Tina Alvarez", vehicle: "Demo - 22", score: 52, mix_7d: "Speeding 74 · Harsh accel 31 · Cornering 14", school_zone_mtd: 0, severe_brakes_30d: 6, brake_cluster_30d: null },
+            { driver: "Sam Whitfield", vehicle: "Demo - 33", score: 55, mix_7d: "Speeding 56 · Harsh brake 41 · Cornering 5", school_zone_mtd: 0, severe_brakes_30d: 9, brake_cluster_30d: "W Charleston Blvd & S Rancho Dr · 16:00–18:00 · 23 of 58" },
+          ],
+        }),
         {
           type: "assistant",
           text:
@@ -4628,7 +4659,7 @@ window.CONVERSATIONS = {
           text:
             "**Is this even a good idea? Yes — once your questions get bigger than a single API call.**\n\n" +
             "The live MCP connector is great at point questions about current state. A warehouse is for the analytical ones: **joining trips + faults + exceptions + GPS together**, joining all of that **against your own data** — fuel cards, maintenance ERP, payroll, weather — aggregating the **whole fleet at once**, slicing by group or vehicle type, and yes, trends over time too. You ask them **repeatedly and cheaply** without re-pulling from the live API, on data you **own and control**, so you can hang dashboards, scheduled briefs and agent skills off it. The connector is the access layer; MotherDuck is the durable memory layer. (If you want the battle-tested, non-MCP route instead, Geotab's open-source **MyGeotab API Adapter** has replicated fleet data into Postgres/SQL Server for years — ask *“Is this what Geotab recommends?”* below.)\n\n" +
-            "Here's the genuinely cool part: **the assistant orchestrates the entire pipeline with MCP calls** — no ETL service, no Airflow, no glue code. It asks Geotab (MCP) for the data and tells MotherDuck (MCP) to load, transform and schedule it. Extract, load, transform, refresh — all just tool calls in this chat. Geotab Ace even hands back a **signed CSV URL** that MotherDuck reads *directly*, so nothing is ever downloaded.\n\n" +
+            "Here's the genuinely cool part: **the assistant orchestrates the entire pipeline with MCP calls** — no ETL service, no Airflow, no glue code. It asks Geotab (MCP) for the data and tells MotherDuck (MCP) to load, transform and schedule it. Extract, load, transform, refresh — all just tool calls in this chat. Geotab's data agent (`AskDataAgent`) even hands back a **signed CSV URL** for every answer, and MotherDuck reads it *directly*, so nothing is ever downloaded.\n\n" +
             "And we pick **MotherDuck specifically for its free tier**: a 50-vehicle fleet runs at **$0** for years, so you can stand this whole thing up without a budget conversation.\n\n" +
             "So here's the plan: one concrete loop first — ask for raw GPS rows, load the signed CSV into `gps_points`, query it. Once that works, the reason for bronze/silver/gold becomes obvious: repeatable loads, typed rows, dedup, provenance, quality checks, and cost controls.",
         },
@@ -4686,7 +4717,7 @@ window.CONVERSATIONS = {
           text:
             "**MotherDuck** is a serverless analytics warehouse built on **DuckDB** — the fast in-process SQL engine. You get DuckDB's speed with cloud storage, sharing and scale, plus a generous free tier, so a fleet warehouse like the one we're about to build can start at **$0**.\n\n" +
             "Why it fits this Geotab workflow specifically:\n" +
-            "- It can read the **signed CSV URLs** Geotab Ace returns *directly* — `read_csv_auto('https://…')`, no download and no separate ETL service.\n" +
+            "- It can read the **signed CSV URLs** the Geotab data agent returns *directly* — `read_csv_auto('https://…')`, no download and no separate ETL service.\n" +
             "- It speaks standard **DuckDB SQL** (window functions, `DISTINCT ON`, `QUALIFY`, spatial + H3), so the bronze/silver/gold transforms are just SQL.\n" +
             "- The `query` / `query_rw` tools the assistant calls here are the real MotherDuck MCP interface — what you see is what you'd run.\n\n" +
             "Full docs, the free tier and pricing are on their site: **[motherduck.com](https://motherduck.com)**.",
@@ -4707,23 +4738,24 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "I'll ask Geotab Ace for raw GPS rows with exact columns. No dashboard, no summary. The response includes a signed CSV URL that MotherDuck can read directly.",
+            "I'll ask the Geotab data agent for raw GPS rows with exact columns. No dashboard, no summary — and I'll tell it not to filter on `IsTracked` or `GpsValid`, because left to its defaults it trims the fleet. The response is small: the SQL it ran, a 20-row preview, the row count, and a signed CSV URL that MotherDuck can read directly.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: {
-            database: "demo_fh4",
-            new_chat: true,
-            prompt: "List every GPS position log recorded after 2026-06-26 01:42:40 UTC, across all devices. Return exact columns: DeviceId, DeviceName, DeviceTimeZoneId, Latitude, Longitude, GpsDateTime, Speed. Use UTC timezone. Do not summarize or aggregate.",
-          },
+        dataAgent({
+          database: "demo_fh4",
+          bulk: true,
+          prompt: "List every GPS position log recorded after 2026-06-26 01:42:40 UTC, across all devices. Return these exact columns: DeviceId, DeviceName, DeviceTimeZoneId, Latitude, Longitude, GpsDateTime, Speed. Use UTC. Do not summarize or aggregate — return the raw position rows. Include every device; do not filter on IsTracked, GpsValid, speed, or ignition.",
           summary: "signed CSV URL returned · 157,419 GPS rows",
-          result: "Ace response includes columns, generated SQL, preview rows and a signed storage.googleapis.com CSV URL that expires in ~24h.",
-        },
+          sql: "SELECT g.DeviceId, m.DeviceName, m.DeviceTimeZoneId, g.Latitude, g.Longitude, g.UTC_GpsTimestamp AS GpsDateTime, g.Speed FROM GpsLogs g LEFT JOIN LatestVehicleMetadata m ON g.DeviceId = m.DeviceId AND g.UTC_GpsTimestamp BETWEEN m.Device_ActiveFrom AND m.Device_ActiveTo WHERE g.UTC_GpsTimestamp > TIMESTAMP('2026-06-26 01:42:40') ORDER BY g.UTC_GpsTimestamp",
+          rowCount: 157419,
+          preview: [
+            { DeviceId: "b3", DeviceName: "Demo - 02", DeviceTimeZoneId: "Europe/Madrid", Latitude: 39.4699, Longitude: -0.3763, GpsDateTime: "2026-06-26T01:42:41.120000+00:00", Speed: 48 },
+            { DeviceId: "b10", DeviceName: "Demo - 14", DeviceTimeZoneId: "Europe/Madrid", Latitude: 39.4731, Longitude: -0.3808, GpsDateTime: "2026-06-26T01:42:42.003000+00:00", Speed: 0 },
+            { DeviceId: "b1c", DeviceName: "Demo - 31", DeviceTimeZoneId: "Europe/Madrid", Latitude: 39.4564, Longitude: -0.3521, GpsDateTime: "2026-06-26T01:42:43.517000+00:00", Speed: 67 },
+          ],
+        }),
         {
           type: "assistant",
-          text: "Got it — Ace returned **157,419 rows** as a signed CSV (the URL expires in ~24h). Nothing is stored yet. Want me to load it straight into a MotherDuck table?",
+          text: "Got it — the agent reports **157,419 rows** in one signed CSV (the URL expires in ~24h). I checked the SQL it ran: `FROM GpsLogs`, the seven columns I asked for, no extra filters. Nothing is stored yet. Want me to load it straight into a MotherDuck table?",
         },
         {
           type: "warehouse",
@@ -4761,9 +4793,9 @@ window.CONVERSATIONS = {
           server: "motherduck",
           name: "query_rw",
           write: true,
-          args: { sql: "CREATE DATABASE IF NOT EXISTS geotab_demo_fh4; CREATE OR REPLACE TABLE geotab_demo_fh4.gps_points AS SELECT * FROM read_csv_auto('<signed-ace-csv-url>', all_varchar=true);" },
-          summary: "gps_points created from Ace CSV",
-          result: "157,419 rows loaded into geotab_demo_fh4.gps_points",
+          args: { sql: "CREATE DATABASE IF NOT EXISTS geotab_demo_fh4; CREATE OR REPLACE TABLE geotab_demo_fh4.gps_points AS SELECT * FROM read_csv_auto('<data_uri>', all_varchar=true);" },
+          summary: "gps_points created from the data agent's CSV",
+          result: "157,419 rows loaded into geotab_demo_fh4.gps_points (matches the agent's row_count)",
         },
         {
           type: "tool",
@@ -4807,8 +4839,8 @@ window.CONVERSATIONS = {
           type: "assistant",
           text:
             "Following the [geotab-motherduck-warehouse skill](https://github.com/fhoffa/geotab-vibe-guide/blob/main/skills/geotab-motherduck-warehouse/SKILL.md) you pointed me at. The one-table load worked, but three problems show up the moment you run it again tomorrow:\n\n" +
-            "- The signed CSV URL expires, so you need a durable copy of exactly what Ace returned.\n" +
-            "- Ace can overlap boundary seconds and sometimes changes SQL choices, so repeated loads need dedup and provenance.\n" +
+            "- The signed CSV URL expires, so you need a durable copy of exactly what the data agent returned.\n" +
+            "- The agent writes fresh SQL every call, and its choices drift (look-back, timestamp column, an added filter), so repeated loads need dedup and provenance.\n" +
             "- Raw CSV columns are strings; analytics need typed timestamps, numbers and stable keys.\n\n" +
             "So we refactor the simple `gps_points` table into layers: **bronze** keeps the raw/replayable rows, **silver** is typed and deduped, and **gold** is the business-ready table.",
         },
@@ -4817,7 +4849,7 @@ window.CONVERSATIONS = {
           server: "motherduck",
           name: "query_rw",
           write: true,
-          args: { sql: "CREATE SCHEMA IF NOT EXISTS bronze; CREATE SCHEMA IF NOT EXISTS silver; CREATE SCHEMA IF NOT EXISTS gold; CREATE OR REPLACE TABLE bronze.gps_raw AS SELECT *, now() AS _loaded_at, '<ace-chat-id>' AS _ace_chat_id, '<signed-url>' AS _source_url FROM geotab_demo_fh4.gps_points; CREATE OR REPLACE TABLE silver.planet_gps_pings AS SELECT DISTINCT DeviceId, DeviceName, DeviceTimeZoneId, try_cast(Latitude AS DOUBLE) AS latitude, try_cast(Longitude AS DOUBLE) AS longitude, try_cast(GpsDateTime AS TIMESTAMP) AS gps_datetime_utc, try_cast(Speed AS DOUBLE) AS speed_kmh FROM bronze.gps_raw WHERE DeviceId IS NOT NULL AND GpsDateTime IS NOT NULL;" },
+          args: { sql: "CREATE SCHEMA IF NOT EXISTS bronze; CREATE SCHEMA IF NOT EXISTS silver; CREATE SCHEMA IF NOT EXISTS gold; CREATE OR REPLACE TABLE bronze.gps_raw AS SELECT *, 'bootstrap' AS _batch_id, now() AS _loaded_at, 'agent_csv' AS _source_channel, 'gs://…/query-results/<uuid>/turn_0.csv' AS _source_uri FROM geotab_demo_fh4.gps_points; CREATE OR REPLACE TABLE silver.planet_gps_pings AS SELECT DISTINCT DeviceId, DeviceName, DeviceTimeZoneId, try_cast(Latitude AS DOUBLE) AS latitude, try_cast(Longitude AS DOUBLE) AS longitude, try_cast(GpsDateTime AS TIMESTAMP) AS gps_datetime_utc, try_cast(Speed AS DOUBLE) AS speed_kmh FROM bronze.gps_raw WHERE DeviceId IS NOT NULL AND GpsDateTime IS NOT NULL;" },
           summary: "simple table refactored into bronze + silver",
           result: "bronze.gps_raw keeps 157,419 raw rows · silver.planet_gps_pings keeps typed/deduped rows",
         },
@@ -4854,8 +4886,8 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "Now I can run the daily version safely: I ask MotherDuck for the silver watermark, hand that timestamp to Ace, land the new CSV in bronze, then insert only rows newer than the watermark into silver.\n\n" +
-            "This step is where the earlier layers pay off: **Ace only honors sub-second boundaries to the second**, so overlap is normal, and **read the returned SQL every time** before loading because Ace can inject predicates.",
+            "Now I can run the daily version safely: I ask MotherDuck for the silver watermark, hand that timestamp to the data agent, land the new CSV in bronze, then insert only rows newer than the watermark into silver.\n\n" +
+            "This step is where the earlier layers pay off: the agent writes new SQL on every call, so **read the returned SQL every time** before loading (it can add a filter you didn't ask for, or switch timestamp columns), **check `row_count`** against what lands, and let the natural-key dedup absorb any overlap at the watermark.",
         },
         {
           type: "tool",
@@ -4865,24 +4897,24 @@ window.CONVERSATIONS = {
           summary: "watermark found",
           result: "2026-06-29 23:58:12.614 UTC",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: {
-            database: "demo_fh4",
-            new_chat: true,
-            prompt: "List every GPS position log recorded after 2026-06-29 23:58:12 UTC, across all devices. Return exact columns: DeviceId, DeviceName, DeviceTimeZoneId, Latitude, Longitude, GpsDateTime, Speed. Use UTC timezone. Include stationary points. Do not summarize or aggregate.",
-          },
+        dataAgent({
+          database: "demo_fh4",
+          bulk: true,
+          prompt: "List every GPS position log recorded after 2026-06-29 23:58:12 UTC, across all devices. Return these exact columns: DeviceId, DeviceName, DeviceTimeZoneId, Latitude, Longitude, GpsDateTime, Speed. Use UTC. Do not summarize or aggregate — return the raw position rows. Include every device; do not filter on IsTracked, GpsValid, speed, or ignition.",
           summary: "incremental CSV returned",
-          result: "18,742 rows in signed CSV · SQL inspected · boundary second may overlap previous batch",
-        },
+          sql: "SELECT g.DeviceId, m.DeviceName, m.DeviceTimeZoneId, g.Latitude, g.Longitude, g.UTC_GpsTimestamp AS GpsDateTime, g.Speed FROM GpsLogs g LEFT JOIN LatestVehicleMetadata m ON g.DeviceId = m.DeviceId AND g.UTC_GpsTimestamp BETWEEN m.Device_ActiveFrom AND m.Device_ActiveTo WHERE g.UTC_GpsTimestamp > TIMESTAMP('2026-06-29 23:58:12') ORDER BY g.UTC_GpsTimestamp",
+          rowCount: 18742,
+          preview: [
+            { DeviceId: "b3", DeviceName: "Demo - 02", DeviceTimeZoneId: "Europe/Madrid", Latitude: 39.4702, Longitude: -0.3771, GpsDateTime: "2026-06-29T23:58:12.614000+00:00", Speed: 0 },
+            { DeviceId: "b10", DeviceName: "Demo - 14", DeviceTimeZoneId: "Europe/Madrid", Latitude: 39.4733, Longitude: -0.3805, GpsDateTime: "2026-06-29T23:58:13.020000+00:00", Speed: 0 },
+          ],
+        }),
         {
           type: "tool",
           server: "motherduck",
           name: "query_rw",
           write: true,
-          args: { sql: "BEGIN TRANSACTION; CREATE TEMP TABLE incoming_gps AS SELECT * FROM read_csv_auto('<signed-url>', all_varchar=true); INSERT INTO bronze.gps_raw SELECT *, now() AS _loaded_at, '<ace-chat-id>' AS _ace_chat_id, '<signed-url>' AS _source_url FROM incoming_gps; INSERT INTO silver.planet_gps_pings SELECT DISTINCT DeviceId, DeviceName, DeviceTimeZoneId, try_cast(Latitude AS DOUBLE), try_cast(Longitude AS DOUBLE), try_cast(GpsDateTime AS TIMESTAMP), try_cast(Speed AS DOUBLE) FROM incoming_gps WHERE try_cast(GpsDateTime AS TIMESTAMP) > TIMESTAMP '2026-06-29 23:58:12.614' AND NOT EXISTS (SELECT 1 FROM silver.planet_gps_pings s WHERE s.DeviceId = incoming_gps.DeviceId AND s.gps_datetime_utc = try_cast(incoming_gps.GpsDateTime AS TIMESTAMP)); COMMIT;" },
+          args: { sql: "BEGIN TRANSACTION; CREATE TEMP TABLE incoming_gps AS SELECT * FROM read_csv_auto('<data_uri>', all_varchar=true); INSERT INTO bronze.gps_raw SELECT *, 'agent:<uuid>' AS _batch_id, now() AS _loaded_at, 'agent_csv' AS _source_channel, 'gs://…/query-results/<uuid>/turn_0.csv' AS _source_uri FROM incoming_gps; INSERT INTO silver.planet_gps_pings SELECT DISTINCT DeviceId, DeviceName, DeviceTimeZoneId, try_cast(Latitude AS DOUBLE), try_cast(Longitude AS DOUBLE), try_cast(GpsDateTime AS TIMESTAMP), try_cast(Speed AS DOUBLE) FROM incoming_gps WHERE try_cast(GpsDateTime AS TIMESTAMP) > TIMESTAMP '2026-06-29 23:58:12.614' AND NOT EXISTS (SELECT 1 FROM silver.planet_gps_pings s WHERE s.DeviceId = incoming_gps.DeviceId AND s.gps_datetime_utc = try_cast(incoming_gps.GpsDateTime AS TIMESTAMP)); COMMIT;" },
           summary: "incremental batch committed",
           result: "bronze +18,742 · silver +18,731 · 11 overlap/duplicate rows skipped",
         },
@@ -4898,7 +4930,7 @@ window.CONVERSATIONS = {
             { label: "Duplicates", value: "11 skipped" },
           ],
           stages: D.warehouse.stages.incremental,
-          note: "In a real build this becomes a scheduled job: watermark → Ace prompt → bronze append → silver derive → quality checks → gold refresh.",
+          note: "In a real build this becomes a scheduled job: watermark → data-agent prompt → bronze append → silver derive → quality checks → gold refresh.",
         },
         {
           type: "assistant",
@@ -4925,8 +4957,8 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "Exactly — GPS proves the pipe, but an operational warehouse needs the other Geotab surfaces too. The skill's rule of thumb is simple: **timestamped facts via Ace into bronze**, and **lookup lists via Get into dimensions**.\n\n" +
-            "So we add trips, driver assignments, status/engine data, safety exception events, and faults as facts. Then we add users/drivers, rules, diagnostics, groups and zones as dimensions so the fact rows become human-readable. Driver is a Geotab gotcha: there is no `Driver` typeName — drivers are `User` rows where `isDriver=true`.",
+            "Exactly — GPS proves the pipe, but an operational warehouse needs the other Geotab surfaces too. The skill's rule of thumb is simple: **timestamped facts via the data agent into bronze**, and **lookup lists via Get into dimensions**.\n\n" +
+            "So we add trips, status/engine data, safety exception events, and faults as facts — one data-agent question per table, because each call returns exactly one result set (they can run side by side). **StatusData is the big one**: the agent's tool call times out at about 60 seconds, so I pull it one day per call. Driver assignments (`DriverChange`) and the lookup lists — users/drivers, rules, diagnostics, groups and zones — come from the exact `Get` API so the fact rows become human-readable. Driver is a Geotab gotcha: there is no `Driver` typeName — drivers are `User` rows where `isDriver=true`.",
         },
         {
           type: "tool",
@@ -4936,18 +4968,78 @@ window.CONVERSATIONS = {
           summary: "52 entity types available",
           result: "LogRecord, Trip, DriverChange, StatusData, ExceptionEvent, FaultData, Device, User, Zone, Group, Diagnostic, Rule, FuelTransaction, FillUp, ...",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: {
-            database: "demo_fh4",
-            new_chat: true,
-            prompt: "For each fact table — Trip, DriverChange, StatusData, ExceptionEvent, FaultData — return rows after its current watermark with exact columns needed for a warehouse load. Use UTC. Do not summarize or aggregate.",
-          },
-          summary: "5 bulk fact extracts queued",
-          result: "trips CSV · driver_changes CSV · status_data CSV · exception_events CSV · fault_data CSV · each includes returned SQL + signed URL",
-        },
+        dataAgent({
+          database: "demo_fh4",
+          bulk: true,
+          prompt: "List individual trips that started after 2026-06-26 01:42:40 UTC. Return these exact columns: DeviceId, TripId, trip_start_utc, trip_end_utc, DriverId, TripDistance_Km, TripDuration, IdlingDuration. Use UTC. Raw rows, no aggregation, no unit conversion, no derived columns. Include every device; do not filter on IsTracked.",
+          summary: "trips CSV · 8,412 rows",
+          sql: "SELECT t.DeviceId, t.TripId, t.UTC_TripStart AS trip_start_utc, t.UTC_TripEnd AS trip_end_utc, t.DriverId, t.TripDistance_Km, t.TripDuration, t.IdlingDuration FROM Trip t WHERE t.UTC_TripStart > TIMESTAMP('2026-06-26 01:42:40')",
+          rowCount: 8412,
+          preview: [
+            { DeviceId: "b1c", TripId: "b10FEE52", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:28:51+00:00", DriverId: "u_demo_31", TripDistance_Km: 6.8, TripDuration: 627, IdlingDuration: 41 },
+            { DeviceId: "b10", TripId: "b10F7C03", trip_start_utc: "2026-06-29T22:51:09+00:00", trip_end_utc: "2026-06-29T23:05:44+00:00", DriverId: "UnknownDriverId", TripDistance_Km: 9.1, TripDuration: 875, IdlingDuration: 120 },
+          ],
+        }),
+        dataAgent({
+          database: "demo_fh4",
+          bulk: true,
+          prompt: "From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-27 08:00:00 UTC and 2026-06-28 08:00:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.",
+          summary: "status_data CSV · day 1 of 3 · 641,302 rows",
+          sql: "SELECT DeviceId, DiagnosticId, Data AS DATA, UTC_StatusTimestamp FROM StatusData WHERE UTC_StatusTimestamp >= TIMESTAMP('2026-06-27 08:00:00') AND UTC_StatusTimestamp < TIMESTAMP('2026-06-28 08:00:00')",
+          rowCount: 641302,
+          preview: [
+            { DeviceId: "b3", DiagnosticId: "DiagnosticEngineSpeedId", DATA: 1180, UTC_StatusTimestamp: "2026-06-27T08:00:00.151000+00:00" },
+            { DeviceId: "b3", DiagnosticId: "DiagnosticEngineCoolantTemperatureId", DATA: 88, UTC_StatusTimestamp: "2026-06-27T08:00:00.151000+00:00" },
+          ],
+        }),
+        dataAgent({
+          database: "demo_fh4",
+          bulk: true,
+          prompt: "From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-28 08:00:00 UTC and 2026-06-29 08:00:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.",
+          summary: "status_data CSV · day 2 of 3 · 637,915 rows",
+          sql: "SELECT DeviceId, DiagnosticId, Data AS DATA, UTC_StatusTimestamp FROM StatusData WHERE UTC_StatusTimestamp >= TIMESTAMP('2026-06-28 08:00:00') AND UTC_StatusTimestamp < TIMESTAMP('2026-06-29 08:00:00')",
+          rowCount: 637915,
+          preview: [
+            { DeviceId: "b3", DiagnosticId: "DiagnosticEngineSpeedId", DATA: 1180, UTC_StatusTimestamp: "2026-06-28T08:00:00.151000+00:00" },
+            { DeviceId: "b3", DiagnosticId: "DiagnosticEngineCoolantTemperatureId", DATA: 88, UTC_StatusTimestamp: "2026-06-28T08:00:00.151000+00:00" },
+          ],
+        }),
+        dataAgent({
+          database: "demo_fh4",
+          bulk: true,
+          prompt: "From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-29 08:00:00 UTC and 2026-06-30 08:00:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.",
+          summary: "status_data CSV · day 3 of 3 · 620,783 rows",
+          sql: "SELECT DeviceId, DiagnosticId, Data AS DATA, UTC_StatusTimestamp FROM StatusData WHERE UTC_StatusTimestamp >= TIMESTAMP('2026-06-29 08:00:00') AND UTC_StatusTimestamp < TIMESTAMP('2026-06-30 08:00:00')",
+          rowCount: 620783,
+          preview: [
+            { DeviceId: "b3", DiagnosticId: "DiagnosticEngineSpeedId", DATA: 1180, UTC_StatusTimestamp: "2026-06-29T08:00:00.151000+00:00" },
+            { DeviceId: "b3", DiagnosticId: "DiagnosticEngineCoolantTemperatureId", DATA: 88, UTC_StatusTimestamp: "2026-06-29T08:00:00.151000+00:00" },
+          ],
+        }),
+        dataAgent({
+          database: "demo_fh4",
+          bulk: true,
+          prompt: "From the Events table (exception events), list events whose active period started after 2026-06-26 01:42:40 UTC. Return exactly: DeviceId, EventId, RuleId, ActiveFrom, ActiveTo. Use UTC. Raw rows. Include every device; do not filter on IsTracked.",
+          summary: "exception_events CSV · 42,806 rows",
+          sql: "SELECT DeviceId, EventId, RuleId, UTC_ActiveFrom AS ActiveFrom, UTC_ActiveTo AS ActiveTo FROM Events WHERE UTC_ActiveFrom > TIMESTAMP('2026-06-26 01:42:40')",
+          rowCount: 42806,
+          preview: [
+            { DeviceId: "b3", EventId: "a1Fq2…", RuleId: "RulePostedSpeedingId", ActiveFrom: "2026-06-26T06:12:09+00:00", ActiveTo: "2026-06-26T06:12:41+00:00" },
+            { DeviceId: "b1c", EventId: "a1Fq7…", RuleId: "RuleHarshBrakingId", ActiveFrom: "2026-06-26T06:14:55+00:00", ActiveTo: "2026-06-26T06:14:56+00:00" },
+          ],
+        }),
+        dataAgent({
+          database: "demo_fh4",
+          bulk: true,
+          prompt: "From the FaultData table, list fault records after 2026-06-26 01:42:40 UTC. Return exactly: DeviceId, FaultId, DiagnosticId, FailureModeId, FaultState, UTC_FaultDateTime. Use UTC. Raw rows. Include every device; do not filter on IsTracked.",
+          summary: "fault_data CSV · 4,918 rows",
+          sql: "SELECT DeviceId, FaultId, DiagnosticId, FailureModeId, FaultState, UTC_FaultDateTime FROM FaultData WHERE UTC_FaultDateTime > TIMESTAMP('2026-06-26 01:42:40')",
+          rowCount: 4918,
+          preview: [
+            { DeviceId: "b1c", FaultId: "aF83…", DiagnosticId: "DiagnosticDeviceHasBeenUnpluggedId", FailureModeId: "NoFailureModeId", FaultState: "Active", UTC_FaultDateTime: "2026-06-29T14:02:17+00:00" },
+            { DeviceId: "b9", FaultId: "aF91…", DiagnosticId: "DiagnosticDeviceRestartedBecauseOfPowerLossId", FailureModeId: "NoFailureModeId", FaultState: "Active", UTC_FaultDateTime: "2026-06-29T16:44:03+00:00" },
+          ],
+        }),
         {
           type: "tool",
           server: "geotab",
@@ -4961,10 +5053,11 @@ window.CONVERSATIONS = {
               { method: "Get", params: { typeName: "Diagnostic", propertySelector: { fields: ["id", "name", "source", "unitOfMeasure"] }, resultsLimit: 1000 } },
               { method: "Get", params: { typeName: "Zone", propertySelector: { fields: ["id", "name", "groups"] }, resultsLimit: 1000 } },
               { method: "Get", params: { typeName: "Group", propertySelector: { fields: ["id", "name", "parent"] }, resultsLimit: 1000 } },
+              { method: "Get", params: { typeName: "DriverChange", search: { fromDate: "2026-06-26T01:42:40Z", includeOverlappedChanges: true }, propertySelector: { fields: ["device", "driver", "dateTime", "type"] }, resultsLimit: 5000 } },
             ],
           },
-          summary: "dimension snapshots returned",
-          result: "dim_device is the full fleet roster · dim_user includes driver Users · dim_rule · dim_diagnostic · dim_zone · dim_group refreshed via exact Get API",
+          summary: "dimension snapshots + driver changes returned",
+          result: "dim_device is the full fleet roster · dim_user includes driver Users · dim_rule · dim_diagnostic · dim_zone · dim_group refreshed via exact Get API · 1,126 DriverChange rows for bronze.driver_changes_raw",
         },
         {
           type: "tool",
@@ -5036,24 +5129,24 @@ window.CONVERSATIONS = {
             "Why a normal forward catch-up can't fix this: the re-split trip's **start is unchanged (23:18) and sits *before* the watermark**, so `WHERE start > watermark` never pulls the new id. Deduping on `TripId` can't help (the id changed), and deduping on `(DeviceId, start)` would keep the *stale* row.\n\n" +
             "The fix is a **trip re-split reconcile** — run right after each forward trips load. Re-pull from `watermark − L`, where `L` ≥ your longest expected trip (a few hours for urban fleets, ≥24–36h for long-haul). The same lookback also catches long trips that *completed* after a shorter trip advanced the watermark.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: {
-            database: "demo_fh4",
-            new_chat: true,
-            prompt: "List every Trip that started after 2026-06-29 21:28:52 UTC (watermark minus a 2h lookback), across all devices. Return exact columns: TripId, DeviceId, DeviceName, Start, Stop, Distance, DrivingDuration, Driver. Use UTC. Do not summarize or aggregate.",
-          },
+        dataAgent({
+          database: "demo_fh4",
+          bulk: true,
+          prompt: "List individual trips that started after 2026-06-29 21:28:52 UTC (watermark minus a 2h lookback). Return these exact columns: DeviceId, TripId, trip_start_utc, trip_end_utc, DriverId, TripDistance_Km, TripDuration, IdlingDuration. Use UTC. Raw rows, no aggregation, no unit conversion, no derived columns. Include every device; do not filter on IsTracked.",
           summary: "re-pull the settling window into bronze",
-          result: "1,647 rows in signed CSV · landed append-only in bronze.trips_raw with _batch_id='reconcile:2026-06-29 21:28:52'",
-        },
+          sql: "SELECT t.DeviceId, t.TripId, t.UTC_TripStart AS trip_start_utc, t.UTC_TripEnd AS trip_end_utc, t.DriverId, t.TripDistance_Km, t.TripDuration, t.IdlingDuration FROM Trip t WHERE t.UTC_TripStart > TIMESTAMP('2026-06-29 21:28:52')",
+          rowCount: 1647,
+          preview: [
+            { DeviceId: "b1c", TripId: "b11011A1", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:42:07+00:00", DriverId: "u_demo_31", TripDistance_Km: 14.2, TripDuration: 1423, IdlingDuration: 96 },
+            { DeviceId: "b10", TripId: "b10F7C03", trip_start_utc: "2026-06-29T22:51:09+00:00", trip_end_utc: "2026-06-29T23:05:44+00:00", DriverId: "UnknownDriverId", TripDistance_Km: 9.1, TripDuration: 875, IdlingDuration: 120 },
+          ],
+        }),
         {
           type: "tool",
           server: "motherduck",
           name: "query_rw",
           write: true,
-          args: { sql: "DELETE FROM silver.trips WHERE trip_start_utc >= TIMESTAMP '2026-06-29 21:28:52' AND TripId NOT IN (SELECT TripId FROM bronze.trips_raw WHERE _batch_id = 'reconcile:2026-06-29 21:28:52'); INSERT INTO silver.trips SELECT DISTINCT ON (TripId) DeviceId, DeviceName, TripId, try_cast(replace(Start,' UTC','') AS TIMESTAMP) AS trip_start_utc, try_cast(replace(Stop,' UTC','') AS TIMESTAMP) AS trip_end_utc, coalesce(Driver,'UnknownDriverId') AS driver_id FROM bronze.trips_raw b WHERE b._batch_id = 'reconcile:2026-06-29 21:28:52' AND NOT EXISTS (SELECT 1 FROM silver.trips s WHERE s.TripId = b.TripId);" },
+          args: { sql: "DELETE FROM silver.trips WHERE trip_start_utc >= TIMESTAMP '2026-06-29 21:28:52' AND TripId NOT IN (SELECT TripId FROM bronze.trips_raw WHERE _batch_id = 'reconcile:2026-06-29 21:28:52'); INSERT INTO silver.trips SELECT DISTINCT ON (TripId) b.DeviceId, d.name AS DeviceName, TripId, try_cast(trip_start_utc AS TIMESTAMP) AS trip_start_utc, try_cast(trip_end_utc AS TIMESTAMP) AS trip_end_utc, coalesce(DriverId,'UnknownDriverId') AS driver_id FROM bronze.trips_raw b LEFT JOIN silver.dim_device d ON d.id = b.DeviceId WHERE b._batch_id = 'reconcile:2026-06-29 21:28:52' AND NOT EXISTS (SELECT 1 FROM silver.trips s WHERE s.TripId = b.TripId);" },
           summary: "DELETE retired orphans + anti-join the current splits",
           result: "DELETE 50 retired orphans · INSERT 51 current splits · day now 2,138 == 2,138, 0 orphans, 0 missing. This is the one place the warehouse DELETEs silver facts — justified because the source retired those ids.",
         },
@@ -5098,7 +5191,7 @@ window.CONVERSATIONS = {
           type: "assistant",
           text:
             "Before scheduling this, decide what counts as trustworthy. The checks are not looking for every vehicle and driver in every fact table; they are looking for gaps we cannot explain.\n\n" +
-            "Examples: parked vehicles may have no GPS/trips today even though `dim_device` still lists the full fleet. Trips without an assigned driver should stay explicit as `UnknownDriverId`, not disappear from the report. We also keep two **semantic** warnings from reading the SQL Ace returned — Ace added a `Speed != 0` filter to a status prompt, and picked a different source table for two equivalent trip prompts — because that drift never shows up as a bad row, only as a wrong shape.",
+            "Examples: parked vehicles may have no GPS/trips today even though `dim_device` still lists the full fleet. Trips without an assigned driver should stay explicit as `UnknownDriverId`, not disappear from the report. We also keep two **semantic** warnings from reading the SQL the data agent returned — it added a `GpsValid = 1` filter to a raw GPS prompt, and answered an \"engine readings\" prompt from the `Diagnostic` catalog instead of `StatusData` — because that drift never shows up as a bad row, only as a wrong shape.",
         },
         {
           type: "tool",
@@ -5113,7 +5206,7 @@ window.CONVERSATIONS = {
           server: "motherduck",
           name: "query_rw",
           write: true,
-          args: { sql: "CREATE OR REPLACE TABLE silver.fact_freshness AS SELECT 'planet_gps_pings' AS table_name, max(gps_datetime_utc) AS max_event_time, date_diff('minute', max(gps_datetime_utc), now()) AS lag_minutes FROM silver.planet_gps_pings UNION ALL SELECT 'trips', max(trip_end_utc), date_diff('minute', max(trip_end_utc), now()) FROM silver.trips UNION ALL SELECT 'status_data', max(status_datetime_utc), date_diff('minute', max(status_datetime_utc), now()) FROM silver.status_data UNION ALL SELECT 'exception_events', max(active_from_utc), date_diff('minute', max(active_from_utc), now()) FROM silver.exception_events UNION ALL SELECT 'fault_data', max(fault_datetime_utc), date_diff('minute', max(fault_datetime_utc), now()) FROM silver.fault_data; CREATE OR REPLACE TABLE silver.coverage_by_device AS SELECT d.id AS device_id, d.name AS device_name, (g.DeviceId IS NOT NULL) AS gps_seen_today FROM silver.dim_device d LEFT JOIN (SELECT DISTINCT DeviceId FROM silver.planet_gps_pings WHERE gps_datetime_utc::DATE = current_date) g ON g.DeviceId = d.id; CREATE OR REPLACE TABLE silver.driver_assignment_coverage AS SELECT count(*) FILTER (WHERE driver_id <> 'UnknownDriverId') AS assigned_trips, count(*) FILTER (WHERE driver_id = 'UnknownDriverId') AS unassigned_trips, round(count(*) FILTER (WHERE driver_id <> 'UnknownDriverId') * 100.0 / count(*), 0) AS pct_assigned FROM silver.trips; CREATE TABLE IF NOT EXISTS silver.ingest_anomalies (detected_at TIMESTAMP, source_table VARCHAR, check_name VARCHAR, severity VARCHAR, detail VARCHAR); INSERT INTO silver.ingest_anomalies VALUES (now(), 'status_data', 'ace_added_unrequested_filter', 'warn', 'Ace injected Speed != 0 into a raw status prompt'), (now(), 'trips', 'ace_source_table_changed', 'warn', 'Two equivalent trip prompts resolved to different FROM tables');" },
+          args: { sql: "CREATE OR REPLACE TABLE silver.fact_freshness AS SELECT 'planet_gps_pings' AS table_name, max(gps_datetime_utc) AS max_event_time, date_diff('minute', max(gps_datetime_utc), now()) AS lag_minutes FROM silver.planet_gps_pings UNION ALL SELECT 'trips', max(trip_end_utc), date_diff('minute', max(trip_end_utc), now()) FROM silver.trips UNION ALL SELECT 'status_data', max(status_datetime_utc), date_diff('minute', max(status_datetime_utc), now()) FROM silver.status_data UNION ALL SELECT 'exception_events', max(active_from_utc), date_diff('minute', max(active_from_utc), now()) FROM silver.exception_events UNION ALL SELECT 'fault_data', max(fault_datetime_utc), date_diff('minute', max(fault_datetime_utc), now()) FROM silver.fault_data; CREATE OR REPLACE TABLE silver.coverage_by_device AS SELECT d.id AS device_id, d.name AS device_name, (g.DeviceId IS NOT NULL) AS gps_seen_today FROM silver.dim_device d LEFT JOIN (SELECT DISTINCT DeviceId FROM silver.planet_gps_pings WHERE gps_datetime_utc::DATE = current_date) g ON g.DeviceId = d.id; CREATE OR REPLACE TABLE silver.driver_assignment_coverage AS SELECT count(*) FILTER (WHERE driver_id <> 'UnknownDriverId') AS assigned_trips, count(*) FILTER (WHERE driver_id = 'UnknownDriverId') AS unassigned_trips, round(count(*) FILTER (WHERE driver_id <> 'UnknownDriverId') * 100.0 / count(*), 0) AS pct_assigned FROM silver.trips; CREATE TABLE IF NOT EXISTS silver.ingest_anomalies (detected_at TIMESTAMP, source_table VARCHAR, check_name VARCHAR, severity VARCHAR, detail VARCHAR); INSERT INTO silver.ingest_anomalies VALUES (now(), 'planet_gps_pings', 'agent_added_unrequested_filter', 'warn', 'Agent injected GpsValid = 1 into a raw GPS prompt'), (now(), 'status_data', 'agent_source_table_changed', 'warn', 'An engine-readings prompt resolved to FROM Diagnostic (the catalog), not StatusData');" },
           summary: "trust tables built + the 2 semantic warnings persisted",
           result: "silver.fact_freshness 5 rows · silver.coverage_by_device 50 devices · silver.driver_assignment_coverage 88% assigned · silver.ingest_anomalies 2 warnings logged",
         },
@@ -5133,7 +5226,7 @@ window.CONVERSATIONS = {
             { label: "Trust checks", value: "4" },
           ],
           stages: D.warehouse.stages.quality,
-          note: "This also teaches why the returned Ace SQL is a feature: it lets you catch semantic drift before the data becomes business truth.",
+          note: "This also teaches why the SQL the data agent returns is a feature: it lets you catch semantic drift before the data becomes business truth.",
         },
       ],
       choices: [
@@ -5257,7 +5350,7 @@ window.CONVERSATIONS = {
           text:
             "Fair question — and it's the honest architectural difference between this path and Geotab's own adapter.\n\n" +
             "The MyGeotab API Adapter syncs with **`GetFeed`**: an official API that returns a **version cursor** per entity type, so the service can poll every few seconds (configurable down to 2s) and never miss or re-fetch a row, even across restarts. **The MCP connector doesn't expose `GetFeed`** — the skill audited all 20 MCP tools, and none accepts a feed token.\n\n" +
-            "So this warehouse uses the MCP-compatible substitute: **watermark + natural-key dedup**. Ask for rows newer than the latest timestamp already stored, and let the dedup absorb the boundary overlap (remember: Ace only honors boundaries to the second). It's the same idea as a feed cursor, rebuilt from what MCP does offer.\n\n" +
+            "So this warehouse uses the MCP-compatible substitute: **watermark + natural-key dedup**. Ask for rows newer than the latest timestamp already stored, and let the dedup absorb any overlap at the boundary (cheap insurance: the agent writes its own `WHERE` each call). It's the same idea as a feed cursor, rebuilt from what MCP does offer.\n\n" +
             "What that trade buys and costs:\n" +
             "- **Cadence:** this warehouse refreshes when an agent runs — on demand or on a schedule, typically minutes to daily. The adapter is a 24/7 service refreshing in seconds.\n" +
             "- **Correctness:** equivalent for immutable events (dedup handles the overlap); trips need their reconcile pass on either path.\n" +
@@ -5296,25 +5389,25 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "There it is — **`status_data` is 3.2 hours behind** and nothing errored. Yesterday's status pull returned *exactly* the page limit, and the loop treated a full page as 'done'. That's the trap the adapter's pacing heuristic exists for:\n\n" +
-            "**If a window's pull returns rows right up to the upper bound — or fills the page limit — you are still behind: pull again immediately. Only a partial window means you're current.** No guessing, no fixed sleeps.",
+            "There it is — **`status_data` is 3.2 hours behind** and nothing errored. The last scheduled run asked the data agent for too wide a status window, the call hit the agent's ~60-second timeout, and the job logged the failure as 'no new rows' and moved on. That's the trap the adapter's pacing heuristic exists for, rebuilt for this tool:\n\n" +
+            "**A window is done only when its newest returned timestamp reaches the end you asked for. A timeout, an error, or `row_count: 0` on a busy window means you're still behind — never 'nothing new'.** Keep StatusData windows to a day or less per call, retry a timeout once, then halve the window. No guessing, no fixed sleeps.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: {
-            database: "demo_fh4",
-            new_chat: true,
-            prompt: "List every StatusData record after 2026-06-30 04:12:00 UTC in windows, exact warehouse columns, UTC. Keep pulling while a window comes back full; stop on the first partial window.",
-          },
-          summary: "catch-up paced by the stop rule",
-          result: "window 1: full page (still behind) · window 2: full page (still behind) · window 3: partial (current) — 3 CSVs landed in bronze, silver deduped, status_data lag now 2 min",
-        },
+        dataAgent({
+          database: "demo_fh4",
+          bulk: true,
+          prompt: "From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-30 04:12:00 UTC and 2026-06-30 07:26:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.",
+          summary: "3.2 h window in one call · max timestamp reaches the asked bound",
+          sql: "SELECT DeviceId, DiagnosticId, Data AS DATA, UTC_StatusTimestamp FROM StatusData WHERE UTC_StatusTimestamp >= TIMESTAMP('2026-06-30 04:12:00') AND UTC_StatusTimestamp < TIMESTAMP('2026-06-30 07:26:00')",
+          rowCount: 86417,
+          preview: [
+            { DeviceId: "b3", DiagnosticId: "DiagnosticEngineSpeedId", DATA: 1240, UTC_StatusTimestamp: "2026-06-30T04:12:00.388000+00:00" },
+            { DeviceId: "b10", DiagnosticId: "DiagnosticFuelLevelId", DATA: 62, UTC_StatusTimestamp: "2026-06-30T04:12:01.020000+00:00" },
+          ],
+        }),
         {
           type: "assistant",
           text:
-            "Caught up in three windows, and the third window's partial result is the *proof* we're current — the loop earns its own stop condition.\n\n" +
+            "Caught up in one call: 3.2 hours of status readings is well under the one-day limit, `row_count` matches the CSV, and the newest reading reaches the end of the window I asked for — that's the *proof* we're current, so the loop earns its own stop condition.\n\n" +
             "One more operational rule from the adapter, which enforces it with a machine-name guard; we adopt it as discipline: **one writer per warehouse**. Two agent sessions refreshing the same tables will interleave loads and corrupt each other's watermarks. One session owns the refresh; everything else reads.",
         },
         {
@@ -5325,7 +5418,7 @@ window.CONVERSATIONS = {
           metrics: [
             { label: "Health view", value: "warehouse_health" },
             { label: "Caught behind", value: "status_data 3.2h" },
-            { label: "Stop rule", value: "partial = current" },
+            { label: "Stop rule", value: "max ts = asked end" },
             { label: "Writers", value: "exactly 1" },
           ],
           stages: D.warehouse.stages.quality,
@@ -5497,20 +5590,15 @@ window.CONVERSATIONS = {
             "looked at, and keep each number conservative. An ROI case that oversells gets torn apart in the room, so " +
             "I'm using the low end of every range.",
         },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetAceResults",
-          args: { database: "demo_fh_vegas4", prompt: "Estimate annual recoverable savings for this fleet by lever (fuel from speeding, collision/insurance, maintenance/downtime, idling), conservative figures, with the fix for each.", new_chat: true },
-          summary: "≈ $75,500 / yr capturable (~$1,510 per vehicle) across 4 levers",
-          result:
-            '{ "currency": "USD", "annualFuelSpend": 498000, "vehicles": 50, "totalAnnual": 75500, "perVehicle": 1510,\n' +
-            '  "levers": [\n' +
-            '    { "lever": "Speeding → fuel",       "annual": 33000, "range": "30k–36k", "fix": "fleet posted-speed rule + alert + policy" },\n' +
-            '    { "lever": "Collision & insurance", "annual": 28000, "range": "18k–40k", "fix": "coach 3 multi-factor drivers + scorecard program (risk-weighted)" },\n' +
-            '    { "lever": "Maintenance & downtime","annual": 12000, "range": "9k–16k",  "fix": "maintenance reminders + fault severity triage" },\n' +
-            '    { "lever": "Idling",                "annual": 2500,  "range": "2.2k–3.3k","fix": "idling rule (>10 min) + live nudge" } ] }',
-        },
+        dataAgent({
+          database: "demo_fh_vegas4",
+          prompt: "One row for the last 12 months: number of vehicles, total fuel spend in USD, fleet average mpg and the fleet's rated mpg, speeding events, harsh braking and harsh acceleration events, collisions, unplanned down-days, and engine idle hours." + AGENT_NOTRACK,
+          summary: "12-month inputs for the savings model · $498k fuel · 17.3 vs 18.6 mpg",
+          sql: "SELECT (SELECT COUNT(DISTINCT DeviceId) FROM LatestVehicleMetadata) AS vehicles, (SELECT ROUND(SUM(Amount_USD)) FROM FuelTransactions WHERE UTC_DateTime >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 365 DAY)) AS fuel_spend_usd, ROUND(SUM(Distance_Km) * 0.621371 / (SUM(FuelUsed_L) * 0.264172), 1) AS fleet_mpg, (SELECT ROUND(AVG(r.RatedMpg), 1) FROM LatestVehicleMetadata m JOIN RatedEconomy r USING (VehicleType)) AS rated_mpg, (SELECT COUNTIF(RuleName LIKE '%Speeding%') FROM Events WHERE UTC_ActiveFrom >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 365 DAY)) AS speeding_events, (SELECT COUNTIF(RuleName LIKE '%Harsh%') FROM Events WHERE UTC_ActiveFrom >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 365 DAY)) AS harsh_events, (SELECT COUNTIF(RuleName LIKE '%Collision%') FROM Events WHERE UTC_ActiveFrom >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 365 DAY)) AS collisions, COUNTIF(DriveDuration_Seconds = 0 AND EXTRACT(DAYOFWEEK FROM Local_Date) BETWEEN 2 AND 6) AS weekday_down_days, ROUND(SUM(IdleDuration_Seconds) / 3600) AS idle_hours FROM VehicleKPI_Daily WHERE Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 365 DAY)",
+          preview: [
+            { vehicles: D.vegas.savings.fleetVehicles, fuel_spend_usd: D.vegas.savings.annualFuelSpendUSD, fleet_mpg: D.vegas.fuel.blendedMpg, rated_mpg: 18.6, speeding_events: 223480, harsh_events: 16920, collisions: 3, weekday_down_days: 412, idle_hours: 6136 },
+          ],
+        }),
         {
           type: "assistant",
           text:

@@ -293,27 +293,28 @@ window.SAMPLE_DATA = {
         { DeviceName: "Demo - 14", GpsDateTime: "2026-06-26 01:42:42", Speed: "0", Latitude: "39.4731", Longitude: "-0.3808" },
         { DeviceName: "Demo - 31", GpsDateTime: "2026-06-26 01:42:43", Speed: "67", Latitude: "39.4564", Longitude: "-0.3521" },
       ],
-      "bronze.gps_raw": [   // SELECT *, now() AS _loaded_at, … FROM gps_points
-        { DeviceName: "Demo - 02", GpsDateTime: "2026-06-26 01:42:41", Speed: "48", Latitude: "39.4699", Longitude: "-0.3763", _loaded_at: "2026-06-29 23:58:20" },
-        { DeviceName: "Demo - 14", GpsDateTime: "2026-06-26 01:42:42", Speed: "0", Latitude: "39.4731", Longitude: "-0.3808", _loaded_at: "2026-06-29 23:58:20" },
-        { DeviceName: "Demo - 31", GpsDateTime: "2026-06-26 01:42:43", Speed: "67", Latitude: "39.4564", Longitude: "-0.3521", _loaded_at: "2026-06-29 23:58:20" },
+      "bronze.gps_raw": [   // SELECT *, 'bootstrap' AS _batch_id, now() AS _loaded_at, … FROM gps_points
+        { DeviceName: "Demo - 02", GpsDateTime: "2026-06-26 01:42:41", Speed: "48", Latitude: "39.4699", Longitude: "-0.3763", _batch_id: "bootstrap", _loaded_at: "2026-06-29 23:58:20" },
+        { DeviceName: "Demo - 14", GpsDateTime: "2026-06-26 01:42:42", Speed: "0", Latitude: "39.4731", Longitude: "-0.3808", _batch_id: "bootstrap", _loaded_at: "2026-06-29 23:58:20" },
+        { DeviceName: "Demo - 31", GpsDateTime: "2026-06-26 01:42:43", Speed: "67", Latitude: "39.4564", Longitude: "-0.3521", _batch_id: "bootstrap", _loaded_at: "2026-06-29 23:58:20" },
       ],
       "silver.planet_gps_pings": [   // typed: latitude, longitude, gps_datetime_utc, speed_kmh
         { DeviceName: "Demo - 02", gps_datetime_utc: "2026-06-26 01:42:41", latitude: "39.4699", longitude: "-0.3763", speed_kmh: "48" },
         { DeviceName: "Demo - 14", gps_datetime_utc: "2026-06-26 01:42:42", latitude: "39.4731", longitude: "-0.3808", speed_kmh: "0" },
         { DeviceName: "Demo - 31", gps_datetime_utc: "2026-06-26 01:42:43", latitude: "39.4564", longitude: "-0.3521", speed_kmh: "67" },
       ],
-      // trips: Start/Stop arrive as "… UTC" strings; the restated SQL strips that, keeps one row per TripId
-      // and maps a null Driver to UnknownDriverId. Two versions of Demo - 31's 23:18 drive are on disk.
+      // trips: the data agent's raw columns (UTC ISO strings, DriverId 'UnknownDriverId' when none); the
+      // restated SQL casts them, keeps one row per TripId and joins DeviceName from dim_device.
+      // Two versions of Demo - 31's 23:18 drive are on disk.
       "bronze.trips_raw": [
-        { TripId: "b10FEE52", DeviceName: "Demo - 31", Start: "2026-06-29 23:18:24 UTC", Stop: "2026-06-29 23:28:51 UTC", Driver: "u_demo_31", _batch_id: "forward" },
-        { TripId: "b11011A1", DeviceName: "Demo - 31", Start: "2026-06-29 23:18:24 UTC", Stop: "2026-06-29 23:42:07 UTC", Driver: "u_demo_31", _batch_id: "reconcile:2026-06-29 21:28:52" },
-        { TripId: "b10F7C03", DeviceName: "Demo - 14", Start: "2026-06-29 22:51:09 UTC", Stop: "2026-06-29 23:05:44 UTC", Driver: "", _batch_id: "forward" },
+        { DeviceId: "b1c", TripId: "b10FEE52", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:28:51+00:00", DriverId: "u_demo_31", _batch_id: "forward" },
+        { DeviceId: "b1c", TripId: "b11011A1", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:42:07+00:00", DriverId: "u_demo_31", _batch_id: "reconcile:2026-06-29 21:28:52" },
+        { DeviceId: "b10", TripId: "b10F7C03", trip_start_utc: "2026-06-29T22:51:09+00:00", trip_end_utc: "2026-06-29T23:05:44+00:00", DriverId: "UnknownDriverId", _batch_id: "forward" },
       ],
       // before the restated step: only the forward batch has landed, and silver still holds the retired id
       "bronze.trips_raw@operational": [
-        { TripId: "b10FEE52", DeviceName: "Demo - 31", Start: "2026-06-29 23:18:24 UTC", Stop: "2026-06-29 23:28:51 UTC", Driver: "u_demo_31", _batch_id: "forward" },
-        { TripId: "b10F7C03", DeviceName: "Demo - 14", Start: "2026-06-29 22:51:09 UTC", Stop: "2026-06-29 23:05:44 UTC", Driver: "", _batch_id: "forward" },
+        { DeviceId: "b1c", TripId: "b10FEE52", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:28:51+00:00", DriverId: "u_demo_31", _batch_id: "forward" },
+        { DeviceId: "b10", TripId: "b10F7C03", trip_start_utc: "2026-06-29T22:51:09+00:00", trip_end_utc: "2026-06-29T23:05:44+00:00", DriverId: "UnknownDriverId", _batch_id: "forward" },
       ],
       "silver.trips@operational": [
         { TripId: "b10FEE52", DeviceName: "Demo - 31", trip_start_utc: "2026-06-29 23:18:24", trip_end_utc: "2026-06-29 23:28:51", driver_id: "u_demo_31" },
@@ -323,7 +324,7 @@ window.SAMPLE_DATA = {
         { TripId: "b11011A1", DeviceName: "Demo - 31", trip_start_utc: "2026-06-29 23:18:24", trip_end_utc: "2026-06-29 23:42:07", driver_id: "u_demo_31" },
         { TripId: "b10F7C03", DeviceName: "Demo - 14", trip_start_utc: "2026-06-29 22:51:09", trip_end_utc: "2026-06-29 23:05:44", driver_id: "UnknownDriverId" },
       ],
-      "bronze.driver_changes_raw": [   // the operational step's Ace extract (DriverChange: device, driver, dateTime)
+      "bronze.driver_changes_raw": [   // the operational step's Get DriverChange (device, driver, dateTime)
         { device: "Demo - 31", driver: "u_demo_31", dateTime: "2026-06-29 23:18:24" },
         { device: "Demo - 08", driver: "u_demo_17", dateTime: "2026-06-30 07:06:00" },
       ],
@@ -385,8 +386,8 @@ window.SAMPLE_DATA = {
         { assigned_trips: "7,398", unassigned_trips: "1,009", pct_assigned: "88" },
       ],
       "silver.ingest_anomalies": [   // the two rows the SQL inserts
-        { detected_at: "2026-06-30 08:16", source_table: "status_data", check_name: "ace_added_unrequested_filter", severity: "warn", detail: "Ace injected Speed != 0 into a raw status prompt" },
-        { detected_at: "2026-06-30 08:16", source_table: "trips", check_name: "ace_source_table_changed", severity: "warn", detail: "Two equivalent trip prompts resolved to different FROM tables" },
+        { detected_at: "2026-06-30 08:16", source_table: "planet_gps_pings", check_name: "agent_added_unrequested_filter", severity: "warn", detail: "Agent injected GpsValid = 1 into a raw GPS prompt" },
+        { detected_at: "2026-06-30 08:16", source_table: "status_data", check_name: "agent_source_table_changed", severity: "warn", detail: "An engine-readings prompt resolved to FROM Diagnostic (the catalog), not StatusData" },
       ],
       // warehouse-enrichment SQL: fault_data f.* + the nearest earlier ping (median gap 2 s, as reported)
       "gold.fault_locations": [
