@@ -161,10 +161,10 @@ All content lives in `data/conversations.js`. To add a new branch:
    "ep2-coach": {
      id: "ep2-coach",
      title: "Ep2 · Draft a coaching note",
-     db: "demo_fh_vegas4",
+     db: "demo_fh_vegas9",
      events: [
        { type: "tool", server: "geotab", name: "Get",
-         args: { database: "demo_fh_vegas4", typeName: "Device", search: { id: "b1" } },
+         args: { database: "demo_fh_vegas9", typeName: "Device", search: { id: "b1" } },
          summary: "Demo - 01", result: '{ "name": "Demo - 01" }' },
        { type: "assistant", text: "Here's a short, fact-based coaching note for **Demo - 01**…" },
        { type: "endcard", lines: ["Geotab MCP Connector", "From insight to action."] }
@@ -222,8 +222,14 @@ translation goes stale. Update the translation, then run
 
 ## Grounding & data notes
 
-Answers were validated against the Geotab MCP demo databases (`demo_fh_vegas4`
-= Las Vegas/50 vehicles, `demo_fh4` = Spain/Galicia+Valencia). A few real quirks
+Answers were validated against the Geotab MCP demo databases `demo_fh_vegas4`
+(Las Vegas, 50 vehicles) and `demo_fh4` (Spain, Galicia + Valencia). Those were
+retired, so the simulator now names their successors `demo_fh_vegas9` and
+`demo_fh9` (also 50 vehicles each, same regions). The data-agent call shapes and
+timings were re-checked live on the `*9` databases in Dec 2026; the scenario
+numbers were not re-captured there yet and differ from what the live data shows
+today (e.g. on `demo_fh9` the week's faults cluster on Demo - 41 to 45 rather
+than Demo - 08). A few real quirks
 are baked in faithfully: trip activity is summarized rather than counted (the raw
 counter is an all-time total), HOS is treated as a per-driver spot-check, and a
 "clean week" with zero faults is presented as a finding, not padded out.

@@ -77,7 +77,7 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep1-answer": {
-    h: "4a4dac82",
+    h: "feb70bcb",
     events: [
       { text: "Déjame preparar esto, empezando por cuántos vehículos están enviando datos realmente." },
       null,
@@ -87,7 +87,7 @@ window.SIM_I18N["es-ES"] = {
       null,
       null,
       null,
-      { text: "Bien, esta es tu semana en demo_fh_vegas4.\n\nPrimero lo bueno: 50 vehículos, todos enviando datos, cero averías activas. Una semana realmente limpia en mantenimiento.\n\nLo que hay que revisar es el exceso de velocidad, y no es un conductor: es toda la flota. Los eventos por exceder el límite señalizado están repartidos entre muchos vehículos, con los peores muy parejos y ninguna furgoneta despegándose del resto. Eso cambia la solución: no es una conversación con una persona, es un tema de política, más una alerta en vivo para detectarlo en el momento y no el lunes siguiente.\n\nDos salvedades para que no lo sobreinterpretes: HOS es solo por conductor (la API no devuelve infracciones sin nombrar a alguien), así que lo que hice fue una revisión por muestreo, no un visto bueno de toda la flota. Y DVIR no tiene nada registrado esta semana, lo que interpreto como \"nada que informar\" y no como \"nadie las está llenando\", pero vale la pena confirmarlo de tu lado.\n\n(No incluí el recuento de viajes: el contador histórico total no es un número semanal con sentido, así que lo dejé fuera en lugar de informar de algo engañoso.)\n\nEsta es la versión de un resumen que antes implicaba sacar cuatro informes y cruzarlos a mano: probablemente 30–45 minutos un lunes. Esto fue una sola petición.\n\nUna cosa antes de archivarlo: ese es *mi* formato por defecto, varios párrafos de prosa. Si esto se va a convertir en tu ritual de los lunes, dilo ahora. ¿Demasiado largo? ¿Orden equivocado? ¿Lo quieres visual? Lo que acordemos entre los dos es lo que después podemos congelar en una skill para todo tu equipo." },
+      { text: "Bien, esta es tu semana en demo_fh_vegas9.\n\nPrimero lo bueno: 50 vehículos, todos enviando datos, cero averías activas. Una semana realmente limpia en mantenimiento.\n\nLo que hay que revisar es el exceso de velocidad, y no es un conductor: es toda la flota. Los eventos por exceder el límite señalizado están repartidos entre muchos vehículos, con los peores muy parejos y ninguna furgoneta despegándose del resto. Eso cambia la solución: no es una conversación con una persona, es un tema de política, más una alerta en vivo para detectarlo en el momento y no el lunes siguiente.\n\nDos salvedades para que no lo sobreinterpretes: HOS es solo por conductor (la API no devuelve infracciones sin nombrar a alguien), así que lo que hice fue una revisión por muestreo, no un visto bueno de toda la flota. Y DVIR no tiene nada registrado esta semana, lo que interpreto como \"nada que informar\" y no como \"nadie las está llenando\", pero vale la pena confirmarlo de tu lado.\n\n(No incluí el recuento de viajes: el contador histórico total no es un número semanal con sentido, así que lo dejé fuera en lugar de informar de algo engañoso.)\n\nEsta es la versión de un resumen que antes implicaba sacar cuatro informes y cruzarlos a mano: probablemente 30–45 minutos un lunes. Esto fue una sola petición.\n\nUna cosa antes de archivarlo: ese es *mi* formato por defecto, varios párrafos de prosa. Si esto se va a convertir en tu ritual de los lunes, dilo ahora. ¿Demasiado largo? ¿Orden equivocado? ¿Lo quieres visual? Lo que acordemos entre los dos es lo que después podemos congelar en una skill para todo tu equipo." },
     ],
   },
   "ep1-shape-viz": {
@@ -168,14 +168,14 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep2-action": {
-    h: "a8691fcb",
+    h: "25f289dc",
     events: [
       null,
       null,
       { text: "La regla está activa. Ahora envío la alerta a tu responsable de flota." },
       { summary: "Alerta enviada a 1 responsable" },
       { text: "Listo: la regla de límite señalizado para toda la flota está activa y la alerta va a un responsable de flota (por nombre, sin mostrar el correo). Cualquier vehículo que supere el límite señalizado se marca en el momento, no cuando ejecutes la revisión de la próxima semana." },
-      { changes: ["Regla \"Posted Speed — fleet-wide\" creada y activa en demo_fh_vegas4", "Notificación enviada a 1 responsable de flota"] },
+      { changes: ["Regla \"Posted Speed — fleet-wide\" creada y activa en demo_fh_vegas9", "Notificación enviada a 1 responsable de flota"] },
     ],
     choices: [
       { label: "🔧 Ahora revisa también las averías" },
@@ -235,7 +235,7 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-zonelife-create": {
-    h: "04de46c3",
+    h: "eb3fb856",
     events: [
       null,
       null,
@@ -479,7 +479,7 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep9-fleet-chart": {
-    h: "a31b2885",
+    h: "54599a32",
     events: [
       { bars: ["MAN Lion's Intercity (autobús)", "Mercedes Actros (camión)", "Renault T (cabeza tractora)", "Mercedes Intouro (autobús)", "Mercedes Sprinter (furgoneta)"] },
       { text: "30 autobuses, 15 unidades de carga pesada, 5 furgonetas ligeras: las Sprinter son realmente el único segmento que vale la pena revisar para pasar a eléctricos." },
@@ -561,7 +561,7 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-exec": {
-    h: "537b99f3",
+    h: "007811e5",
     events: [
       null,
       null,
@@ -659,7 +659,7 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-safety-schoolzone-create": {
-    h: "603c27f5",
+    h: "5756ad2c",
     events: [
       null,
       null,
@@ -668,7 +668,7 @@ window.SIM_I18N["es-ES"] = {
       { text: "Y envío la alerta a un responsable de flota para que una infracción en zona escolar le avise a alguien en el momento." },
       { summary: "Alerta enviada a 1 responsable" },
       { text: "Listo: tres geocercas de zonas escolares, una regla de exceso de velocidad en cada una con su límite señalizado real y alertas en vivo a un responsable. De ahora en adelante, cualquier exceso del límite dentro de una de ellas se marca en el momento en que ocurre, asociado al conductor.\n\nDos cosas que ganaste: la pregunta de este mes (\"¿quién excedió la velocidad en una zona escolar?\") ahora es una consulta *exacta, con validez para hacerla cumplir*, en lugar de una aproximación, y nunca más tendrás que hacerla en retrospectiva, porque Marcus o cualquier otro que pase a 30 frente a Bracken a la hora de entrada ahora dispara una alerta ese mismo día. Mándame el resto de tu lista de escuelas y replico esto en todas de una sola vez." },
-      { changes: ["3 geocercas de zonas escolares creadas (150 m) en demo_fh_vegas4", "Reglas de exceso de velocidad limitadas a cada zona con su límite señalizado (15 / 15 / 20 mph)", "Alerta en vivo enviada a 1 responsable de flota"] },
+      { changes: ["3 geocercas de zonas escolares creadas (150 m) en demo_fh_vegas9", "Reglas de exceso de velocidad limitadas a cada zona con su límite señalizado (15 / 15 / 20 mph)", "Alerta en vivo enviada a 1 responsable de flota"] },
     ],
     choices: [
       { say: "Ahora identifica a los conductores que necesitan coaching y redacta un resumen que pueda enviar a su responsable." },
@@ -777,14 +777,14 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-ops-idle-alert": {
-    h: "e0c87e33",
+    h: "ed43e128",
     events: [
       null,
       null,
       { text: "Activa. Ahora envío la alerta a un responsable de flota." },
       { summary: "Alertas de ralentí enviadas a 1 responsable" },
       { text: "Listo: cualquier ralentí de más de 10 minutos ahora se marca en vivo y le llega a un responsable. La lista de ralentí de la próxima semana ya debería ser más corta, porque la gente recibe el aviso en el momento y no en un informe que nadie lee." },
-      { changes: ["Regla \"Idling > 10 min\" creada y activa en demo_fh_vegas4", "Notificación enviada a 1 responsable de flota"] },
+      { changes: ["Regla \"Idling > 10 min\" creada y activa en demo_fh_vegas9", "Notificación enviada a 1 responsable de flota"] },
       { lines: ["Conector MCP de Geotab", "Detéctalo en el momento, no en el informe mensual."] },
     ],
   },

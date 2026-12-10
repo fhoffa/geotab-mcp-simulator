@@ -48,7 +48,7 @@ window.SIM_I18N["es-419"] = {
     "settings.speed": "Velocidad:",
     "settings.speedAria": "Velocidad de reproducción",
     "speed.xfastCopy": "Ritmo actual del simulador: lo bastante rápido para demos y recorridos.",
-    "speed.realisticCopy": "Tiempos medidos: las llamadas a la API tardan uno o dos segundos y las preguntas al agente de datos, unos 6–10 s. Haz clic en la transcripción para adelantar.",
+    "speed.realisticCopy": "Tiempos medidos: las llamadas a la API tardan uno o dos segundos y las preguntas al agente de datos, unos 10 s, y una exportación cruda unos 25 s. Haz clic en la transcripción para adelantar.",
     "settings.size": "Tamaño de la conversación",
     "settings.sizeBody": "Agranda la conversación y las sugerencias para compartir pantalla o hacer una demo en un escenario, sin que el encabezado crezca. Úsalo en lugar del zoom del navegador.",
     "settings.sizeAria": "Tamaño de la conversación",
@@ -163,13 +163,13 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "authorize": {
-    h: "48cbc2a4",
+    h: "092e31ce",
     events: [
       /*0 system*/ { text: "Abriendo la autorización de Geotab…" },
       /*1 tool*/ { summary: "sesión establecida" },
       /*2 system*/ { text: "Conectado a Geotab. El conector no devuelve una lista maestra de todas las bases de datos a las que tienes acceso; el usuario necesita saber qué nombre de base de datos pedir. Para este simulador usamos dos nombres de bases de datos demo conocidos:\n" +
-        "- demo_fh_vegas4 — Las Vegas, EE. UU. · 50 vehículos\n" +
-        "- demo_fh4 — España (Galicia + Valencia) · 50 vehículos" },
+        "- demo_fh_vegas9 — Las Vegas, EE. UU. · 50 vehículos\n" +
+        "- demo_fh9 — España (Galicia + Valencia) · 50 vehículos" },
     ],
   },
   "hub": {
@@ -273,7 +273,7 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep1-answer": {
-    h: "4a4dac82",
+    h: "feb70bcb",
     events: [
       /*0 assistant*/ { text: "Déjame armar esto, empezando por cuántos vehículos están reportando realmente." },
       /*1 tool*/ null,
@@ -283,7 +283,7 @@ window.SIM_I18N["es-419"] = {
       /*5 tool*/ { summary: "todas RulePostedSpeeding · el exceso de velocidad es de toda la flota (ver nota)" },
       /*6 assistant*/ { text: "Todas las excepciones de esta semana son por exceder el límite señalizado, y están repartidas entre muchos vehículos, no concentradas en uno. Una última cosa antes de redactarlo: voy a revisar por muestreo los conjuntos de reglas de HOS para saber qué aplica realmente." },
       /*7 tool*/ { summary: "conjuntos de reglas por conductor (p. ej. USA Property 60-hour / 7-day)" },
-      /*8 assistant*/ { text: "Bien, esta es tu semana en demo_fh_vegas4.\n" +
+      /*8 assistant*/ { text: "Bien, esta es tu semana en demo_fh_vegas9.\n" +
         "\n" +
         "Primero lo bueno: 50 vehículos, todos reportando, cero fallas activas. Una semana realmente limpia en mantenimiento.\n" +
         "\n" +
@@ -462,14 +462,14 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep2-action": {
-    h: "a8691fcb",
+    h: "25f289dc",
     events: [
       /*0 assistant*/ { text: "Manos a la obra: primero creo una regla de límite señalizado para toda la flota." },
       /*1 tool*/ { summary: "Regla creada" },
       /*2 assistant*/ { text: "La regla está activa. Ahora envío la alerta a tu gerente de flota." },
       /*3 tool*/ { summary: "Alerta enviada a 1 gerente" },
       /*4 assistant*/ { text: "Listo: la regla de límite señalizado para toda la flota está activa y la alerta va a un gerente de flota (por nombre, sin mostrar el correo). Cualquier vehículo que supere el límite señalizado se marca en el momento, no cuando corras la revisión de la próxima semana." },
-      /*5 confirm*/ { changes: ["Regla \"Posted Speed — fleet-wide\" creada y activa en demo_fh_vegas4", "Notificación enviada a 1 gerente de flota"] },
+      /*5 confirm*/ { changes: ["Regla \"Posted Speed — fleet-wide\" creada y activa en demo_fh_vegas9", "Notificación enviada a 1 gerente de flota"] },
       /*6 endcard*/ { lines: ["Conector MCP de Geotab", "Deja de adivinar por qué. Pregunta."] },
     ],
     choices: [
@@ -592,7 +592,7 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-zonelife-create": {
-    h: "04de46c3",
+    h: "eb3fb856",
     events: [
       /*0 assistant*/ { text: "Primero creo la zona: un pequeño polígono cerrado, con un nombre que no se pueda confundir con configuración real de la flota." },
       /*1 tool*/ { summary: "Zona creada" },
@@ -602,7 +602,7 @@ window.SIM_I18N["es-419"] = {
       /*5 tool*/ { summary: "Regla creada y vinculada a la zona" },
       /*6 assistant*/ { text: "Ambas creadas. Las recupero por id para confirmar que la referencia a la zona realmente se guardó, no solo que se aceptó." },
       /*7 tool*/ { summary: "confirmado: condition.zone.id coincide con la zona de prueba" },
-      /*8 confirm*/ { changes: ["Zona \"ZTEST-DELETE-ME-2026-07-20\" creada en demo_fh_vegas4", "Regla \"RTEST-DELETE-ME-2026-07-20\" creada y vinculada a esa zona"] },
+      /*8 confirm*/ { changes: ["Zona \"ZTEST-DELETE-ME-2026-07-20\" creada en demo_fh_vegas9", "Regla \"RTEST-DELETE-ME-2026-07-20\" creada y vinculada a esa zona"] },
     ],
     choices: [
       { label: "🗑️ Ahora elimina ambas, primero la regla",
@@ -1152,9 +1152,9 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep9-fleet-chart": {
-    h: "a31b2885",
+    h: "54599a32",
     events: [
-      /*0 chart*/ { title: "Composición de la flota · demo_fh4 (decodificada de los VIN)",
+      /*0 chart*/ { title: "Composición de la flota · demo_fh9 (decodificada de los VIN)",
         bars: ["MAN Lion's Intercity (autobús)", "Mercedes Actros (camión)", "Renault T (tractocamión)", "Mercedes Intouro (autobús)", "Mercedes Sprinter (camioneta)"] },
       /*1 assistant*/ { text: "30 autobuses, 15 unidades de carga pesada, 5 camionetas ligeras: las Sprinter son realmente el único segmento que vale la pena revisar para pasar a eléctricos." },
     ],
@@ -1335,9 +1335,9 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-exec": {
-    h: "537b99f3",
+    h: "007811e5",
     events: [
-      /*0 system*/ { text: "Consultando **ambas** bases de datos demo: demo_fh_vegas4 (Las Vegas) y demo_fh4 (España)…" },
+      /*0 system*/ { text: "Consultando **ambas** bases de datos demo: demo_fh_vegas9 (Las Vegas) y demo_fh9 (España)…" },
       /*1 assistant*/ { text: "Empiezo por la utilización en este momento, primero Las Vegas." },
       /*2 tool*/ { summary: "21 / 50 en movimiento ahora mismo (42%)" },
       /*3 assistant*/ { text: "Las Vegas está en 42%. Ahora España." },
@@ -1531,7 +1531,7 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-safety-schoolzone-create": {
-    h: "603c27f5",
+    h: "5756ad2c",
     events: [
       /*0 assistant*/ { text: "Voy a crear geocercas para las tres escuelas que ya aparecieron este mes (Walter Bracken STEAM, John S. Park Elementary y Las Vegas Academy), de 150 m cada una, con sus límites señalizados. El Add de Geotab crea una entidad por llamada, así que agrupo las tres zonas en un solo ExecuteMultiCall (un viaje de ida y vuelta, tres Add) y recibo los nuevos IDs de zona en orden." },
       /*1 tool*/ { summary: "MultiCall · 3× Add(Zone): geocercas creadas (150 m cada una)" },
@@ -1542,7 +1542,7 @@ window.SIM_I18N["es-419"] = {
       /*6 assistant*/ { text: "Listo: tres geocercas de zonas escolares, una regla de exceso de velocidad en cada una con su límite señalizado real y alertas en vivo a un gerente. De ahora en adelante, cualquier exceso del límite dentro de una de ellas se marca en el momento en que ocurre, asociado al conductor.\n" +
         "\n" +
         "Dos cosas que ganaste: la pregunta de este mes (\"¿quién excedió la velocidad en una zona escolar?\") ahora es una consulta *exacta, con validez para hacerla cumplir*, en lugar de una aproximación, y nunca más tendrás que hacerla en retrospectiva, porque Marcus o cualquier otro que pase a 30 frente a Bracken a la hora de entrada ahora dispara una alerta ese mismo día. Mándame el resto de tu lista de escuelas y replico esto en todas de una sola vez." },
-      /*7 confirm*/ { changes: ["3 geocercas de zonas escolares creadas (150 m) en demo_fh_vegas4", "Reglas de exceso de velocidad limitadas a cada zona con su límite señalizado (15 / 15 / 20 mph)", "Alerta en vivo enviada a 1 gerente de flota"] },
+      /*7 confirm*/ { changes: ["3 geocercas de zonas escolares creadas (150 m) en demo_fh_vegas9", "Reglas de exceso de velocidad limitadas a cada zona con su límite señalizado (15 / 15 / 20 mph)", "Alerta en vivo enviada a 1 gerente de flota"] },
       /*8 endcard*/ { lines: ["Conector MCP de Geotab", "De una aproximación de buena fe a hacerlo cumplir en vivo, en una sola petición."] },
     ],
     choices: [
@@ -1769,14 +1769,14 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-ops-idle-alert": {
-    h: "e0c87e33",
+    h: "ed43e128",
     events: [
       /*0 assistant*/ { text: "Primero creo la regla de ralentí, con el umbral en 10 minutos." },
       /*1 tool*/ { summary: "Regla de ralentí creada" },
       /*2 assistant*/ { text: "Activa. Ahora envío la alerta a un gerente de flota." },
       /*3 tool*/ { summary: "Alertas de ralentí enviadas a 1 gerente" },
       /*4 assistant*/ { text: "Listo: cualquier ralentí de más de 10 minutos ahora se marca en vivo y le llega a un gerente. La lista de ralentí de la próxima semana ya debería ser más corta, porque la gente recibe el aviso en el momento y no en un reporte que nadie lee." },
-      /*5 confirm*/ { changes: ["Regla \"Idling > 10 min\" creada y activa en demo_fh_vegas4", "Notificación enviada a 1 gerente de flota"] },
+      /*5 confirm*/ { changes: ["Regla \"Idling > 10 min\" creada y activa en demo_fh_vegas9", "Notificación enviada a 1 gerente de flota"] },
       /*6 endcard*/ { lines: ["Conector MCP de Geotab", "Detéctalo en el momento, no en el reporte mensual."] },
     ],
     choices: [

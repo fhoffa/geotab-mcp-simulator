@@ -194,13 +194,13 @@
   var aboutClose = document.getElementById("aboutClose");
 
   // timing profiles (ms). xfast preserves the current demo pace; realistic uses
-  // measured connector timings from live demo_fh4 calls. API read timing comes
-  // from adjusted connector round-trip estimates. Data agent (AskDataAgent)
-  // timing: aggregate questions took ≈ 6–10 s each, measured by bracketing
-  // live calls with clock readings (vibe guide warehouse skill, probe P37).
-  // Raw-row bulk exports (`bulk: true`) are not separately measured; they
-  // return a whole window as one signed CSV, take longer, and the tool call
-  // times out at ~60 s, so they're modelled at ~20 s.
+  // measured connector timings. API read timing comes from adjusted connector
+  // round-trip estimates. Data agent (AskDataAgent) timing was measured live on
+  // demo_fh9 / demo_fh_vegas9 in Dec 2026 by bracketing calls with clock
+  // readings and cross-checking the signed URL's X-Goog-Date: a top-5
+  // aggregate (speeding, faults) took ≈ 10–12 s end to end; a one-day raw GPS
+  // export (`bulk: true`, 161,587 rows as one signed CSV) took ≈ 23–26 s.
+  // The tool call times out at ~60 s.
   // Tool events can still opt into exact recorded timing with measuredMs /
   // durationMs / latencyMs.
   var SPEED_KEY = "geotabMcpSimulatorSpeed";
@@ -221,9 +221,9 @@
       base: { tool: 1200, think: 800, system: 300, gap: 400 },
       toolApiReadMedium: 2200,
       toolWrite: 2800,
-      toolAgentSimple: 7000,
-      toolAgentHeavy: 10000,
-      toolAgentBulk: 20000,
+      toolAgentSimple: 10000,
+      toolAgentHeavy: 12000,
+      toolAgentBulk: 24000,
       toolWeb: 2500,
       thinkWord: 50,
       thinkMin: 500,
@@ -339,7 +339,7 @@
     return typeof ms === "number" && isFinite(ms) && ms > 0 ? ms : null;
   }
   function isDataAgentTool(ev) { return ev && ev.name === "AskDataAgent"; }
-  // a longer, multi-join question sits at the top of the measured 6–10 s band
+  // a longer, multi-join question sits at the top of the measured 10–12 s band
   function isDataAgentHeavy(ev) {
     var prompt = ((ev.args && ev.args.prompt) || "").toLowerCase();
     return prompt.length > 160 || /rank|score|quarter|month|12 months|severe|school|downtime|fuel|idle/.test(prompt);

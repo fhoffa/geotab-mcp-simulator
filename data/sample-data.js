@@ -9,7 +9,7 @@
  *
  * Grounding policy:
  *   - `facts` below are REAL — validated against the live Geotab demo databases
- *     (demo_fh_vegas4, demo_fh4) on 18-19 Jun 2026 and re-queried since: fleet
+ *     (then demo_fh_vegas4 / demo_fh4) on 18-19 Jun 2026 and re-queried since: fleet
  *     sizes, vehicle mix, the fleet-wide speeding pattern, the 597-record
  *     Sprinter fault cluster, etc.
  *   - Everything else (drivers, safety scores, severity tiers, fuel/idle/$,
@@ -18,6 +18,10 @@
  *     scorecards, maintenance reminders, fault lamp severity, fuel/idle
  *     reports). The demo accounts are sparse; this store fills them out so the
  *     simulator shows the fully-instrumented experience.
+ *   - The simulator now names demo_fh_vegas9 / demo_fh9 (the *4 databases
+ *     were retired). Both are still 50 vehicles in Las Vegas / Spain, but the
+ *     per-vehicle numbers here were captured on the *4 databases and have not
+ *     been re-grounded on *9 (Dec 2026 spot checks differ: see README).
  *   - Driver names are FICTIONAL. No real PII.
  *
  * To add a grounded scenario: add its data here, then have the node build its
@@ -29,14 +33,14 @@ window.SAMPLE_DATA = {
   facts: {
     groundedOn: "18-19 Jun 2026 (re-queried for the safety/ops scenarios)",
     fleets: {
-      demo_fh_vegas4: {
+      demo_fh_vegas9: {
         region: "Las Vegas, USA",
         vehicles: 50,
         mix: "35 Ford Transit 250 cargo vans + 15 Ford F-150 pickups",
         exceptions7d: 4811,        // real: GetCountOf ExceptionEvent, 7d
         speeding30d: 20653,        // real: RulePostedSpeedingId, 30d
       },
-      demo_fh4: {
+      demo_fh9: {
         region: "Spain (Galicia + Valencia)",
         vehicles: 50,
         mix: "30 intercity coaches + 15 heavy trucks/tractors + 5 Mercedes Sprinter vans",
@@ -50,7 +54,7 @@ window.SAMPLE_DATA = {
   /* ---------------------------------------------- driver roster (Driver ID) */
   /* Fictional. vehicle = the device they're assigned to this week. */
   drivers: {
-    demo_fh_vegas4: [
+    demo_fh_vegas9: [
       { name: "Marcus Bell",   vehicle: "Demo - 08" },
       { name: "Priya Nair",    vehicle: "Demo - 01" },
       { name: "Tina Alvarez",  vehicle: "Demo - 22" },
@@ -66,7 +70,7 @@ window.SAMPLE_DATA = {
       { name: "Rosa Mendez",   vehicle: "Demo - 41" },
       { name: "Will Dawson",   vehicle: "Demo - 05" },
     ],
-    demo_fh4: [
+    demo_fh9: [
       { name: "Iker Sáez",    vehicle: "Demo - 02", type: "MAN coach" },
       { name: "Pau Serra",    vehicle: "Demo - 12", type: "Actros truck" },
       { name: "Marta Ferrer", vehicle: "Demo - 14", type: "Actros truck" },
@@ -271,8 +275,8 @@ window.SAMPLE_DATA = {
 
   /* ============================== MotherDuck warehouse teaching experience === */
   warehouse: {
-    database: "geotab_demo_fh4",
-    source: "demo_fh4",
+    database: "geotab_demo_fh9",
+    source: "demo_fh9",
     factsWindow: "2026-06-26 01:42:40 UTC → now",
     bootstrapRows: 522162,
     incrementalRows: 157419,
@@ -307,14 +311,14 @@ window.SAMPLE_DATA = {
       // restated SQL casts them, keeps one row per TripId and joins DeviceName from dim_device.
       // Two versions of Demo - 31's 23:18 drive are on disk.
       "bronze.trips_raw": [
-        { DeviceId: "b1c", TripId: "b10FEE52", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:28:51+00:00", DriverId: "u_demo_31", _batch_id: "forward" },
-        { DeviceId: "b1c", TripId: "b11011A1", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:42:07+00:00", DriverId: "u_demo_31", _batch_id: "reconcile:2026-06-29 21:28:52" },
-        { DeviceId: "b10", TripId: "b10F7C03", trip_start_utc: "2026-06-29T22:51:09+00:00", trip_end_utc: "2026-06-29T23:05:44+00:00", DriverId: "UnknownDriverId", _batch_id: "forward" },
+        { DeviceId: "b1F", TripId: "b10FEE52", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:28:51+00:00", DriverId: "u_demo_31", _batch_id: "forward" },
+        { DeviceId: "b1F", TripId: "b11011A1", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:42:07+00:00", DriverId: "u_demo_31", _batch_id: "reconcile:2026-06-29 21:28:52" },
+        { DeviceId: "bE", TripId: "b10F7C03", trip_start_utc: "2026-06-29T22:51:09+00:00", trip_end_utc: "2026-06-29T23:05:44+00:00", DriverId: "UnknownDriverId", _batch_id: "forward" },
       ],
       // before the restated step: only the forward batch has landed, and silver still holds the retired id
       "bronze.trips_raw@operational": [
-        { DeviceId: "b1c", TripId: "b10FEE52", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:28:51+00:00", DriverId: "u_demo_31", _batch_id: "forward" },
-        { DeviceId: "b10", TripId: "b10F7C03", trip_start_utc: "2026-06-29T22:51:09+00:00", trip_end_utc: "2026-06-29T23:05:44+00:00", DriverId: "UnknownDriverId", _batch_id: "forward" },
+        { DeviceId: "b1F", TripId: "b10FEE52", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:28:51+00:00", DriverId: "u_demo_31", _batch_id: "forward" },
+        { DeviceId: "bE", TripId: "b10F7C03", trip_start_utc: "2026-06-29T22:51:09+00:00", trip_end_utc: "2026-06-29T23:05:44+00:00", DriverId: "UnknownDriverId", _batch_id: "forward" },
       ],
       "silver.trips@operational": [
         { TripId: "b10FEE52", DeviceName: "Demo - 31", trip_start_utc: "2026-06-29 23:18:24", trip_end_utc: "2026-06-29 23:28:51", driver_id: "u_demo_31" },
@@ -346,7 +350,7 @@ window.SAMPLE_DATA = {
       // the fleet-roster Get runs in the operational step; the two stages before it list the table but haven't loaded it
       "silver.dim_device@layered": [],
       "silver.dim_device@incremental": [],
-      "silver.dim_device": [   // real names + VINs from demo_fh4
+      "silver.dim_device": [   // real names + VINs from demo_fh9
         { name: "Demo - 06", vehicleIdentificationNumber: "WDB9076571P106588" },
         { name: "Demo - 08", vehicleIdentificationNumber: "WDB9076571P106590" },
         { name: "Demo - 12", vehicleIdentificationNumber: "WDF9634031C001659" },
@@ -378,9 +382,9 @@ window.SAMPLE_DATA = {
         { table_name: "status_data", max_event_time: "2026-06-30 08:14", lag_minutes: "3" },
       ],
       "silver.coverage_by_device": [
-        { device_id: "b3", device_name: "Demo - 02", gps_seen_today: "true" },
-        { device_id: "b26", device_name: "Demo - 37", gps_seen_today: "false" },
-        { device_id: "b10", device_name: "Demo - 14", gps_seen_today: "true" },
+        { device_id: "b2", device_name: "Demo - 02", gps_seen_today: "true" },
+        { device_id: "b25", device_name: "Demo - 37", gps_seen_today: "false" },
+        { device_id: "bE", device_name: "Demo - 14", gps_seen_today: "true" },
       ],
       "silver.driver_assignment_coverage": [   // one aggregate row over silver.trips (8,407 rows, 88% assigned)
         { assigned_trips: "7,398", unassigned_trips: "1,009", pct_assigned: "88" },
