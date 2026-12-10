@@ -197,10 +197,12 @@
   // measured connector timings. API read timing comes from adjusted connector
   // round-trip estimates. Data agent (AskDataAgent) timing was measured live on
   // demo_fh9 / demo_fh_vegas9 in Dec 2026 by bracketing calls with clock
-  // readings and cross-checking the signed URL's X-Goog-Date: a top-5
-  // aggregate (speeding, faults) took ≈ 10–12 s end to end; a one-day raw GPS
-  // export (`bulk: true`, 161,587 rows as one signed CSV) took ≈ 23–26 s.
-  // The tool call times out at ~60 s.
+  // readings and cross-checking the signed URL's X-Goog-Date: a single-table
+  // question or small raw pull (top-5 speeding, trips, events) took ≈ 10–12 s;
+  // a multi-join one (`heavy: true`: safety score, fuel by type, the 12-month
+  // ROI row) ≈ 18–26 s; a one-day raw export (`bulk: true`, 161k GPS or 66k
+  // StatusData rows as one signed CSV) ≈ 23–27 s. The tool call times out at
+  // 60 s; a timed-out call carries measuredMs: 60000.
   // Tool events can still opt into exact recorded timing with measuredMs /
   // durationMs / latencyMs.
   var SPEED_KEY = "geotabMcpSimulatorSpeed";
@@ -222,8 +224,8 @@
       toolApiReadMedium: 2200,
       toolWrite: 2800,
       toolAgentSimple: 10000,
-      toolAgentHeavy: 12000,
-      toolAgentBulk: 24000,
+      toolAgentHeavy: 20000,
+      toolAgentBulk: 25000,
       toolWeb: 2500,
       thinkWord: 50,
       thinkMin: 500,
@@ -339,8 +341,9 @@
     return typeof ms === "number" && isFinite(ms) && ms > 0 ? ms : null;
   }
   function isDataAgentTool(ev) { return ev && ev.name === "AskDataAgent"; }
-  // a longer, multi-join question sits at the top of the measured 10–12 s band
+  // a multi-join question (flagged heavy, or shaped like one) runs ≈ 18–26 s
   function isDataAgentHeavy(ev) {
+    if (ev.heavy) return true;
     var prompt = ((ev.args && ev.args.prompt) || "").toLowerCase();
     return prompt.length > 160 || /rank|score|quarter|month|12 months|severe|school|downtime|fuel|idle/.test(prompt);
   }
@@ -408,8 +411,8 @@
     return jitter(clamp(t.base.think + wordCount(text) * t.thinkWord, t.thinkMin, t.thinkMax));
   }
   // round-trip latency for a tool call. In realistic mode, use measured buckets:
-  // small API reads ≈1.2s, medium reads ≈2.2s, writes ≈2.8s, data agent ≈7–10s
-  // (bulk CSV exports ≈20s).
+  // small API reads ≈1.2s, medium reads ≈2.2s, writes ≈2.8s, data agent ≈10s
+  // (multi-join ≈20s, bulk CSV exports ≈25s, a timeout 60s).
   function toolDelay(ev) {
     var t = timing();
     var measured = speedMode === "realistic" ? explicitMeasuredDelay(ev) : null;

@@ -54,6 +54,11 @@ var fieldServiceRevisedSlackSend = Object.assign({}, fieldServiceSlackSend, {
 function bars(list, labelKey, valueKey) {
   return (list || []).map(function (o) { return { label: o[labelKey], value: o[valueKey] }; });
 }
+// count for one event type out of a "Speeding 109 · Harsh brake 14" mix string (0 when absent)
+function mixN(mix, label) {
+  var m = new RegExp(label + " (\\d+)").exec(mix || "");
+  return m ? Number(m[1]) : 0;
+}
 
 /* ------------------------------------------- Geotab data agent (AskDataAgent)
  * The MyGeotab MCP's natural-language tool. Mechanics mirror the real tool as
@@ -67,15 +72,30 @@ function bars(list, labelKey, valueKey) {
  *            No prose answer, chart or reasoning: the assistant reads the rows
  *            and the SQL and writes the answer itself.
  *            Also a `columns` list (name + kind) next to the preview.
- *   timing   ≈ 10 s for an aggregate question, ≈ 23 s for a one-day raw GPS
- *            export (161,587 rows), measured live on demo_fh9 / demo_fh_vegas9
- *            in Dec 2026; the tool call times out at ~60 s, so big raw pulls
- *            are bounded windows (StatusData ≤ 1 day).
+ *            Column kinds seen live: text, number, instant, local_datetime,
+ *            duration_seconds (with display "hms"). Reserved-word column
+ *            names come back upper-cased (DATA, SOURCE, SECTION, SCOPE). An
+ *            empty result has row_count 0, data_uri "" and turn_id -1.
+ *   timing   measured live on demo_fh9 / demo_fh_vegas9 in Dec 2026: ≈ 10 s for
+ *            a single-table question or a small raw pull, ≈ 18–26 s for a
+ *            multi-join one (safety score, fuel by type, 12-month ROI row),
+ *            ≈ 23–27 s for a one-day raw export (161k GPS / 66k StatusData
+ *            rows). The tool call times out at 60 s, and a question that asks
+ *            for too much at once does (see dataAgentTimeout).
+ *   limits   seen live: one thing per call works best (the tool says so). A
+ *            many-part question comes back "success" with the hardest part
+ *            silently returned as NULL columns. There is no rated-mpg, fuel
+ *            price or maintenance-reminder table, and no g-force column on
+ *            events; asked for one, the agent drops it, invents a constant, or
+ *            answers from the wrong table, so prompts here ask only for what
+ *            the warehouse holds and state any assumption (fuel price).
  * The agent adds default filters on its own (IsTracked = TRUE on fleet-wide
  * asks), so whole-fleet prompts say "do not filter on IsTracked".
  * o: { database, prompt, summary, sql, preview:[rows], rowCount?, freshness?,
- *      delegation_context?, bulk? }. `bulk: true` marks a raw-row export (the
- *      realistic-speed profile gives those longer). */
+ *      columns?, delegation_context?, bulk?, heavy? }. `bulk: true` marks a
+ *      raw-row export and `heavy: true` a multi-join question (the
+ *      realistic-speed profile gives both longer). `columns` overrides the
+ *      kinds guessed from the first preview row. */
 var AGENT_NOTRACK = " Include every device; do not filter on IsTracked.";
 function agentUuid(seed) {
   // deterministic fake UUID for the signed-URL path (fictional, stable per prompt)
@@ -89,10 +109,15 @@ function agentUuid(seed) {
 }
 function agentColumns(rows) {
   // the real envelope lists each column with a kind: text, number or instant
+  // (an override in o.columns covers duration_seconds / local_datetime)
   var first = rows[0] || {};
   return Object.keys(first).map(function (k) {
-    var v = first[k];
-    var kind = typeof v === "number" ? "number" : /^\d{4}-\d\d-\d\dT[\d:.]+\+00:00$/.test(String(v)) ? "instant" : "text";
+    var v = null;
+    for (var i = 0; i < rows.length && v == null; i++) v = rows[i][k];
+    if (/Duration$|^Idle_time$/.test(k)) return { name: k, kind: "duration_seconds", display: "hms" };
+    var kind = typeof v === "number" ? "number"
+      : /^\d{4}-\d\d-\d\dT[\d:.]+\+00:00$/.test(String(v)) ? "instant"
+      : /^\d{4}-\d\d-\d\dT[\d:.]+$/.test(String(v)) ? "local_datetime" : "text";
     return { name: k, kind: kind };
   });
 }
@@ -101,17 +126,19 @@ function agentResult(o) {
   var count = o.rowCount != null ? o.rowCount : rows.length;
   var shown = rows.map(function (r) { return "    " + JSON.stringify(r); });
   if (count > rows.length && rows.length < 20) shown.push("    … (" + (Math.min(count, 20) - rows.length) + " more preview rows)");
+  var empty = count === 0;
   return (
     "{\n" +
     '  "status": "success",\n' +
     '  "sql": ' + JSON.stringify(o.sql) + ",\n" +
-    '  "data_preview": [\n' + shown.join(",\n") + "\n  ],\n" +
+    '  "data_preview": ' + (empty ? "[]" : "[\n" + shown.join(",\n") + "\n  ]") + ",\n" +
     '  "row_count": ' + count + ",\n" +
+    (empty ? '  "data_uri": "",\n' :
     '  "data_uri": "https://storage.googleapis.com/ace-cli-sessions-prod-' + (/vegas/.test(o.database) ? "us" : "eu") +
     "/query-results/" + agentUuid(o.prompt + "\n" + o.summary) +
-    '/turn_0.csv?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Expires=86400&X-Goog-Signature=…",\n' +
-    '  "turn_id": 0,\n' +
-    '  "columns": ' + JSON.stringify(agentColumns(rows)) + ",\n" +
+    '/turn_0.csv?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Expires=86400&X-Goog-Signature=…",\n') +
+    '  "turn_id": ' + (empty ? -1 : 0) + ",\n" +
+    '  "columns": ' + JSON.stringify(o.columns || agentColumns(rows)) + ",\n" +
     '  "freshness": ' + JSON.stringify(o.freshness || { status: "fresh", message: "" }) + "\n" +
     "}"
   );
@@ -121,7 +148,20 @@ function dataAgent(o) {
   if (o.delegation_context) args.delegation_context = o.delegation_context;
   var ev = { type: "tool", server: "geotab", name: "AskDataAgent", args: args, summary: o.summary, result: agentResult(o) };
   if (o.bulk) ev.bulk = true;
+  if (o.heavy) ev.heavy = true;
   return ev;
+}
+// A question that asks for too much at once: the client gives up at 60 s and
+// the outcome is unknown (seen live on a harsh-braking-by-g-force ask).
+function dataAgentTimeout(o) {
+  return {
+    type: "tool", server: "geotab", name: "AskDataAgent",
+    args: { database: o.database, prompt: o.prompt },
+    summary: o.summary, measuredMs: 60000,
+    result:
+      'Error: tool "AskDataAgent" timed out after 60s. The outcome is unknown: the call may have finished, ' +
+      "may still be running, or may never have started. Check what it did before you repeat it.",
+  };
 }
 
 /* The CARTO path's maps are the assistant's renders of this session's results
@@ -902,7 +942,7 @@ window.CONVERSATIONS = {
           server: "assistant",
           name: "Create skill",
           args: { name: "maintenance-triage" },
-          summary: "SKILL.md written — severity-by-lamp triage, legal-first, noise-vs-engine, no-PII default",
+          summary: "SKILL.md written — severity-by-lamp triage, safety-first, noise-vs-engine, no-PII default",
           write: true,
           openByDefault: true,
           result:
@@ -911,19 +951,20 @@ window.CONVERSATIONS = {
             "description: >-\n" +
             "  Turn a pile of Geotab faults and maintenance reminders into a prioritized shop\n" +
             "  worklist — ranked by consequence, not count — separating red/amber warning lamps\n" +
-            "  from device-connectivity noise, and flagging legal items first.\n" +
+            "  from device-connectivity noise, and flagging safety-critical items first.\n" +
             "---\n\n" +
             "# Maintenance Triage\n\n" +
             "## When to use\n" +
             "When the user asks what's wrong with the fleet, what's overdue, or for a shop worklist. " +
-            "Default fault window: last 7 days; reminders: read against live odometer/engine hours.\n\n" +
+            "Default fault window: last 7 days; service due: the engines' own 'Distance remaining until …' counters " +
+            "(configured MyGeotab reminders and ITV dates aren't reachable through the connector — say so).\n\n" +
             "## What to produce\n" +
             "1. Total faults, then split: red-stop / amber-warning / informational-device\n" +
-            "2. The same-day list (red lamp + legal/roadworthiness items)\n" +
+            "2. The same-day list (red lamp + overdue brake/safety service)\n" +
             "3. This-week list (amber) and the batch-it noise (device/connectivity)\n" +
             "End with a prioritized worklist, not a raw dump.\n\n" +
             "## Grounding rules (avoid these traps)\n" +
-            "- Rank by consequence, not by how overdue/how many: a legal roadworthiness (ITV) item jumps the queue over a bigger-distance oil change.\n" +
+            "- Rank by consequence, not by how overdue/how many: an overdue brake service on a passenger coach jumps the queue over a bigger-distance oil change.\n" +
             "- Severity lives in the J1939 warning lamp (red/amber), not the raw code count.\n" +
             "- A huge fault count is often ONE wiring job — device-unplugged/GPS faults cluster on a few units; report it as one fix, not N problems.\n" +
             "- Geotab Add is one entity per call — batch real writes with ExecuteMultiCall.\n" +
@@ -933,7 +974,7 @@ window.CONVERSATIONS = {
             "- Never return emails, phone numbers, or employee numbers.\n\n" +
             "## Suggested tool flow\n" +
             "GetCountOf FaultData → Get FaultData (redStopLamp, amberWarningLamp) → group by device → " +
-            "AskDataAgent for overdue reminders vs odometer → ExecuteMultiCall to book the criticals.\n\n" +
+            "AskDataAgent for service counters at or below zero (one question per call) → ExecuteMultiCall to book the criticals.\n\n" +
             "## Output style\n" +
             "Plain language, shop-ready. Lead with what comes off the road today. No raw JSON, no PII.\n\n" +
             "(96 lines total — trimmed preview.)",
@@ -942,7 +983,7 @@ window.CONVERSATIONS = {
           type: "assistant",
           text:
             "Packaged it as maintenance-triage — open the card to read it. It carries the judgment that makes this useful: " +
-            "rank by consequence so a legal ITV beats a bigger oil change, read severity off the warning lamp not the raw " +
+            "rank by consequence so an overdue brake job beats a bigger oil change, read severity off the warning lamp not the raw " +
             "count, and recognize that 580 device faults are usually one wiring job, not 580 problems.\n\n" +
             "Drop it in your shared skills and anyone can say \"triage the fleet\" and get the same prioritized worklist.",
         },
@@ -3594,10 +3635,13 @@ window.CONVERSATIONS = {
         dataAgent({
           database: "demo_fh_vegas9",
           prompt: "Rank drivers by weighted safety score for the last 7 days. For each, give the score (0-100, higher is safer), total risk events, and the breakdown by event type." + AGENT_NOTRACK,
-          summary: "10 riskiest drivers · scores 47–68 vs fleet avg 78",
-          sql: "WITH ev AS (SELECT e.DriverId, e.DeviceId, e.RuleName, COUNT(*) AS n FROM Events e WHERE e.Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 7 DAY) GROUP BY 1, 2, 3), km AS (SELECT DriverId, SUM(TripDistance_Km) AS km FROM Trip WHERE UTC_TripStart >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY) GROUP BY 1) SELECT u.DriverName AS driver, m.DeviceName AS vehicle, ROUND(100 - 100 * SAFE_DIVIDE(SUM(ev.n * CASE WHEN ev.RuleName LIKE '%Collision%' THEN 10 WHEN ev.RuleName LIKE '%Seatbelt%' THEN 3 WHEN ev.RuleName LIKE '%Harsh%' THEN 2 ELSE 1 END), ANY_VALUE(km.km))) AS score, SUM(ev.n) AS risk_events, STRING_AGG(CONCAT(ev.RuleName, ' ', CAST(ev.n AS STRING)), ' · ' ORDER BY ev.n DESC) AS mix FROM ev JOIN km USING (DriverId) LEFT JOIN Users u ON ev.DriverId = u.UserId LEFT JOIN LatestVehicleMetadata m ON ev.DeviceId = m.DeviceId GROUP BY driver, vehicle ORDER BY score ASC LIMIT 10",
+          summary: "10 riskiest drivers \u00b7 scores 47\u201368 vs fleet avg 78",
+          sql: "WITH t_events AS (\n    SELECT DriverId\n         , SUM(EventCount) AS Total_risk_events\n         , SUM(IF(LOWER(RuleName) LIKE '%seat%belt%', EventCount, 0)) AS Seatbelt_events\n         , SUM(IF(LOWER(RuleName) LIKE '%speeding%', EventCount, 0)) AS Speeding_events\n         , SUM(IF(LOWER(RuleName) LIKE '%harsh%brak%', EventCount, 0)) AS Harsh_braking_events\n         , SUM(IF(LOWER(RuleName) LIKE '%harsh%corner%', EventCount, 0)) AS Harsh_cornering_events\n         , SUM(IF(LOWER(RuleName) LIKE '%harsh%accel%', EventCount, 0)) AS Harsh_acceleration_events\n         , SUM(IF(LOWER(RuleName) NOT LIKE '%seat%belt%'\n                   AND LOWER(RuleName) NOT LIKE '%speeding%'\n                   AND LOWER(RuleName) NOT LIKE '%harsh%brak%'\n                   AND LOWER(RuleName) NOT LIKE '%harsh%corner%'\n                   AND LOWER(RuleName) NOT LIKE '%harsh%accel%', EventCount, 0)) AS Other_events\n      FROM `DriverEvents_Daily`\n     WHERE Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)\n       AND Local_Date < CURRENT_DATE()\n       AND (State IS NULL OR State = 'ExceptionEventStateValidId')\n     GROUP BY DriverId\n)\n, t_dist AS (\n    SELECT DriverId\n         , SUM(Distance_Km) AS Distance_km\n      FROM `DriverKPI_Daily`\n     WHERE Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)\n       AND Local_Date < CURRENT_DATE()\n     GROUP BY DriverId\n)\n, t_scored AS (\n    SELECT d.DriverId\n         , COALESCE(e.Total_risk_events, 0) AS Total_risk_events\n         , COALESCE(e.Seatbelt_events, 0) AS Seatbelt_events\n         , COALESCE(e.Speeding_events, 0) AS Speeding_events\n         , COALESCE(e.Harsh_braking_events, 0) AS Harsh_braking_events\n         , COALESCE(e.Harsh_cornering_events, 0) AS Harsh_cornering_events\n         , COALESCE(e.Harsh_acceleration_events, 0) AS Harsh_acceleration_events\n         , COALESCE(e.Other_events, 0) AS Other_events\n         , d.Distance_km\n         , (3 * COALESCE(e.Seatbelt_events, 0)\n            + 2 * COALESCE(e.Speeding_events, 0)\n            + 2 * COALESCE(e.Harsh_braking_events, 0)\n            + 1.5 * COALESCE(e.Harsh_cornering_events, 0)\n            + 1 * COALESCE(e.Harsh_acceleration_events, 0)\n            + 1 * COALESCE(e.Other_events, 0)) AS Weighted_events\n      FROM t_dist d\n      LEFT JOIN t_events e\n        ON e.DriverId = d.DriverId\n     WHERE d.Distance_km > 0\n)\nSELECT RANK() OVER (ORDER BY 100 / (1 + SAFE_DIVIDE(Weighted_events, Distance_km) * 100 / 10) DESC) AS Safety_rank\n     , COALESCE(dm.FullName, CONCAT(dm.FirstName, ' ', dm.LastName), dm.DisplayName, s.DriverId) AS Driver_name\n     , ROUND(100 / (1 + SAFE_DIVIDE(s.Weighted_events, s.Distance_km) * 100 / 10), 1) AS Safety_score\n     , s.Total_risk_events\n     , s.Seatbelt_events\n     , s.Speeding_events\n     , s.Harsh_braking_events\n     , s.Harsh_cornering_events\n     , s.Harsh_acceleration_events\n     , s.Other_events\n     , ROUND(s.Distance_km, 1) AS Distance_km\n     , ROUND(s.Weighted_events, 1) AS Weighted_events\n  FROM t_scored s\n  LEFT JOIN (\n        SELECT DriverId\n             , ANY_VALUE(FullName) AS FullName\n             , ANY_VALUE(FirstName) AS FirstName\n             , ANY_VALUE(LastName) AS LastName\n             , ANY_VALUE(DisplayName) AS DisplayName\n          FROM `DriverMetadata`\n         GROUP BY DriverId\n    ) dm\n    ON dm.DriverId = s.DriverId\n ORDER BY Safety_rank, Driver_name",
+          heavy: true,
           preview: D.vegas.safetyScorecard.map(function (r) {
-            return { driver: r.driver, vehicle: r.vehicle, score: r.score, risk_events: r.events, mix: r.mix };
+            return { Safety_rank: r.rank, Driver_name: r.driver, Safety_score: r.score, Total_risk_events: r.events,
+              Seatbelt_events: mixN(r.mix, "Seatbelt"), Speeding_events: mixN(r.mix, "Speeding"), Harsh_braking_events: mixN(r.mix, "Harsh brake"),
+              Harsh_cornering_events: mixN(r.mix, "Cornering"), Harsh_acceleration_events: mixN(r.mix, "Harsh accel") };
           }),
         }),
         {
@@ -3658,13 +3702,34 @@ window.CONVERSATIONS = {
             "Let me pull harsh-braking events for the last 30 days, broken out by driver — and graded by severity, " +
             "because a gentle tap and a near-collision both log as \"harsh brake\" but they're not the same problem.",
         },
+        dataAgentTimeout({ database: "demo_fh_vegas9", prompt: "Harsh braking events in the last 30 days by driver. For the top drivers give total events split into severe / moderate / mild by deceleration g-force, plus their change vs the previous 30 days." + AGENT_NOTRACK, summary: "timed out at 60 s · outcome unknown" }),
+        {
+          type: "assistant",
+          text:
+            "That one hit the 60-second limit. Grading every brake by g-force means matching each event to the raw " +
+            "accelerometer readings, on top of the counts and the trend — too much for one question. The tool's own advice " +
+            "is one thing per call, so I'll split it: the counts and the trend first, then the severity grading on its own.",
+        },
         dataAgent({
           database: "demo_fh_vegas9",
-          prompt: "Harsh braking events in the last 30 days by driver. For the top drivers give total events split into severe / moderate / mild by deceleration g-force, plus their change vs the previous 30 days." + AGENT_NOTRACK,
-          summary: "412 events fleet-wide · top 5 drivers own 196 (48%)",
-          sql: "WITH hb AS (SELECT e.DriverId, e.DeviceId, e.UTC_ActiveFrom, e.PeakDeceleration_G AS g FROM Events e WHERE e.RuleName LIKE '%Harsh Braking%' AND e.Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 60 DAY)), cur AS (SELECT * FROM hb WHERE Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 30 DAY)), prev AS (SELECT DriverId, COUNT(*) AS n FROM hb WHERE Event_ActiveFrom < DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 30 DAY) GROUP BY 1) SELECT u.DriverName AS driver, m.DeviceName AS vehicle, COUNT(*) AS total, COUNTIF(g >= 0.5) AS severe, COUNTIF(g >= 0.4 AND g < 0.5) AS moderate, COUNTIF(g < 0.4) AS mild, CONCAT(FORMAT('%+d', CAST(ROUND(100 * (COUNT(*) - ANY_VALUE(p.n)) / ANY_VALUE(p.n)) AS INT64)), '%') AS trend_vs_prev_30d, SUM(COUNT(*)) OVER () AS fleet_total, (SELECT CONCAT(FORMAT('%+d', CAST(ROUND(100 * (c.n - p.n) / p.n) AS INT64)), '%') FROM (SELECT COUNT(*) AS n FROM cur) c, (SELECT SUM(n) AS n FROM prev) p) AS fleet_trend_vs_prev_30d FROM cur LEFT JOIN prev p USING (DriverId) LEFT JOIN Users u ON cur.DriverId = u.UserId LEFT JOIN LatestVehicleMetadata m ON cur.DeviceId = m.DeviceId GROUP BY driver, vehicle QUALIFY ROW_NUMBER() OVER (ORDER BY total DESC) <= 5",
+          prompt: "Harsh braking events in the last 30 days by driver, with each driver's change versus the previous 30 days." + AGENT_NOTRACK,
+          summary: "412 events fleet-wide \u00b7 top 5 drivers own 196 (48%)",
+          sql: "WITH t_events AS (\n    SELECT de.DriverId\n         , SUM(IF(de.Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY), de.EventCount, 0)) AS Last_30_days_events\n         , SUM(IF(de.Local_Date < DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY), de.EventCount, 0)) AS Previous_30_days_events\n      FROM `DriverEvents_Daily` AS de\n     WHERE de.Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 60 DAY)\n       AND de.Local_Date < DATE_ADD(CURRENT_DATE(), INTERVAL 1 DAY)\n       AND LOWER(de.RuleName) LIKE '%harsh%braking%'\n     GROUP BY de.DriverId\n)\nSELECT t.DriverId\n     , COALESCE(dm.FullName, dm.DisplayName, t.DriverId) AS Driver_name\n     , t.Last_30_days_events\n     , t.Previous_30_days_events\n     , t.Last_30_days_events - t.Previous_30_days_events AS Change_in_events\n     , ROUND(SAFE_DIVIDE(t.Last_30_days_events - t.Previous_30_days_events, t.Previous_30_days_events) * 100, 1) AS Change_percent\n  FROM t_events AS t\n  LEFT JOIN (\n        SELECT DriverId\n             , ANY_VALUE(FullName) AS FullName\n             , ANY_VALUE(DisplayName) AS DisplayName\n          FROM `DriverMetadata`\n         WHERE DATE(Driver_ActiveTo) >= DATE_SUB(CURRENT_DATE(), INTERVAL 60 DAY)\n           AND DATE(Driver_ActiveFrom) <= CURRENT_DATE()\n         GROUP BY DriverId\n  ) AS dm\n    ON t.DriverId = dm.DriverId\n ORDER BY t.Last_30_days_events DESC, Change_in_events DESC",
+          rowCount: 31,
           preview: D.vegas.harshBraking.byDriver.map(function (r) {
-            return { driver: r.driver, vehicle: r.vehicle, total: r.total, severe: r.severe, moderate: r.moderate, mild: r.mild, trend_vs_prev_30d: r.trend, fleet_total: D.vegas.harshBraking.fleetTotal30d, fleet_trend_vs_prev_30d: D.vegas.harshBraking.fleetTrendVsPrev30d };
+            var prev = Math.round(r.total / (1 + parseFloat(r.trend) / 100));
+            return { Driver_name: r.driver, Last_30_days_events: r.total, Previous_30_days_events: prev, Change_in_events: r.total - prev, Change_percent: parseFloat(r.trend) };
+          }),
+        }),
+        dataAgent({
+          database: "demo_fh_vegas9",
+          prompt: "For harsh braking events in the last 30 days, grade each event by its peak deceleration from the accelerometer readings during the event: severe above 0.45 g, moderate 0.3 to 0.45 g, mild below 0.3 g. Return the count of severe, moderate and mild events per driver." + AGENT_NOTRACK,
+          summary: "graded from the accelerometer \u00b7 Sam Whitfield has the most severe (9)",
+          sql: "WITH t_brakes AS (\n    SELECT EventId, DeviceId, UTC_ActiveFrom, UTC_ActiveTo\n      FROM `Events`\n     WHERE Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 30 DAY)\n       AND Event_ActiveFrom <  DATETIME_ADD(CURRENT_DATETIME(), INTERVAL 1 DAY)\n       AND LOWER(RuleName) LIKE '%harsh%brak%'\n)\n, t_peak AS (\n    SELECT b.EventId, b.DeviceId, b.UTC_ActiveFrom\n         , MAX(ABS(s.Data)) / 9.80665 AS Peak_g\n      FROM t_brakes b\n      JOIN `StatusData` s\n        ON s.DeviceId = b.DeviceId\n       AND s.StatusDateTime >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 31 DAY)\n       AND s.DiagnosticId = 'DiagnosticAccelerationForwardBrakingId'\n       AND s.UTC_StatusTimestamp BETWEEN TIMESTAMP_SUB(b.UTC_ActiveFrom, INTERVAL 2 SECOND)\n                                     AND TIMESTAMP_ADD(b.UTC_ActiveTo, INTERVAL 2 SECOND)\n     GROUP BY b.EventId, b.DeviceId, b.UTC_ActiveFrom\n)\n, t_driver AS (\n    SELECT p.*, t.DriverId\n      FROM t_peak p\n      LEFT JOIN `Trip` t\n        ON t.DeviceId = p.DeviceId\n       AND t.TripStartDateTime >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 31 DAY)\n       AND p.UTC_ActiveFrom BETWEEN t.UTC_TripStartTimestamp AND t.UTC_TripEndTimestamp\n)\nSELECT COALESCE(dm.FullName, dm.DisplayName, d.DriverId) AS Driver_name\n     , COUNTIF(d.Peak_g > 0.45) AS Severe\n     , COUNTIF(d.Peak_g BETWEEN 0.3 AND 0.45) AS Moderate\n     , COUNTIF(d.Peak_g < 0.3) AS Mild\n  FROM t_driver d\n  LEFT JOIN `DriverMetadata` dm\n    ON dm.DriverId = d.DriverId\n   AND CURRENT_TIMESTAMP() BETWEEN dm.UTC_ActiveFrom AND dm.UTC_ActiveTo\n GROUP BY Driver_name\n ORDER BY Severe DESC, Driver_name",
+          heavy: true,
+          rowCount: 31,
+          preview: D.vegas.harshBraking.byDriver.map(function (r) {
+            return { Driver_name: r.driver, Severe: r.severe, Moderate: r.moderate, Mild: r.mild };
           }),
         }),
         {
@@ -3813,20 +3878,23 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "No school-zone geofences are set up yet, so I can't give you a precise, geofenced count. But I don't have " +
-            "to leave you empty-handed: the posted-speed data already knows the limit on every segment, so I'll match " +
-            "this month's speeding events against the low-limit (≤20 mph) segments that sit next to Clark County " +
-            "schools.",
+            "No school-zone geofences are set up yet, so I can't give you a precise, geofenced count — and the data " +
+            "agent only knows where a school is through a zone like that. But I don't have to leave you empty-handed: " +
+            "the posted-speed data knows the limit and the street name on every road segment, and in Las Vegas a " +
+            "15–20 mph posting is almost always a school zone. So I'll pull this month's speeding on ≤20 mph segments, " +
+            "by driver and street, and match the streets to the Clark County schools on them.",
         },
         dataAgent({
           database: "demo_fh_vegas9",
-          prompt: "This month, speeding events on ≤20 mph posted segments within 150 m of a school, by driver — with the school and the worst speed." + AGENT_NOTRACK,
-          summary: "7 violations · 3 drivers · all during school hours",
-          sql: "SELECT u.DriverName AS driver, m.DeviceName AS vehicle, COUNT(*) AS violations, ANY_VALUE(z.ZoneName) AS near_school, MAX(e.MaxSpeed_Mph) AS worst_mph, MIN(e.PostedSpeedLimit_Mph) AS posted_mph, FORMAT_TIMESTAMP('%H:%M', ARRAY_AGG(e.ActiveFrom ORDER BY e.MaxSpeed_Mph DESC LIMIT 1)[OFFSET(0)]) AS worst_local_time FROM Events e JOIN Zones z ON ST_DWITHIN(ST_GEOGPOINT(e.Longitude, e.Latitude), z.ZoneGeography, 150) AND z.ZoneTypes LIKE '%School%' LEFT JOIN Users u ON e.DriverId = u.UserId LEFT JOIN LatestVehicleMetadata m ON e.DeviceId = m.DeviceId WHERE e.RuleName LIKE '%Speeding%' AND e.PostedSpeedLimit_Mph <= 20 AND e.Event_ActiveFrom >= DATETIME_TRUNC(CURRENT_DATETIME(), MONTH) GROUP BY driver, vehicle ORDER BY violations DESC",
+          prompt: "This month, speeding events on road segments with a posted speed limit of 20 mph or lower, by driver: the street name, the posted limit, the worst speed and the local time of the worst one." + AGENT_NOTRACK,
+          summary: "7 violations \u00b7 3 drivers \u00b7 all during school hours",
+          sql: "WITH t_events AS (\n    SELECT EventId\n         , DeviceId\n         , UTC_ActiveFrom\n         , UTC_ActiveTo\n      FROM `Events`\n     WHERE Event_ActiveFrom >= DATETIME(DATE_TRUNC(CURRENT_DATE(), MONTH))\n       AND Event_ActiveFrom <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND LOWER(RuleName) LIKE '%speeding%'\n)\n, t_edges AS (\n    SELECT t_e.EventId\n         , t_e.DeviceId\n         , t_s.RoadName\n         , t_s.SpeedLimit\n         , t_s.MaxSpeed\n         , t_s.UTC_EdgeTimestampFrom\n         , t_s.EdgeFrom_TimeZoneId\n         , t_s.DeviceTimeZoneId\n         , t_s.EdgeTraversal_DateTimeFrom\n      FROM t_events t_e\n      JOIN `Snapped` t_s\n        ON t_s.DeviceId = t_e.DeviceId\n       AND t_s.TripStartDateTime >= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n       AND t_s.TripStartDateTime <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND t_s.UTC_EdgeTimestampFrom <= t_e.UTC_ActiveTo\n       AND t_s.UTC_EdgeTimestampTo   >= t_e.UTC_ActiveFrom\n     WHERE t_s.SpeedLimit <= 32.1869\n       AND t_s.SpeedLimit > 0\n       AND t_s.MaxSpeed > t_s.SpeedLimit\n)\n, t_driver_edges AS (\n    SELECT t_d.DriverId\n         , t_d.DeviceId\n         , t_d.RoadName\n         , t_d.SpeedLimit\n         , t_d.MaxSpeed\n         , t_d.EdgeTraversal_DateTimeFrom\n         , t_d.EventId\n      FROM (\n        SELECT t_x.*\n             , t_t.DriverId\n          FROM t_edges t_x\n          JOIN `Trip` t_t\n            ON t_t.DeviceId = t_x.DeviceId\n           AND t_t.TripStartDateTime >= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n           AND t_t.TripStartDateTime <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n           AND t_x.UTC_EdgeTimestampFrom BETWEEN t_t.UTC_TripStartTimestamp AND t_t.UTC_TripEndTimestamp\n      ) t_d\n     WHERE t_d.DriverId IS NOT NULL\n       AND t_d.DriverId != 'UnknownDriverId'\n)\n, t_ranked AS (\n    SELECT DriverId\n         , RoadName\n         , SpeedLimit\n         , MaxSpeed\n         , EdgeTraversal_DateTimeFrom\n         , COUNT(DISTINCT EventId) OVER (PARTITION BY DriverId) AS Speeding_events\n         , ROW_NUMBER() OVER (PARTITION BY DriverId ORDER BY MaxSpeed DESC, EdgeTraversal_DateTimeFrom) AS rn\n      FROM t_driver_edges\n)\nSELECT COALESCE(t_dm.FullName, t_dm.DisplayName, t_r.DriverId) AS Driver\n     , COALESCE(t_r.RoadName, 'Unnamed road') AS Street_name\n     , ROUND(t_r.SpeedLimit * 0.621371, 0) AS Posted_limit_mph\n     , ROUND(t_r.MaxSpeed * 0.621371, 1) AS Worst_speed_mph\n     , t_r.EdgeTraversal_DateTimeFrom AS Worst_speed_local_time\n     , t_r.Speeding_events\n  FROM t_ranked t_r\n  LEFT JOIN `DriverMetadata` t_dm\n    ON t_r.DriverId = t_dm.DriverId\n   AND t_r.EdgeTraversal_DateTimeFrom BETWEEN t_dm.Driver_ActiveFrom AND t_dm.Driver_ActiveTo\n WHERE t_r.rn = 1\n ORDER BY Worst_speed_mph DESC, Driver",
+          heavy: true,
+          columns: [{"name": "Driver", "kind": "text"}, {"name": "Street_name", "kind": "text"}, {"name": "Posted_limit_mph", "kind": "number"}, {"name": "Worst_speed_mph", "kind": "number"}, {"name": "Worst_speed_local_time", "kind": "local_datetime"}, {"name": "Speeding_events", "kind": "number"}],
           preview: [
-            { driver: "Marcus Bell", vehicle: "Demo - 08", violations: 4, near_school: "Walter Bracken STEAM", worst_mph: 34, posted_mph: 15, worst_local_time: "07:50" },
-            { driver: "Devon Carter", vehicle: "Demo - 15", violations: 2, near_school: "John S. Park Elementary", worst_mph: 29, posted_mph: 15, worst_local_time: "15:10" },
-            { driver: "Chloe Tran", vehicle: "Demo - 20", violations: 1, near_school: "Las Vegas Academy", worst_mph: 26, posted_mph: 20, worst_local_time: "08:05" },
+            { Driver: "Marcus Bell", Street_name: "N 27th St", Posted_limit_mph: 15, Worst_speed_mph: 34.2, Worst_speed_local_time: "2026-12-03T07:50:12", Speeding_events: 4 },
+            { Driver: "Devon Carter", Street_name: "Franklin Ave", Posted_limit_mph: 15, Worst_speed_mph: 29.1, Worst_speed_local_time: "2026-12-08T15:10:40", Speeding_events: 2 },
+            { Driver: "Chloe Tran", Street_name: "S 7th St", Posted_limit_mph: 20, Worst_speed_mph: 26.3, Worst_speed_local_time: "2026-12-04T08:05:27", Speeding_events: 1 },
           ],
         }),
         {
@@ -3997,35 +4065,39 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "Let me read your maintenance reminders against each vehicle's live odometer and engine hours, and pull " +
-            "everything that's past due right now.",
+            "The maintenance reminders you set up live in MyGeotab's Maintenance module, and this connector can't read " +
+            "those yet. But most of these vehicles report their own service counters from the engine — distance " +
+            "remaining until service, until brake service — so let me pull the latest of those for every vehicle. " +
+            "Anything at or below zero is overdue.",
         },
         dataAgent({
           database: "demo_fh9",
-          prompt: "Which vehicles are past due on any maintenance reminder right now? Give the service type, how far overdue (km or days), and the assigned driver." + AGENT_NOTRACK,
-          summary: "5 vehicles overdue · 1 is a legal roadworthiness inspection",
-          sql: "SELECT m.DeviceName AS vehicle, m.VehicleType AS type, u.DriverName AS driver, r.ReminderName AS service, CASE WHEN r.DueDate < CURRENT_DATE() THEN CONCAT(CAST(DATE_DIFF(CURRENT_DATE(), r.DueDate, DAY) AS STRING), ' days') ELSE CONCAT(CAST(CAST(m.Odometer_Km - r.DueOdometer_Km AS INT64) AS STRING), ' km') END AS overdue FROM MaintenanceReminders r LEFT JOIN LatestVehicleMetadata m ON r.DeviceId = m.DeviceId LEFT JOIN Users u ON m.CurrentDriverId = u.UserId WHERE r.DueDate < CURRENT_DATE() OR m.Odometer_Km > r.DueOdometer_Km ORDER BY vehicle",
+          prompt: "From StatusData (raw readings), for each vehicle give the most recent value of every diagnostic whose name starts with 'Distance remaining until' or 'Days remaining until', with the diagnostic name and its unit. Only the ones at or below zero." + AGENT_NOTRACK,
+          summary: "5 vehicles past zero on the engine's own counter \u00b7 1 is a brake service on a coach",
+          sql: "WITH t_diag AS (\n    SELECT DiagnosticId, DiagnosticName, UnitOfMeasure\n      FROM `Diagnostic`\n     WHERE LOWER(DiagnosticName) LIKE 'distance remaining until%'\n        OR LOWER(DiagnosticName) LIKE 'days remaining until%'\n)\n, t_latest AS (\n    SELECT t_s.DeviceId\n         , t_s.DiagnosticId\n         , t_s.Data\n         , t_s.StatusDateTime\n         , t_s.UTC_StatusTimestamp\n      FROM `StatusData` t_s\n     WHERE t_s.StatusDateTime >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 90 DAY)\n       AND t_s.StatusDateTime < DATETIME_ADD(CURRENT_DATETIME(), INTERVAL 1 DAY)\n       AND t_s.DiagnosticId IN (SELECT DiagnosticId FROM t_diag)\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY t_s.DeviceId, t_s.DiagnosticId ORDER BY t_s.UTC_StatusTimestamp DESC) = 1\n)\n, t_names AS (\n    SELECT DeviceId, ANY_VALUE(DeviceName) AS DeviceName\n      FROM `LatestVehicleMetadata`\n     GROUP BY DeviceId\n)\nSELECT COALESCE(t_n.DeviceName, t_l.DeviceId) AS Vehicle\n     , t_l.DeviceId\n     , t_d.DiagnosticName\n     , t_d.UnitOfMeasure AS Unit\n     , t_l.Data AS Latest_value\n     , t_l.UTC_StatusTimestamp AS Latest_reading_time\n  FROM t_latest t_l\n  JOIN t_diag t_d\n    ON t_l.DiagnosticId = t_d.DiagnosticId\n  LEFT JOIN t_names t_n\n    ON t_l.DeviceId = t_n.DeviceId\n WHERE t_l.Data <= 0\n ORDER BY Vehicle, t_d.DiagnosticName",
           preview: D.spain.overdue.map(function (r) {
-            return { vehicle: r.vehicle, type: r.type, driver: r.driver, service: r.service, overdue: r.overdue };
+            return { Vehicle: r.vehicle, DeviceId: r.deviceId, DiagnosticName: r.diagnostic, Unit: "m", Latest_value: -r.overdueKm * 1000, Latest_reading_time: r.readAt };
           }),
         }),
         {
           type: "assistant",
           text:
-            "Five vehicles are past due — and the order to work them isn't by how overdue they are, it's by what " +
-            "happens if you keep driving them:\n\n" +
-            "1. **Demo - 25** (MAN coach, Núria Pons) — **annual roadworthiness inspection, 19 days overdue.** This one " +
-            "jumps the queue: it's not a wear item, it's a *legal* one. A coach carrying passengers on an expired ITV " +
-            "is an uninsured-in-an-incident problem and a fine waiting to happen. Book it today.\n" +
-            "2. **Demo - 02** (MAN coach, Iker Sáez) — **brake inspection, 6,100 km over.** Passenger vehicle, braking " +
-            "system, well past due — high priority on safety alone.\n" +
-            "3. **Demo - 14** (Actros, Marta Ferrer) — engine oil & filter, 8,400 km over. Most overdue by distance; " +
+            "Five vehicles have run an engine service counter past zero — and the order to work them isn't by how far " +
+            "over they are, it's by what happens if you keep driving them:\n\n" +
+            "1. **Demo - 25** (MAN coach, Núria Pons) — **front brake service, 1,900 km past due.** The smallest " +
+            "number on the list, and it still jumps the queue: it's the brakes on a vehicle that carries passengers. " +
+            "Book it today.\n" +
+            "2. **Demo - 14** (Actros, Marta Ferrer) — service required, 8,400 km over. Most overdue by distance; " +
             "deferring oil on a truck this far is how a €200 service becomes a €6–8k engine.\n" +
-            "4–5. **Demo - 19** and **Demo - 41** — routine, medium priority, can batch into next week's shop slots.\n\n" +
-            "Net: two must-do-now (one legal, one brakes), one high, two routine. Your five Sprinter vans, for contrast, " +
-            "are all comfortably within interval. Want me to book the top one into the garage and hold a slot?\n\n" +
-            "*(Confirm against the shop's own records before sign-off — but these are read straight from the configured " +
-            "reminders, not guessed.)*",
+            "3. **Demo - 02** (MAN coach, Iker Sáez) — service required, 6,100 km over. A passenger coach well past " +
+            "its interval — high priority.\n" +
+            "4–5. **Demo - 19** and **Demo - 41** — routine, 4,700 and 3,900 km over; batch them into next week's " +
+            "shop slots.\n\n" +
+            "Net: one must-do-now (brakes), two high, two routine. Your five Sprinter vans, for contrast, are all " +
+            "comfortably within interval. Want me to book the top one into the garage and hold a slot?\n\n" +
+            "*(Two caveats: these are the engines' own counters, not the reminders you configured — those, and " +
+            "date-based items like the annual ITV, aren't reachable through the connector yet, so check the " +
+            "Maintenance module for them. And confirm against the shop's own records before sign-off.)*",
         },
         {
           type: "chart",
@@ -4034,7 +4106,7 @@ window.CONVERSATIONS = {
         },
       ],
       choices: [
-        { label: "📧 Book the critical one into the garage", say: "Book Demo - 25's overdue roadworthiness inspection — draft an email to the garage and put a tentative service slot on my calendar for tomorrow morning.", next: "ep-maint-overdue-book" },
+        { label: "📧 Book the critical one into the garage", say: "Book Demo - 25's overdue front brake service — draft an email to the garage and put a tentative service slot on my calendar for tomorrow morning.", next: "ep-maint-overdue-book" },
         { label: "⚠️ What faults are flagged this week?", say: "Show me any fault codes flagged in the last seven days and their severity.", next: "ep-maint-severity" },
         { label: "⏱️ Which assets had the most downtime?", say: "Which assets have had the most unplanned downtime this quarter?", next: "ep-maint-downtime" },
         { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
@@ -4110,24 +4182,24 @@ window.CONVERSATIONS = {
       ],
     },
 
-    /* ----------------------------------------- maintenance · book the overdue legal item (Demo - 25, ITV) */
+    /* ----------------------------------------- maintenance · book the overdue brake service (Demo - 25) */
     "ep-maint-overdue-book": {
       id: "ep-maint-overdue-book",
-      title: "Maintenance · Book the overdue ITV (Demo - 25)",
+      title: "Maintenance · Book the overdue brake service (Demo - 25)",
       db: "demo_fh9",
       events: [
         { type: "system", text: "This flow spans three connectors: Geotab + Gmail + Google Calendar." },
         {
           type: "assistant",
           text:
-            "Starting with the one that can't wait — Demo - 25, the MAN coach whose annual roadworthiness inspection " +
-            "(ITV) is 19 days overdue. Let me pull its details so the garage knows exactly what's coming in.",
+            "Starting with the one that can't wait — Demo - 25, the MAN coach whose front brake service is 1,900 km " +
+            "past due. Let me pull its details so the garage knows exactly what's coming in.",
         },
         {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "Device", search: { id: "b25" }, propertySelector: { fields: ["name", "vehicleIdentificationNumber", "licensePlate"] } },
+          args: { database: "demo_fh9", typeName: "Device", search: { id: "b19" }, propertySelector: { fields: ["name", "vehicleIdentificationNumber", "licensePlate"] } },
           summary: "Demo - 25 — MAN Lion's Coach, plate 4471-MAN",
           result: '[\n  { "name": "Demo - 25", "vehicleIdentificationNumber": "WMA12XZZ9NP012345", "licensePlate": "4471-MAN" }\n]',
         },
@@ -4135,27 +4207,27 @@ window.CONVERSATIONS = {
           type: "assistant",
           text:
             "MAN Lion's Coach, plate 4471-MAN, driver Núria Pons. Drafting the email to the garage now — flagging it as a " +
-            "legal ITV, not a routine service — and leaving it in Drafts, not sending without you looking first.",
+            "brake job on a passenger coach, not a routine service — and leaving it in Drafts, not sending without you looking first.",
         },
         {
           type: "tool",
           server: "gmail",
           name: "create_draft",
-          args: { to: "garage@test-mailbox.example", subject: "URGENT — Demo - 25 (MAN Lion's Coach, plate 4471-MAN) — ITV roadworthiness 19 days overdue" },
+          args: { to: "garage@test-mailbox.example", subject: "URGENT — Demo - 25 (MAN Lion's Coach, plate 4471-MAN) — front brake service 1,900 km overdue" },
           summary: "Draft saved (NOT sent)",
           write: true,
           result: '{ "draftId": "r-…", "status": "in Drafts, awaiting your review" }',
         },
         {
           type: "assistant",
-          text: "Saved, not sent. Now holding a tentative slot for tomorrow morning so the coach is off the road and legal again as fast as possible.",
+          text: "Saved, not sent. Now holding a tentative slot for tomorrow morning so the coach is off the road and safe again as fast as possible.",
         },
         {
           type: "tool",
           server: "google-calendar",
           name: "create_event",
-          args: { title: "ITV inspection — Demo - 25 (legal, overdue)", when: "tomorrow 09:00", status: "tentative" },
-          summary: "Tentative ITV slot — tomorrow 09:00",
+          args: { title: "Front brake service — Demo - 25 (overdue)", when: "tomorrow 09:00", status: "tentative" },
+          summary: "Tentative brake-service slot — tomorrow 09:00",
           write: true,
           result: '{ "eventId": "…", "status": "tentative" }',
         },
@@ -4163,11 +4235,11 @@ window.CONVERSATIONS = {
           type: "assistant",
           text:
             "Here's where that landed across three tools. **Demo - 25** (MAN Lion's Coach, plate 4471-MAN, Núria Pons) is " +
-            "**19 days past its legal roadworthiness inspection** — a passenger coach running on an expired ITV is the " +
-            "one item on the list that's a fine-and-insurance problem, not just a wear item. I drafted the garage email " +
+            "**1,900 km past its front brake service** — the smallest overrun on the list, but the only one where the " +
+            "failure mode is a passenger coach that can't stop in time. I drafted the garage email " +
             "marked urgent and left it in Drafts, and put a tentative 09:00 slot on the calendar so you don't lose " +
             "tomorrow's window.\n\n" +
-            "The other four overdue vehicles (brakes on Demo - 02, then the oil/DPF items) can batch behind this one.\n\n" +
+            "The other four overdue vehicles (Demo - 14 and Demo - 02 first, then the routine pair) can batch behind this one.\n\n" +
             "(This demo points at a test mailbox and calendar, never a real recipient.)",
         },
       ],
@@ -4266,12 +4338,14 @@ window.CONVERSATIONS = {
         },
         dataAgent({
           database: "demo_fh9",
-          prompt: "This quarter, rank vehicles by unplanned downtime days (out of service while peers were active). For each give the most frequent fault in that time and the estimated cost of lost availability at €400 per day for vans and €800 per day for coaches and trucks." + AGENT_NOTRACK,
-          summary: "≈38 down-days fleet-wide · top 5 = 27.8 (73%) · est. €23k lost",
-          sql: "WITH days AS (SELECT DeviceId, Local_Date FROM VehicleKPI_Daily WHERE Local_Date >= DATE_TRUNC(CURRENT_DATE(), QUARTER) AND DriveDuration_Seconds = 0 AND Local_Date IN (SELECT Local_Date FROM VehicleKPI_Daily GROUP BY Local_Date HAVING COUNTIF(DriveDuration_Seconds > 0) > 0)), down AS (SELECT DeviceId, COUNT(*) AS down_days FROM days GROUP BY 1) SELECT m.DeviceName AS vehicle, m.VehicleType AS type, ROUND(d.down_days, 1) AS down_days, (SELECT f.FaultDescription FROM FaultData f WHERE f.DeviceId = d.DeviceId AND DATE(f.StreamDateTime) >= DATE_TRUNC(CURRENT_DATE(), QUARTER) GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1) AS top_fault, ROUND(d.down_days * IF(m.VehicleType = 'Sprinter van', 400, 800)) AS est_cost_eur, SUM(d.down_days) OVER () AS fleet_down_days, SUM(ROUND(d.down_days * IF(m.VehicleType = 'Sprinter van', 400, 800))) OVER () AS fleet_est_cost_eur FROM down d LEFT JOIN LatestVehicleMetadata m ON d.DeviceId = m.DeviceId ORDER BY down_days DESC",
-          rowCount: 19,
+          prompt: "This quarter, rank vehicles by unplanned downtime days (out of service while peers were active). For each give the most frequent fault in that time and the estimated cost of lost availability at \u20ac400 per day for vans and \u20ac800 per day for coaches and trucks." + AGENT_NOTRACK,
+          summary: "\u224838 down-days fleet-wide \u00b7 top 5 = 27.8 (73%) \u00b7 est. \u20ac23k lost",
+          sql: "WITH q AS (\n  SELECT DATE_TRUNC(CURRENT_DATE(), QUARTER) AS qs, CURRENT_DATE() AS qe\n),\ndaily AS (\n  SELECT k.DeviceId, k.Local_Date,\n         COALESCE(k.Distance_Km,0) AS Distance_Km,\n         COALESCE(k.Trip_Count,0) AS Trip_Count,\n         k.Device_Health\n  FROM `VehicleKPI_Daily` k, q\n  WHERE k.Local_Date >= q.qs AND k.Local_Date <= q.qe\n),\nactive_days AS (\n  SELECT Local_Date\n  FROM daily\n  GROUP BY Local_Date\n  HAVING COUNTIF(Distance_Km > 0 OR Trip_Count > 0) > 0\n),\ndowntime AS (\n  SELECT d.DeviceId, COUNT(DISTINCT d.Local_Date) AS Unplanned_downtime_days\n  FROM daily d\n  JOIN active_days a ON a.Local_Date = d.Local_Date\n  WHERE d.Distance_Km = 0 AND d.Trip_Count = 0\n  GROUP BY d.DeviceId\n),\nall_devices AS (\n  SELECT DeviceId FROM daily GROUP BY DeviceId\n),\nmeta AS (\n  SELECT DeviceId,\n         ANY_VALUE(DeviceName) AS DeviceName,\n         ANY_VALUE(VehicleType) AS VehicleType\n  FROM (\n    SELECT DeviceId, DeviceName, VehicleType\n    FROM `LatestVehicleMetadata`\n    ORDER BY UTC_ActiveTo DESC\n  )\n  GROUP BY DeviceId\n),\nfaults AS (\n  SELECT f.DeviceId, f.FaultCode, ANY_VALUE(f.FaultCodeDescription) AS FaultCodeDescription, COUNT(*) AS Fault_count\n  FROM `FaultMonitoring` f, q\n  WHERE f.StreamDateTime >= DATETIME(q.qs) AND f.StreamDateTime < DATETIME(DATE_ADD(q.qe, INTERVAL 1 DAY))\n  GROUP BY f.DeviceId, f.FaultCode\n),\ntop_fault AS (\n  SELECT DeviceId, FaultCode, FaultCodeDescription, Fault_count\n  FROM faults\n  QUALIFY ROW_NUMBER() OVER (PARTITION BY DeviceId ORDER BY Fault_count DESC, FaultCode) = 1\n)\nSELECT COALESCE(m.DeviceName, ad.DeviceId) AS Vehicle,\n       m.VehicleType AS Vehicle_type,\n       COALESCE(dt.Unplanned_downtime_days, 0) AS Unplanned_downtime_days,\n       tf.FaultCode AS Most_frequent_fault_code,\n       tf.FaultCodeDescription AS Most_frequent_fault,\n       tf.Fault_count AS Most_frequent_fault_occurrences,\n       COALESCE(dt.Unplanned_downtime_days, 0) *\n         CASE WHEN m.VehicleType = 'MPV' THEN 400 ELSE 800 END AS Estimated_cost_EUR\nFROM all_devices ad\nLEFT JOIN downtime dt ON dt.DeviceId = ad.DeviceId\nLEFT JOIN meta m ON m.DeviceId = ad.DeviceId\nLEFT JOIN top_fault tf ON tf.DeviceId = ad.DeviceId\nORDER BY Unplanned_downtime_days DESC, Vehicle",
+          heavy: true,
+          rowCount: 50,
           preview: D.spain.downtime.byVehicle.map(function (r) {
-            return { vehicle: r.label, down_days: r.downDays, top_fault: r.cause, est_cost_eur: r.estCostEUR, fleet_down_days: D.spain.downtime.fleetDownDays, fleet_est_cost_eur: D.spain.downtime.lostEUR };
+            var type = /van/.test(r.label) ? "MPV" : /coach/.test(r.label) ? "Bus" : "Truck";
+            return { Vehicle: r.vehicle, Vehicle_type: type, Unplanned_downtime_days: r.downDays, Most_frequent_fault: r.cause, Estimated_cost_EUR: r.estCostEUR };
           }),
         }),
         {
@@ -4316,17 +4390,21 @@ window.CONVERSATIONS = {
           text:
             "Fuel economy reads from each vehicle's engine data. This fleet is two body types — 35 Ford Transit 250 " +
             "cargo vans and 15 F-150 pickups — so let me split consumption and distance that way, and put a dollar " +
-            "figure on it.",
+            "figure on it. Two numbers your data doesn't hold, so I'll supply them and say so: a fuel price ($3.50 a " +
+            "gallon) and the rated mpg, which I'll take from the EPA combined rating for each model.",
         },
         dataAgent({
           database: "demo_fh_vegas9",
-          prompt: "This month, average fuel economy (mpg) by vehicle type against its rated mpg, total fuel spend, and the 3 vehicles furthest below their type's average, with their drivers." + AGENT_NOTRACK,
-          summary: "Vans 18.2 mpg · pickups 15.1 · $41.5k spend · 3 outliers identified",
-          sql: "WITH v AS (SELECT k.DeviceId, m.VehicleType, SUM(k.Distance_Km) * 0.621371 AS miles, SUM(k.FuelUsed_L) * 0.264172 AS gallons FROM VehicleKPI_Daily k LEFT JOIN LatestVehicleMetadata m ON k.DeviceId = m.DeviceId WHERE k.Local_Date >= DATE_TRUNC(CURRENT_DATE(), MONTH) GROUP BY 1, 2), t AS (SELECT VehicleType, COUNT(*) AS vehicles, SUM(miles) / SUM(gallons) AS mpg FROM v GROUP BY 1) SELECT 'type' AS level, t.VehicleType AS name, t.vehicles, ROUND(t.mpg, 1) AS mpg, ANY_VALUE(r.RatedMpg) AS rated_mpg, NULL AS vs_type_avg, (SELECT ROUND(SUM(Amount_USD)) FROM FuelTransactions WHERE DATE(UTC_DateTime) >= DATE_TRUNC(CURRENT_DATE(), MONTH)) AS fleet_fuel_spend_usd FROM t LEFT JOIN RatedEconomy r USING (VehicleType) GROUP BY 1, 2, 3, 4 UNION ALL SELECT * FROM (SELECT 'driver', CONCAT(u.DriverName, ' (', m.DeviceName, ')'), 1, ROUND(v.miles / v.gallons, 1), NULL, CONCAT(FORMAT('%d', CAST(ROUND(100 * (v.miles / v.gallons - t.mpg) / t.mpg) AS INT64)), '%'), NULL FROM v JOIN t USING (VehicleType) LEFT JOIN LatestVehicleMetadata m ON v.DeviceId = m.DeviceId LEFT JOIN Users u ON m.CurrentDriverId = u.UserId ORDER BY (v.miles / v.gallons - t.mpg) / t.mpg LIMIT 3)",
+          prompt: "This month, average fuel economy (mpg) by vehicle type, estimated fuel spend at $3.50 a gallon, and the 3 vehicles furthest below their type's average, with their drivers." + AGENT_NOTRACK,
+          summary: "Vans 18.2 mpg \u00b7 pickups 15.1 \u00b7 \u2248$41.5k est. spend \u00b7 3 outliers identified",
+          sql: "WITH t_meta AS (\n    SELECT DeviceId\n         , ANY_VALUE(DeviceName) AS DeviceName\n         , ANY_VALUE(COALESCE(VehicleType, 'Unknown')) AS VehicleType\n      FROM `LatestVehicleMetadata`\n     GROUP BY DeviceId\n)\n, t_device AS (\n    SELECT k.DeviceId\n         , SUM(0.621 * k.FuelEnergyDistance_Km) AS Miles\n         , SUM(0.264 * k.TotalFuel_Litres) AS Gallons\n      FROM `VehicleKPI_Daily` k\n     WHERE k.Local_Date >= DATE_TRUNC(CURRENT_DATE(), MONTH)\n       AND k.Local_Date < DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH)\n       AND k.TotalFuel_Litres > 0\n       AND k.FuelEnergyDistance_Km > 0\n     GROUP BY k.DeviceId\n)\n, t_dev_type AS (\n    SELECT d.DeviceId\n         , COALESCE(m.DeviceName, d.DeviceId) AS DeviceName\n         , COALESCE(m.VehicleType, 'Unknown') AS VehicleType\n         , d.Miles\n         , d.Gallons\n         , SAFE_DIVIDE(d.Miles, d.Gallons) AS MPG\n      FROM t_device d\n      LEFT JOIN t_meta m ON d.DeviceId = m.DeviceId\n)\n, t_type AS (\n    SELECT VehicleType\n         , SAFE_DIVIDE(SUM(Miles), SUM(Gallons)) AS Type_MPG\n         , SUM(Gallons) AS Type_Gallons\n         , COUNT(*) AS Vehicle_Count\n      FROM t_dev_type\n     GROUP BY VehicleType\n)\n, t_worst AS (\n    SELECT v.DeviceId, v.DeviceName, v.VehicleType, v.MPG, t.Type_MPG\n         , t.Type_MPG - v.MPG AS Gap_MPG\n         , ROW_NUMBER() OVER (ORDER BY t.Type_MPG - v.MPG DESC) AS rn\n      FROM t_dev_type v\n      JOIN t_type t ON v.VehicleType = t.VehicleType\n     WHERE v.MPG IS NOT NULL AND t.Type_MPG IS NOT NULL\n)\n, t_drivers AS (\n    SELECT tr.DeviceId\n         , STRING_AGG(DISTINCT COALESCE(dm.FullName, dm.DisplayName, tr.DriverId), ', ') AS Drivers\n      FROM `Trip` tr\n      LEFT JOIN `DriverMetadata` dm\n        ON tr.DriverId = dm.DriverId\n       AND tr.UTC_TripStartTimestamp BETWEEN dm.UTC_ActiveFrom AND dm.UTC_ActiveTo\n     WHERE tr.TripStartDateTime >= DATE_TRUNC(CURRENT_DATE(), MONTH)\n       AND tr.TripStartDateTime < DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH)\n       AND tr.DriverId IS NOT NULL\n       AND tr.DriverId != 'UnknownDriverId'\n     GROUP BY tr.DeviceId\n)\nSELECT 'Vehicle type summary' AS Section\n     , t.VehicleType AS Vehicle_Type\n     , CAST(NULL AS STRING) AS Vehicle\n     , ROUND(t.Type_MPG, 2) AS Average_MPG\n     , CAST(NULL AS FLOAT64) AS Vehicle_MPG\n     , CAST(NULL AS FLOAT64) AS MPG_Below_Type_Average\n     , ROUND(t.Type_Gallons, 2) AS Total_Fuel_Gallons\n     , ROUND(t.Type_Gallons * 3.50, 2) AS Est_Fuel_Spend_USD\n     , t.Vehicle_Count AS Vehicle_Count\n     , CAST(NULL AS STRING) AS Drivers\n  FROM t_type t\nUNION ALL\nSELECT 'Furthest below type average'\n     , w.VehicleType\n     , w.DeviceName\n     , ROUND(w.Type_MPG, 2)\n     , ROUND(w.MPG, 2)\n     , ROUND(w.Gap_MPG, 2)\n     , CAST(NULL AS FLOAT64)\n     , CAST(NULL AS FLOAT64)\n     , CAST(NULL AS INT64)\n     , dr.Drivers\n  FROM t_worst w\n  LEFT JOIN t_drivers dr ON w.DeviceId = dr.DeviceId\n WHERE w.rn <= 3\n ORDER BY Section DESC, MPG_Below_Type_Average DESC",
+          heavy: true,
           preview: D.vegas.fuel.byType.map(function (t) {
-            return { level: "type", name: t.type, vehicles: t.count, mpg: t.mpg, rated_mpg: t.ratedMpg, vs_type_avg: null, fleet_fuel_spend_usd: D.vegas.fuel.monthlyUSD };
+            var spend = Math.round(D.vegas.fuel.monthlyUSD * t.count / 50);
+            return { SECTION: "Vehicle type summary", Vehicle_Type: t.type, Vehicle: null, Average_MPG: t.mpg, Vehicle_MPG: null, MPG_Below_Type_Average: null, Total_Fuel_Gallons: Math.round(spend / 3.5), Est_Fuel_Spend_USD: spend, Vehicle_Count: t.count, Drivers: null };
           }).concat(D.vegas.fuel.worstVsTypeAvg.map(function (w) {
-            return { level: "driver", name: w.driver + " (" + w.vehicle + ")", vehicles: 1, mpg: w.mpg, rated_mpg: null, vs_type_avg: w.vsType, fleet_fuel_spend_usd: null };
+            var avg = D.vegas.fuel.byType[0].mpg;
+            return { SECTION: "Furthest below type average", Vehicle_Type: D.vegas.fuel.byType[0].type, Vehicle: w.vehicle, Average_MPG: avg, Vehicle_MPG: w.mpg, MPG_Below_Type_Average: Math.round((avg - w.mpg) * 100) / 100, Total_Fuel_Gallons: null, Est_Fuel_Spend_USD: null, Vehicle_Count: null, Drivers: w.driver };
           })),
         }),
         {
@@ -4379,11 +4457,14 @@ window.CONVERSATIONS = {
         dataAgent({
           database: "demo_fh_vegas9",
           prompt: "Last 7 days: total engine idle hours fleet-wide and by driver (top 5), with estimated fuel wasted in gallons, dollars, and CO2." + AGENT_NOTRACK,
-          summary: "118 idle-hours fleet · ≈59 gal · ≈$210/wk ($10.9k/yr) · top 5 = 40%",
-          sql: "WITH d AS (SELECT t.DriverId, t.DeviceId, SUM(t.IdlingDuration) / 3600 AS idle_hours FROM Trip t WHERE t.UTC_TripStart >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY) GROUP BY 1, 2) SELECT u.DriverName AS driver, m.DeviceName AS vehicle, ROUND(d.idle_hours, 1) AS idle_hours, ROUND(d.idle_hours * 0.5 * 3.56, 1) AS cost_usd, ROUND(SUM(d.idle_hours) OVER ()) AS fleet_idle_hours, ROUND(SUM(d.idle_hours) OVER () * 0.5) AS fleet_gallons, ROUND(SUM(d.idle_hours) OVER () * 0.5 * 3.56) AS fleet_cost_usd, ROUND(SUM(d.idle_hours) OVER () * 0.5 * 8.887) AS fleet_co2_kg FROM d LEFT JOIN Users u ON d.DriverId = u.UserId LEFT JOIN LatestVehicleMetadata m ON d.DeviceId = m.DeviceId ORDER BY idle_hours DESC LIMIT 5  -- assumes 0.5 gal/h idle burn, $3.56/gal, 8.887 kg CO2/gal",
-          preview: D.vegas.idle.byDriver.map(function (r) {
-            return { driver: r.driver, vehicle: r.vehicle, idle_hours: r.idleHours, cost_usd: r.costUSD, fleet_idle_hours: D.vegas.idle.fleetIdleHours7d, fleet_gallons: D.vegas.idle.gallons, fleet_cost_usd: D.vegas.idle.costUSD, fleet_co2_kg: D.vegas.idle.co2kg };
-          }),
+          summary: "118 idle-hours fleet \u00b7 \u224859 gal \u00b7 \u2248$210/wk ($10.9k/yr) \u00b7 top 5 = 40%",
+          sql: "WITH t_fleet AS (\n    SELECT SUM(IdleDuration_Seconds) AS IdleSeconds\n         , SUM(IdleFuel_Litres) AS IdleFuelLitres\n      FROM `VehicleKPI_Daily`\n     WHERE Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)\n       AND Local_Date < CURRENT_DATE()\n)\n, t_driver AS (\n    SELECT DriverId\n         , SUM(IdleDuration_Seconds) AS IdleSeconds\n      FROM `DriverKPI_Daily`\n     WHERE Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)\n       AND Local_Date < CURRENT_DATE()\n     GROUP BY DriverId\n)\n, t_top AS (\n    SELECT DriverId, IdleSeconds\n      FROM t_driver\n     WHERE IdleSeconds > 0\n     ORDER BY IdleSeconds DESC\n     LIMIT 5\n)\n, t_rate AS (\n    SELECT SAFE_DIVIDE(IdleFuelLitres, IdleSeconds / 3600) AS LitresPerIdleHour\n      FROM t_fleet\n)\n, t_rows AS (\n    SELECT 'Fleet total' AS Scope\n         , CAST(ROUND(f.IdleSeconds) AS INT64) AS Idle_time\n         , f.IdleFuelLitres * 0.264172 AS Fuel_Gallons\n      FROM t_fleet f\n    UNION ALL\n    SELECT COALESCE(dm.FullName, t.DriverId) AS Scope\n         , CAST(ROUND(t.IdleSeconds) AS INT64) AS Idle_time\n         , (t.IdleSeconds / 3600) * r.LitresPerIdleHour * 0.264172 AS Fuel_Gallons\n      FROM t_top t\n      CROSS JOIN t_rate r\n      LEFT JOIN `DriverMetadata` dm\n        ON dm.DriverId = t.DriverId\n       AND dm.UTC_ActiveTo >= TIMESTAMP(DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY))\n       AND dm.UTC_ActiveFrom < TIMESTAMP(CURRENT_DATE())\n)\nSELECT Scope\n     , Idle_time\n     , ROUND(Fuel_Gallons, 2) AS Estimated_fuel_wasted_gallons\n     , ROUND(Fuel_Gallons * 3.50, 2) AS Estimated_cost_dollars\n     , ROUND(Fuel_Gallons * 8.89, 2) AS Estimated_CO2_kg\n  FROM t_rows\n ORDER BY (Scope = 'Fleet total') DESC, Idle_time DESC",
+          columns: [{"name": "SCOPE", "kind": "text"}, {"name": "Idle_time", "kind": "duration_seconds", "display": "hms"}, {"name": "Estimated_fuel_wasted_gallons", "kind": "number"}, {"name": "Estimated_cost_dollars", "kind": "number"}, {"name": "Estimated_CO2_kg", "kind": "number"}],
+          preview: [{ SCOPE: "Fleet total", Idle_time: D.vegas.idle.fleetIdleHours7d * 3600, Estimated_fuel_wasted_gallons: D.vegas.idle.gallons, Estimated_cost_dollars: D.vegas.idle.costUSD, Estimated_CO2_kg: D.vegas.idle.co2kg }].concat(
+            D.vegas.idle.byDriver.map(function (r) {
+              var gal = Math.round(r.costUSD / 3.5 * 100) / 100;
+              return { SCOPE: r.driver, Idle_time: Math.round(r.idleHours * 3600), Estimated_fuel_wasted_gallons: gal, Estimated_cost_dollars: r.costUSD, Estimated_CO2_kg: Math.round(gal * 8.89 * 100) / 100 };
+            })),
         }),
         {
           type: "assistant",
@@ -4495,11 +4576,27 @@ window.CONVERSATIONS = {
         },
         dataAgent({
           database: "demo_fh_vegas9",
-          prompt: "Fleet safety this week, one row: the share of events by type (speeding, harsh braking, harsh acceleration, seatbelt), the fleet weighted safety score this week and last week, the drivers with three or more different event types, and the number of speeding events within 150 m of a school on ≤20 mph segments and the drivers involved." + AGENT_NOTRACK,
-          summary: "score 78 (▼6%) · 90% speeding · 3 multi-factor drivers · 7 school-zone events",
-          sql: "WITH ev AS (SELECT e.DriverId, e.RuleName, e.UTC_ActiveFrom, e.PostedSpeedLimit_Mph, e.Latitude, e.Longitude FROM Events e WHERE e.Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 14 DAY)), wk AS (SELECT * FROM ev WHERE Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 7 DAY)) SELECT ROUND(100 * COUNTIF(RuleName LIKE '%Speeding%') / COUNT(*)) AS speeding_pct, ROUND(100 * COUNTIF(RuleName LIKE '%Harsh Braking%') / COUNT(*)) AS harsh_brake_pct, ROUND(100 * COUNTIF(RuleName LIKE '%Harsh Acceleration%') / COUNT(*)) AS harsh_accel_pct, ROUND(100 * COUNTIF(RuleName LIKE '%Seatbelt%') / COUNT(*)) AS seatbelt_pct, (SELECT score FROM FleetSafetyScore_Weekly ORDER BY WeekStart DESC LIMIT 1) AS score_this_week, (SELECT score FROM FleetSafetyScore_Weekly ORDER BY WeekStart DESC LIMIT 1 OFFSET 1) AS score_last_week, (SELECT STRING_AGG(u.DriverName, ', ') FROM (SELECT DriverId FROM wk GROUP BY 1 HAVING COUNT(DISTINCT RuleName) >= 3) x LEFT JOIN Users u ON x.DriverId = u.UserId) AS multi_factor_drivers, (SELECT COUNT(*) FROM wk JOIN Zones z ON ST_DWITHIN(ST_GEOGPOINT(wk.Longitude, wk.Latitude), z.ZoneGeography, 150) AND z.ZoneTypes LIKE '%School%' WHERE wk.RuleName LIKE '%Speeding%' AND wk.PostedSpeedLimit_Mph <= 20) AS school_zone_events FROM wk",
+          prompt: "Fleet safety this week: the share of events by type (speeding, harsh braking, harsh acceleration, seatbelt), the fleet weighted safety score this week and last week, and the drivers with three or more different event types." + AGENT_NOTRACK,
+          summary: "score 78 (\u25bc6%) \u00b7 90% speeding \u00b7 3 multi-factor drivers",
+          sql: "WITH ev AS (\n  SELECT\n    COUNTIF(LOWER(e.RuleName) LIKE '%speeding%') AS speeding,\n    COUNTIF(LOWER(e.RuleName) LIKE '%harsh%brak%') AS braking,\n    COUNTIF(LOWER(e.RuleName) LIKE '%harsh%accel%') AS accel,\n    COUNTIF(LOWER(e.RuleName) LIKE '%seat%belt%') AS seatbelt\n  FROM `Events` e\n  WHERE e.Event_ActiveFrom >= DATETIME(DATE_TRUNC(CURRENT_DATE(), WEEK))\n    AND e.Event_ActiveFrom < DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK))\n    AND (LOWER(e.RuleName) LIKE '%speeding%'\n      OR LOWER(e.RuleName) LIKE '%harsh%brak%'\n      OR LOWER(e.RuleName) LIKE '%harsh%accel%'\n      OR LOWER(e.RuleName) LIKE '%seat%belt%')\n),\ndist AS (\n  SELECT DeviceId, Local_Date, SUM(Distance_Km) AS Distance_Km\n  FROM `VehicleKPI_Daily`\n  WHERE Local_Date >= DATE_SUB(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK)\n    AND Local_Date < DATE_ADD(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK)\n  GROUP BY DeviceId, Local_Date\n),\nscore AS (\n  SELECT\n    SAFE_DIVIDE(SUM(IF(s.UTC_Date >= DATE_TRUNC(CURRENT_DATE(), WEEK), s.Safety_Rank * d.Distance_Km, NULL)),\n                SUM(IF(s.UTC_Date >= DATE_TRUNC(CURRENT_DATE(), WEEK), d.Distance_Km, NULL))) AS this_week_score,\n    SAFE_DIVIDE(SUM(IF(s.UTC_Date < DATE_TRUNC(CURRENT_DATE(), WEEK), s.Safety_Rank * d.Distance_Km, NULL)),\n                SUM(IF(s.UTC_Date < DATE_TRUNC(CURRENT_DATE(), WEEK), d.Distance_Km, NULL))) AS last_week_score\n  FROM `VehicleSafety_Daily` s\n  JOIN dist d ON d.DeviceId = s.DeviceId AND d.Local_Date = s.UTC_Date\n  WHERE s.UTC_Date >= DATE_SUB(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK)\n    AND s.UTC_Date < DATE_ADD(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK)\n    AND s.Safety_Rank IS NOT NULL AND d.Distance_Km > 0\n),\ndrv AS (\n  SELECT de.DriverId,\n         COUNT(DISTINCT CASE\n           WHEN LOWER(de.RuleName) LIKE '%speeding%' THEN 'speeding'\n           WHEN LOWER(de.RuleName) LIKE '%harsh%brak%' THEN 'braking'\n           WHEN LOWER(de.RuleName) LIKE '%harsh%accel%' THEN 'accel'\n           WHEN LOWER(de.RuleName) LIKE '%seat%belt%' THEN 'seatbelt' END) AS types\n  FROM `DriverEvents_Daily` de\n  WHERE de.Local_Date >= DATE_TRUNC(CURRENT_DATE(), WEEK)\n    AND de.Local_Date < DATE_ADD(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK)\n  GROUP BY de.DriverId\n),\nmulti AS (\n  SELECT d.DriverId, COALESCE(dm.FullName, dm.DisplayName, d.DriverId) AS Name\n  FROM drv d\n  LEFT JOIN `DriverMetadata` dm\n    ON dm.DriverId = d.DriverId\n   AND CURRENT_TIMESTAMP() BETWEEN dm.UTC_ActiveFrom AND dm.UTC_ActiveTo\n  WHERE d.types >= 3\n)\nSELECT\n  ROUND(SAFE_DIVIDE(ev.speeding, ev.speeding+ev.braking+ev.accel+ev.seatbelt)*100, 1) AS Speeding_share_pct,\n  ROUND(SAFE_DIVIDE(ev.braking, ev.speeding+ev.braking+ev.accel+ev.seatbelt)*100, 1) AS Harsh_braking_share_pct,\n  ROUND(SAFE_DIVIDE(ev.accel, ev.speeding+ev.braking+ev.accel+ev.seatbelt)*100, 1) AS Harsh_acceleration_share_pct,\n  ROUND(SAFE_DIVIDE(ev.seatbelt, ev.speeding+ev.braking+ev.accel+ev.seatbelt)*100, 1) AS Seatbelt_share_pct,\n  ROUND(score.this_week_score, 2) AS Weighted_safety_score_this_week,\n  ROUND(score.last_week_score, 2) AS Weighted_safety_score_last_week,\n  (SELECT COUNT(*) FROM multi) AS Drivers_with_3plus_event_types,\n  (SELECT STRING_AGG(Name, ', ' ORDER BY Name) FROM multi) AS Driver_names_3plus_event_types\nFROM ev CROSS JOIN score",
+          heavy: true,
           preview: [
-            { speeding_pct: D.vegas.eventMixPct.speeding, harsh_brake_pct: D.vegas.eventMixPct.harshBrake, harsh_accel_pct: D.vegas.eventMixPct.harshAccel, seatbelt_pct: D.vegas.eventMixPct.seatbelt, score_this_week: D.vegas.fleetSafetyScore, score_last_week: 83, multi_factor_drivers: "Marcus Bell, Tina Alvarez, Sam Whitfield", school_zone_events: 7, school_zone_drivers: "Marcus Bell, Devon Carter, Chloe Tran" },
+            { Speeding_share_pct: D.vegas.eventMixPct.speeding, Harsh_braking_share_pct: D.vegas.eventMixPct.harshBrake, Harsh_acceleration_share_pct: D.vegas.eventMixPct.harshAccel, Seatbelt_share_pct: D.vegas.eventMixPct.seatbelt,
+              Weighted_safety_score_this_week: D.vegas.fleetSafetyScore, Weighted_safety_score_last_week: Math.round(D.vegas.fleetSafetyScore / 0.94),
+              Drivers_with_3plus_event_types: 3, Driver_names_3plus_event_types: "Marcus Bell, Sam Whitfield, Tina Alvarez" },
+          ],
+        }),
+        dataAgent({
+          database: "demo_fh_vegas9",
+          prompt: "This month, speeding events on road segments with a posted speed limit of 20 mph or lower, by driver: the street name, the posted limit, the worst speed and the local time of the worst one." + AGENT_NOTRACK,
+          summary: "7 events on \u226420 mph school streets \u00b7 3 drivers",
+          sql: "WITH t_events AS (\n    SELECT EventId\n         , DeviceId\n         , UTC_ActiveFrom\n         , UTC_ActiveTo\n      FROM `Events`\n     WHERE Event_ActiveFrom >= DATETIME(DATE_TRUNC(CURRENT_DATE(), MONTH))\n       AND Event_ActiveFrom <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND LOWER(RuleName) LIKE '%speeding%'\n)\n, t_edges AS (\n    SELECT t_e.EventId\n         , t_e.DeviceId\n         , t_s.RoadName\n         , t_s.SpeedLimit\n         , t_s.MaxSpeed\n         , t_s.UTC_EdgeTimestampFrom\n         , t_s.EdgeFrom_TimeZoneId\n         , t_s.DeviceTimeZoneId\n         , t_s.EdgeTraversal_DateTimeFrom\n      FROM t_events t_e\n      JOIN `Snapped` t_s\n        ON t_s.DeviceId = t_e.DeviceId\n       AND t_s.TripStartDateTime >= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n       AND t_s.TripStartDateTime <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND t_s.UTC_EdgeTimestampFrom <= t_e.UTC_ActiveTo\n       AND t_s.UTC_EdgeTimestampTo   >= t_e.UTC_ActiveFrom\n     WHERE t_s.SpeedLimit <= 32.1869\n       AND t_s.SpeedLimit > 0\n       AND t_s.MaxSpeed > t_s.SpeedLimit\n)\n, t_driver_edges AS (\n    SELECT t_d.DriverId\n         , t_d.DeviceId\n         , t_d.RoadName\n         , t_d.SpeedLimit\n         , t_d.MaxSpeed\n         , t_d.EdgeTraversal_DateTimeFrom\n         , t_d.EventId\n      FROM (\n        SELECT t_x.*\n             , t_t.DriverId\n          FROM t_edges t_x\n          JOIN `Trip` t_t\n            ON t_t.DeviceId = t_x.DeviceId\n           AND t_t.TripStartDateTime >= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n           AND t_t.TripStartDateTime <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n           AND t_x.UTC_EdgeTimestampFrom BETWEEN t_t.UTC_TripStartTimestamp AND t_t.UTC_TripEndTimestamp\n      ) t_d\n     WHERE t_d.DriverId IS NOT NULL\n       AND t_d.DriverId != 'UnknownDriverId'\n)\n, t_ranked AS (\n    SELECT DriverId\n         , RoadName\n         , SpeedLimit\n         , MaxSpeed\n         , EdgeTraversal_DateTimeFrom\n         , COUNT(DISTINCT EventId) OVER (PARTITION BY DriverId) AS Speeding_events\n         , ROW_NUMBER() OVER (PARTITION BY DriverId ORDER BY MaxSpeed DESC, EdgeTraversal_DateTimeFrom) AS rn\n      FROM t_driver_edges\n)\nSELECT COALESCE(t_dm.FullName, t_dm.DisplayName, t_r.DriverId) AS Driver\n     , COALESCE(t_r.RoadName, 'Unnamed road') AS Street_name\n     , ROUND(t_r.SpeedLimit * 0.621371, 0) AS Posted_limit_mph\n     , ROUND(t_r.MaxSpeed * 0.621371, 1) AS Worst_speed_mph\n     , t_r.EdgeTraversal_DateTimeFrom AS Worst_speed_local_time\n     , t_r.Speeding_events\n  FROM t_ranked t_r\n  LEFT JOIN `DriverMetadata` t_dm\n    ON t_r.DriverId = t_dm.DriverId\n   AND t_r.EdgeTraversal_DateTimeFrom BETWEEN t_dm.Driver_ActiveFrom AND t_dm.Driver_ActiveTo\n WHERE t_r.rn = 1\n ORDER BY Worst_speed_mph DESC, Driver",
+          heavy: true,
+          columns: [{"name": "Driver", "kind": "text"}, {"name": "Street_name", "kind": "text"}, {"name": "Posted_limit_mph", "kind": "number"}, {"name": "Worst_speed_mph", "kind": "number"}, {"name": "Worst_speed_local_time", "kind": "local_datetime"}, {"name": "Speeding_events", "kind": "number"}],
+          preview: [
+            { Driver: "Marcus Bell", Street_name: "N 27th St", Posted_limit_mph: 15, Worst_speed_mph: 34.2, Worst_speed_local_time: "2026-12-03T07:50:12", Speeding_events: 4 },
+            { Driver: "Devon Carter", Street_name: "Franklin Ave", Posted_limit_mph: 15, Worst_speed_mph: 29.1, Worst_speed_local_time: "2026-12-08T15:10:40", Speeding_events: 2 },
+            { Driver: "Chloe Tran", Street_name: "S 7th St", Posted_limit_mph: 20, Worst_speed_mph: 26.3, Worst_speed_local_time: "2026-12-04T08:05:27", Speeding_events: 1 },
           ],
         }),
         {
@@ -4567,13 +4664,25 @@ window.CONVERSATIONS = {
         },
         dataAgent({
           database: "demo_fh_vegas9",
-          prompt: "For the three drivers with the lowest weighted safety score this week, give: the score, their event counts by type this week, their speeding events near schools this month, and their severe harsh brakes in the last 30 days with the intersection and hour where those cluster." + AGENT_NOTRACK,
-          summary: "3 lowest scores · the specific facts behind each",
-          sql: "WITH s AS (SELECT DriverId, score FROM DriverSafetyScore_Weekly WHERE WeekStart = DATE_TRUNC(CURRENT_DATE(), WEEK) ORDER BY score ASC LIMIT 3) SELECT u.DriverName AS driver, m.DeviceName AS vehicle, s.score, (SELECT STRING_AGG(CONCAT(RuleName, ' ', CAST(n AS STRING)), ' · ' ORDER BY n DESC) FROM (SELECT RuleName, COUNT(*) AS n FROM Events WHERE DriverId = s.DriverId AND Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 7 DAY) GROUP BY 1)) AS mix_7d, (SELECT COUNT(*) FROM Events e JOIN Zones z ON ST_DWITHIN(ST_GEOGPOINT(e.Longitude, e.Latitude), z.ZoneGeography, 150) AND z.ZoneTypes LIKE '%School%' WHERE e.DriverId = s.DriverId AND e.RuleName LIKE '%Speeding%' AND e.Event_ActiveFrom >= DATETIME_TRUNC(CURRENT_DATETIME(), MONTH)) AS school_zone_mtd, (SELECT COUNTIF(PeakDeceleration_G >= 0.5) FROM Events WHERE DriverId = s.DriverId AND RuleName LIKE '%Harsh Braking%' AND Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 30 DAY)) AS severe_brakes_30d, (SELECT CONCAT(NearestIntersection, ' · ', FORMAT('%02d:00', EXTRACT(HOUR FROM ActiveFrom)), ' · ', CAST(COUNT(*) AS STRING)) FROM Events WHERE DriverId = s.DriverId AND RuleName LIKE '%Harsh Braking%' AND Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 30 DAY) GROUP BY NearestIntersection, EXTRACT(HOUR FROM ActiveFrom) ORDER BY COUNT(*) DESC LIMIT 1) AS brake_cluster_30d FROM s LEFT JOIN Users u ON s.DriverId = u.UserId LEFT JOIN LatestVehicleMetadata m ON u.CurrentDeviceId = m.DeviceId ORDER BY s.score",
+          prompt: "For the three drivers with the lowest weighted safety score this week, give the score, their event counts by type this week, and their harsh brakes in the last 30 days with the place and hour where those cluster." + AGENT_NOTRACK,
+          summary: "3 lowest scores \u00b7 the specific facts behind each",
+          sql: "WITH wk AS (\n  SELECT DATE_TRUNC(CURRENT_DATE(), WEEK) AS wk_start\n),\nscores AS (\n  SELECT ds.DriverId,\n         AVG(0.30 * ds.Speeding_Rank\n           + 0.25 * ds.HarshBraking_Rank\n           + 0.15 * ds.HarshAcceleration_Rank\n           + 0.15 * ds.HarshCornering_Rank\n           + 0.15 * ds.Seatbelt_Rank) AS Weighted_safety_score\n  FROM `DriverSafety_Daily` ds, wk\n  WHERE ds.UTC_Date >= wk.wk_start\n    AND ds.UTC_Date < DATE_ADD(wk.wk_start, INTERVAL 7 DAY)\n    AND ds.Speeding_Rank IS NOT NULL\n    AND ds.HarshBraking_Rank IS NOT NULL\n    AND ds.HarshAcceleration_Rank IS NOT NULL\n    AND ds.HarshCornering_Rank IS NOT NULL\n    AND ds.Seatbelt_Rank IS NOT NULL\n  GROUP BY ds.DriverId\n),\nworst AS (\n  SELECT DriverId, Weighted_safety_score\n  FROM scores\n  ORDER BY Weighted_safety_score ASC\n  LIMIT 3\n),\nevent_counts AS (\n  SELECT de.DriverId,\n         STRING_AGG(CONCAT(de.RuleName, ': ', CAST(de.cnt AS STRING)), '; ' ORDER BY de.cnt DESC) AS Event_counts_by_type_this_week,\n         SUM(de.cnt) AS Total_events_this_week\n  FROM (\n    SELECT d.DriverId, d.RuleName, SUM(d.EventCount) AS cnt\n    FROM `DriverEvents_Daily` d, wk\n    WHERE d.Local_Date >= wk.wk_start\n      AND d.Local_Date < DATE_ADD(wk.wk_start, INTERVAL 7 DAY)\n      AND d.DriverId IN (SELECT DriverId FROM worst)\n    GROUP BY d.DriverId, d.RuleName\n  ) de\n  GROUP BY de.DriverId\n),\ntrips AS (\n  SELECT t.DriverId, t.DeviceId, t.UTC_TripStartTimestamp, t.UTC_TripEndTimestamp\n  FROM `Trip` t\n  WHERE t.TripStartDateTime >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 31 DAY)\n    AND t.DriverId IN (SELECT DriverId FROM worst)\n),\nbrakes AS (\n  SELECT tr.DriverId, e.EventId, e.DeviceId, e.UTC_ActiveFrom, e.Event_ActiveFrom\n  FROM `Events` e\n  JOIN trips tr\n    ON e.DeviceId = tr.DeviceId\n   AND e.UTC_ActiveFrom >= tr.UTC_TripStartTimestamp\n   AND e.UTC_ActiveFrom < tr.UTC_TripEndTimestamp\n  WHERE e.Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 30 DAY)\n    AND LOWER(e.RuleName) LIKE '%harsh%brak%'\n),\nbrake_loc AS (\n  SELECT b.DriverId, b.EventId, EXTRACT(HOUR FROM b.Event_ActiveFrom) AS Hour_of_day,\n         g.GeoPoint\n  FROM brakes b\n  JOIN `GpsLogs` g\n    ON g.DeviceId = b.DeviceId\n   AND g.GpsDateTime >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 31 DAY)\n   AND g.UTC_GpsTimestamp BETWEEN TIMESTAMP_SUB(b.UTC_ActiveFrom, INTERVAL 30 SECOND)\n                              AND TIMESTAMP_ADD(b.UTC_ActiveFrom, INTERVAL 30 SECOND)\n  QUALIFY ROW_NUMBER() OVER (PARTITION BY b.EventId\n                             ORDER BY ABS(TIMESTAMP_DIFF(g.UTC_GpsTimestamp, b.UTC_ActiveFrom, SECOND))) = 1\n),\nbrake_cluster AS (\n  SELECT DriverId, ST_GEOHASH(GeoPoint, 7) AS Cell, Hour_of_day, COUNT(*) AS n\n  FROM brake_loc\n  GROUP BY DriverId, Cell, Hour_of_day\n),\ntop_cluster AS (\n  SELECT DriverId, Cell, Hour_of_day, n\n  FROM brake_cluster\n  QUALIFY ROW_NUMBER() OVER (PARTITION BY DriverId ORDER BY n DESC, Hour_of_day) = 1\n),\nbrake_totals AS (\n  SELECT DriverId, COUNT(DISTINCT EventId) AS Harsh_brakes_last_30_days\n  FROM brakes\n  GROUP BY DriverId\n)\nSELECT w.DriverId,\n       COALESCE(dm.FullName, dm.DisplayName, w.DriverId) AS Driver_name,\n       ROUND(w.Weighted_safety_score, 2) AS Weighted_safety_score,\n       ec.Event_counts_by_type_this_week,\n       ec.Total_events_this_week,\n       bt.Harsh_brakes_last_30_days,\n       tc.Cell AS Top_brake_cluster_geohash7,\n       rg.CityName AS Top_cluster_city,\n       tc.Hour_of_day AS Top_cluster_hour,\n       tc.n AS Top_cluster_brake_count\nFROM worst w\nLEFT JOIN `DriverMetadata` dm\n  ON dm.DriverId = w.DriverId\n AND CURRENT_TIMESTAMP() BETWEEN dm.UTC_ActiveFrom AND dm.UTC_ActiveTo\nLEFT JOIN event_counts ec ON ec.DriverId = w.DriverId\nLEFT JOIN brake_totals bt ON bt.DriverId = w.DriverId\nLEFT JOIN top_cluster tc ON tc.DriverId = w.DriverId\nLEFT JOIN `ReverseGeocoding_Geohash7` rg ON rg.Geohash = tc.Cell\nORDER BY w.Weighted_safety_score ASC",
+          heavy: true,
           preview: [
-            { driver: "Marcus Bell", vehicle: "Demo - 08", score: 47, mix_7d: "Speeding 109 · Harsh brake 14 · Seatbelt 8", school_zone_mtd: 4, severe_brakes_30d: 5, brake_cluster_30d: null },
-            { driver: "Tina Alvarez", vehicle: "Demo - 22", score: 52, mix_7d: "Speeding 74 · Harsh accel 31 · Cornering 14", school_zone_mtd: 0, severe_brakes_30d: 6, brake_cluster_30d: null },
-            { driver: "Sam Whitfield", vehicle: "Demo - 33", score: 55, mix_7d: "Speeding 56 · Harsh brake 41 · Cornering 5", school_zone_mtd: 0, severe_brakes_30d: 9, brake_cluster_30d: "W Charleston Blvd & S Rancho Dr · 16:00–18:00 · 23 of 58" },
+            { Driver_name: "Marcus Bell", Weighted_safety_score: 47, Event_counts_by_type_this_week: "Speeding: 109; Harsh Braking: 14; Seatbelt: 8", Total_events_this_week: 131, Harsh_brakes_last_30_days: 39, Top_brake_cluster_geohash7: null, Top_cluster_city: null, Top_cluster_hour: null, Top_cluster_brake_count: null },
+            { Driver_name: "Tina Alvarez", Weighted_safety_score: 52, Event_counts_by_type_this_week: "Speeding: 74; Harsh Acceleration: 31; Harsh Cornering: 14", Total_events_this_week: 119, Harsh_brakes_last_30_days: 47, Top_brake_cluster_geohash7: null, Top_cluster_city: null, Top_cluster_hour: null, Top_cluster_brake_count: null },
+            { Driver_name: "Sam Whitfield", Weighted_safety_score: 55, Event_counts_by_type_this_week: "Speeding: 56; Harsh Braking: 41; Harsh Cornering: 5", Total_events_this_week: 102, Harsh_brakes_last_30_days: 58, Top_brake_cluster_geohash7: "9qqj4ks", Top_cluster_city: "Las Vegas", Top_cluster_hour: 16, Top_cluster_brake_count: 23 },
+          ],
+        }),
+        dataAgent({
+          database: "demo_fh_vegas9",
+          prompt: "This month, speeding events on road segments with a posted speed limit of 20 mph or lower, for Marcus Bell, Tina Alvarez and Sam Whitfield: the count, the street name, the posted limit and the worst speed." + AGENT_NOTRACK,
+          summary: "school-zone streets this month \u00b7 Marcus Bell 4, the others 0",
+          sql: "WITH t_events AS (\n    SELECT EventId\n         , DeviceId\n         , UTC_ActiveFrom\n         , UTC_ActiveTo\n      FROM `Events`\n     WHERE Event_ActiveFrom >= DATETIME(DATE_TRUNC(CURRENT_DATE(), MONTH))\n       AND Event_ActiveFrom <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND LOWER(RuleName) LIKE '%speeding%'\n)\n, t_edges AS (\n    SELECT t_e.EventId\n         , t_e.DeviceId\n         , t_s.RoadName\n         , t_s.SpeedLimit\n         , t_s.MaxSpeed\n         , t_s.UTC_EdgeTimestampFrom\n         , t_s.EdgeFrom_TimeZoneId\n         , t_s.DeviceTimeZoneId\n         , t_s.EdgeTraversal_DateTimeFrom\n      FROM t_events t_e\n      JOIN `Snapped` t_s\n        ON t_s.DeviceId = t_e.DeviceId\n       AND t_s.TripStartDateTime >= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n       AND t_s.TripStartDateTime <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND t_s.UTC_EdgeTimestampFrom <= t_e.UTC_ActiveTo\n       AND t_s.UTC_EdgeTimestampTo   >= t_e.UTC_ActiveFrom\n     WHERE t_s.SpeedLimit <= 32.1869\n       AND t_s.SpeedLimit > 0\n       AND t_s.MaxSpeed > t_s.SpeedLimit\n)\n, t_driver_edges AS (\n    SELECT t_d.DriverId\n         , t_d.DeviceId\n         , t_d.RoadName\n         , t_d.SpeedLimit\n         , t_d.MaxSpeed\n         , t_d.EdgeTraversal_DateTimeFrom\n         , t_d.EventId\n      FROM (\n        SELECT t_x.*\n             , t_t.DriverId\n          FROM t_edges t_x\n          JOIN `Trip` t_t\n            ON t_t.DeviceId = t_x.DeviceId\n           AND t_t.TripStartDateTime >= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n           AND t_t.TripStartDateTime <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n           AND t_x.UTC_EdgeTimestampFrom BETWEEN t_t.UTC_TripStartTimestamp AND t_t.UTC_TripEndTimestamp\n      ) t_d\n     WHERE t_d.DriverId IN (SELECT DriverId FROM `DriverMetadata` WHERE FullName IN ('Marcus Bell', 'Tina Alvarez', 'Sam Whitfield'))\n       AND t_d.DriverId != 'UnknownDriverId'\n)\n, t_ranked AS (\n    SELECT DriverId\n         , RoadName\n         , SpeedLimit\n         , MaxSpeed\n         , EdgeTraversal_DateTimeFrom\n         , COUNT(DISTINCT EventId) OVER (PARTITION BY DriverId) AS Speeding_events\n         , ROW_NUMBER() OVER (PARTITION BY DriverId ORDER BY MaxSpeed DESC, EdgeTraversal_DateTimeFrom) AS rn\n      FROM t_driver_edges\n)\nSELECT COALESCE(t_dm.FullName, t_dm.DisplayName, t_r.DriverId) AS Driver\n     , COALESCE(t_r.RoadName, 'Unnamed road') AS Street_name\n     , ROUND(t_r.SpeedLimit * 0.621371, 0) AS Posted_limit_mph\n     , ROUND(t_r.MaxSpeed * 0.621371, 1) AS Worst_speed_mph\n     , t_r.EdgeTraversal_DateTimeFrom AS Worst_speed_local_time\n     , t_r.Speeding_events\n  FROM t_ranked t_r\n  LEFT JOIN `DriverMetadata` t_dm\n    ON t_r.DriverId = t_dm.DriverId\n   AND t_r.EdgeTraversal_DateTimeFrom BETWEEN t_dm.Driver_ActiveFrom AND t_dm.Driver_ActiveTo\n WHERE t_r.rn = 1\n ORDER BY Worst_speed_mph DESC, Driver",
+          heavy: true,
+          columns: [{"name": "Driver", "kind": "text"}, {"name": "Street_name", "kind": "text"}, {"name": "Posted_limit_mph", "kind": "number"}, {"name": "Worst_speed_mph", "kind": "number"}, {"name": "Worst_speed_local_time", "kind": "local_datetime"}, {"name": "Speeding_events", "kind": "number"}],
+          preview: [
+            { Driver: "Marcus Bell", Street_name: "N 27th St", Posted_limit_mph: 15, Worst_speed_mph: 34.2, Worst_speed_local_time: "2026-12-03T07:50:12", Speeding_events: 4 },
           ],
         }),
         {
@@ -4987,7 +5096,7 @@ window.CONVERSATIONS = {
           bulk: true,
           prompt: "List individual trips that started after 2026-06-26 01:42:40 UTC. Return these exact columns: DeviceId, TripId, trip_start_utc, trip_end_utc, DriverId, TripDistance_Km, TripDuration, IdlingDuration. Use UTC. Raw rows, no aggregation, no unit conversion, no derived columns. Include every device; do not filter on IsTracked.",
           summary: "trips CSV · 8,412 rows",
-          sql: "SELECT t.DeviceId, t.TripId, t.UTC_TripStart AS trip_start_utc, t.UTC_TripEnd AS trip_end_utc, t.DriverId, t.TripDistance_Km, t.TripDuration, t.IdlingDuration FROM Trip t WHERE t.UTC_TripStart > TIMESTAMP('2026-06-26 01:42:40')",
+          sql: "SELECT DeviceId\n     , TripId\n     , UTC_TripStartTimestamp AS trip_start_utc\n     , UTC_TripEndTimestamp AS trip_end_utc\n     , DriverId\n     , TripDistance_Km\n     , TripDuration\n     , IdlingDuration\n  FROM `Trip`\n WHERE TripStartDateTime >= DATETIME '2026-06-25 00:00:00'\n   AND UTC_TripStartTimestamp > TIMESTAMP '2026-06-26 01:42:40 UTC'\n ORDER BY UTC_TripStartTimestamp, DeviceId, TripId",
           rowCount: 8412,
           preview: [
             { DeviceId: "b1F", TripId: "b10FEE52", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:28:51+00:00", DriverId: "u_demo_31", TripDistance_Km: 6.8, TripDuration: 627, IdlingDuration: 41 },
@@ -4999,7 +5108,7 @@ window.CONVERSATIONS = {
           bulk: true,
           prompt: "From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-27 08:00:00 UTC and 2026-06-28 08:00:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.",
           summary: "status_data CSV · day 1 of 3 · 641,302 rows",
-          sql: "SELECT DeviceId, DiagnosticId, Data AS DATA, UTC_StatusTimestamp FROM StatusData WHERE UTC_StatusTimestamp >= TIMESTAMP('2026-06-27 08:00:00') AND UTC_StatusTimestamp < TIMESTAMP('2026-06-28 08:00:00')",
+          sql: "SELECT DeviceId, DiagnosticId, Data, UTC_StatusTimestamp\n  FROM `StatusData`\n WHERE StatusDateTime BETWEEN DATETIME('2026-06-26 00:00:00') AND DATETIME('2026-06-28 23:59:59')\n   AND UTC_StatusTimestamp >= TIMESTAMP('2026-06-27 08:00:00 UTC')\n   AND UTC_StatusTimestamp < TIMESTAMP('2026-06-28 08:00:00 UTC')\n ORDER BY UTC_StatusTimestamp, DeviceId, DiagnosticId",
           rowCount: 641302,
           preview: [
             { DeviceId: "b2", DiagnosticId: "DiagnosticEngineSpeedId", DATA: 1180, UTC_StatusTimestamp: "2026-06-27T08:00:00.151000+00:00" },
@@ -5011,7 +5120,7 @@ window.CONVERSATIONS = {
           bulk: true,
           prompt: "From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-28 08:00:00 UTC and 2026-06-29 08:00:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.",
           summary: "status_data CSV · day 2 of 3 · 637,915 rows",
-          sql: "SELECT DeviceId, DiagnosticId, Data AS DATA, UTC_StatusTimestamp FROM StatusData WHERE UTC_StatusTimestamp >= TIMESTAMP('2026-06-28 08:00:00') AND UTC_StatusTimestamp < TIMESTAMP('2026-06-29 08:00:00')",
+          sql: "SELECT DeviceId, DiagnosticId, Data, UTC_StatusTimestamp\n  FROM `StatusData`\n WHERE StatusDateTime BETWEEN DATETIME('2026-06-27 00:00:00') AND DATETIME('2026-06-29 23:59:59')\n   AND UTC_StatusTimestamp >= TIMESTAMP('2026-06-28 08:00:00 UTC')\n   AND UTC_StatusTimestamp < TIMESTAMP('2026-06-29 08:00:00 UTC')\n ORDER BY UTC_StatusTimestamp, DeviceId, DiagnosticId",
           rowCount: 637915,
           preview: [
             { DeviceId: "b2", DiagnosticId: "DiagnosticEngineSpeedId", DATA: 1180, UTC_StatusTimestamp: "2026-06-28T08:00:00.151000+00:00" },
@@ -5023,7 +5132,7 @@ window.CONVERSATIONS = {
           bulk: true,
           prompt: "From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-29 08:00:00 UTC and 2026-06-30 08:00:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.",
           summary: "status_data CSV · day 3 of 3 · 620,783 rows",
-          sql: "SELECT DeviceId, DiagnosticId, Data AS DATA, UTC_StatusTimestamp FROM StatusData WHERE UTC_StatusTimestamp >= TIMESTAMP('2026-06-29 08:00:00') AND UTC_StatusTimestamp < TIMESTAMP('2026-06-30 08:00:00')",
+          sql: "SELECT DeviceId, DiagnosticId, Data, UTC_StatusTimestamp\n  FROM `StatusData`\n WHERE StatusDateTime BETWEEN DATETIME('2026-06-28 00:00:00') AND DATETIME('2026-06-30 23:59:59')\n   AND UTC_StatusTimestamp >= TIMESTAMP('2026-06-29 08:00:00 UTC')\n   AND UTC_StatusTimestamp < TIMESTAMP('2026-06-30 08:00:00 UTC')\n ORDER BY UTC_StatusTimestamp, DeviceId, DiagnosticId",
           rowCount: 620783,
           preview: [
             { DeviceId: "b2", DiagnosticId: "DiagnosticEngineSpeedId", DATA: 1180, UTC_StatusTimestamp: "2026-06-29T08:00:00.151000+00:00" },
@@ -5035,7 +5144,7 @@ window.CONVERSATIONS = {
           bulk: true,
           prompt: "From the Events table (exception events), list events whose active period started after 2026-06-26 01:42:40 UTC. Return exactly: DeviceId, EventId, RuleId, ActiveFrom, ActiveTo. Use UTC. Raw rows. Include every device; do not filter on IsTracked.",
           summary: "exception_events CSV · 42,806 rows",
-          sql: "SELECT DeviceId, EventId, RuleId, UTC_ActiveFrom AS ActiveFrom, UTC_ActiveTo AS ActiveTo FROM Events WHERE UTC_ActiveFrom > TIMESTAMP('2026-06-26 01:42:40')",
+          sql: "SELECT DeviceId\n     , EventId\n     , RuleId\n     , UTC_ActiveFrom AS ActiveFrom\n     , UTC_ActiveTo AS ActiveTo\n  FROM `Events`\n WHERE Event_ActiveFrom >= DATETIME('2026-06-25 00:00:00')\n   AND UTC_ActiveFrom > TIMESTAMP('2026-06-26 01:42:40 UTC')\n ORDER BY ActiveFrom, DeviceId, EventId",
           rowCount: 42806,
           preview: [
             { DeviceId: "b2", EventId: "a1Fq2…", RuleId: "RulePostedSpeedingId", ActiveFrom: "2026-06-26T06:12:09+00:00", ActiveTo: "2026-06-26T06:12:41+00:00" },
@@ -5047,7 +5156,7 @@ window.CONVERSATIONS = {
           bulk: true,
           prompt: "From the FaultData table, list fault records after 2026-06-26 01:42:40 UTC. Return exactly: DeviceId, FaultId, DiagnosticId, FailureModeId, FaultState, UTC_FaultDateTime. Use UTC. Raw rows. Include every device; do not filter on IsTracked.",
           summary: "fault_data CSV · 4,918 rows",
-          sql: "SELECT DeviceId, FaultId, DiagnosticId, FailureModeId, FaultState, UTC_FaultDateTime FROM FaultData WHERE UTC_FaultDateTime > TIMESTAMP('2026-06-26 01:42:40')",
+          sql: "SELECT DeviceId\n     , FaultId\n     , DiagnosticId\n     , FailureMode_Description AS FailureModeId\n     , FaultState\n     , UTC_StreamTimestamp AS UTC_FaultDateTime\n  FROM `FaultData`\n WHERE StreamDateTime >= DATETIME('2026-06-25 00:00:00')\n   AND UTC_StreamTimestamp > TIMESTAMP('2026-06-26 01:42:40 UTC')\n ORDER BY UTC_FaultDateTime",
           rowCount: 4918,
           preview: [
             { DeviceId: "b1F", FaultId: "aF83…", DiagnosticId: "DiagnosticDeviceHasBeenUnpluggedId", FailureModeId: "NoFailureModeId", FaultState: "Active", UTC_FaultDateTime: "2026-06-29T14:02:17+00:00" },
@@ -5148,7 +5257,7 @@ window.CONVERSATIONS = {
           bulk: true,
           prompt: "List individual trips that started after 2026-06-29 21:28:52 UTC (watermark minus a 2h lookback). Return these exact columns: DeviceId, TripId, trip_start_utc, trip_end_utc, DriverId, TripDistance_Km, TripDuration, IdlingDuration. Use UTC. Raw rows, no aggregation, no unit conversion, no derived columns. Include every device; do not filter on IsTracked.",
           summary: "re-pull the settling window into bronze",
-          sql: "SELECT t.DeviceId, t.TripId, t.UTC_TripStart AS trip_start_utc, t.UTC_TripEnd AS trip_end_utc, t.DriverId, t.TripDistance_Km, t.TripDuration, t.IdlingDuration FROM Trip t WHERE t.UTC_TripStart > TIMESTAMP('2026-06-29 21:28:52')",
+          sql: "SELECT DeviceId\n     , TripId\n     , UTC_TripStartTimestamp AS trip_start_utc\n     , UTC_TripEndTimestamp AS trip_end_utc\n     , DriverId\n     , TripDistance_Km\n     , TripDuration\n     , IdlingDuration\n  FROM `Trip`\n WHERE TripStartDateTime >= DATETIME '2026-06-28 00:00:00'\n   AND UTC_TripStartTimestamp > TIMESTAMP '2026-06-29 21:28:52 UTC'\n ORDER BY UTC_TripStartTimestamp, DeviceId, TripId",
           rowCount: 1647,
           preview: [
             { DeviceId: "b1F", TripId: "b11011A1", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:42:07+00:00", DriverId: "u_demo_31", TripDistance_Km: 14.2, TripDuration: 1423, IdlingDuration: 96 },
@@ -5411,7 +5520,7 @@ window.CONVERSATIONS = {
           bulk: true,
           prompt: "From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-30 04:12:00 UTC and 2026-06-30 07:26:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.",
           summary: "3.2 h window in one call · max timestamp reaches the asked bound",
-          sql: "SELECT DeviceId, DiagnosticId, Data AS DATA, UTC_StatusTimestamp FROM StatusData WHERE UTC_StatusTimestamp >= TIMESTAMP('2026-06-30 04:12:00') AND UTC_StatusTimestamp < TIMESTAMP('2026-06-30 07:26:00')",
+          sql: "SELECT DeviceId, DiagnosticId, Data, UTC_StatusTimestamp\n  FROM `StatusData`\n WHERE StatusDateTime BETWEEN DATETIME('2026-06-29 00:00:00') AND DATETIME('2026-06-30 23:59:59')\n   AND UTC_StatusTimestamp >= TIMESTAMP('2026-06-30 04:12:00 UTC')\n   AND UTC_StatusTimestamp < TIMESTAMP('2026-06-30 07:26:00 UTC')\n ORDER BY UTC_StatusTimestamp, DeviceId, DiagnosticId",
           rowCount: 86417,
           preview: [
             { DeviceId: "b2", DiagnosticId: "DiagnosticEngineSpeedId", DATA: 1240, UTC_StatusTimestamp: "2026-06-30T04:12:00.388000+00:00" },
@@ -5606,11 +5715,12 @@ window.CONVERSATIONS = {
         },
         dataAgent({
           database: "demo_fh_vegas9",
-          prompt: "One row for the last 12 months: number of vehicles, total fuel spend in USD, fleet average mpg and the fleet's rated mpg, speeding events, harsh braking and harsh acceleration events, collisions, unplanned down-days, and engine idle hours." + AGENT_NOTRACK,
-          summary: "12-month inputs for the savings model · $498k fuel · 17.3 vs 18.6 mpg",
-          sql: "SELECT (SELECT COUNT(DISTINCT DeviceId) FROM LatestVehicleMetadata) AS vehicles, (SELECT ROUND(SUM(Amount_USD)) FROM FuelTransactions WHERE UTC_DateTime >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 365 DAY)) AS fuel_spend_usd, ROUND(SUM(Distance_Km) * 0.621371 / (SUM(FuelUsed_L) * 0.264172), 1) AS fleet_mpg, (SELECT ROUND(AVG(r.RatedMpg), 1) FROM LatestVehicleMetadata m JOIN RatedEconomy r USING (VehicleType)) AS rated_mpg, (SELECT COUNTIF(RuleName LIKE '%Speeding%') FROM Events WHERE Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 365 DAY)) AS speeding_events, (SELECT COUNTIF(RuleName LIKE '%Harsh%') FROM Events WHERE Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 365 DAY)) AS harsh_events, (SELECT COUNTIF(RuleName LIKE '%Collision%') FROM Events WHERE Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 365 DAY)) AS collisions, COUNTIF(DriveDuration_Seconds = 0 AND EXTRACT(DAYOFWEEK FROM Local_Date) BETWEEN 2 AND 6) AS weekday_down_days, ROUND(SUM(IdleDuration_Seconds) / 3600) AS idle_hours FROM VehicleKPI_Daily WHERE Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 365 DAY)",
+          prompt: "One row for the last 12 months: number of vehicles, estimated fuel spend at $3.50 a gallon, fleet average mpg, speeding events, harsh braking and harsh acceleration events, collisions, weekday vehicle-days with no driving while the rest of the fleet drove, and engine idle hours." + AGENT_NOTRACK,
+          summary: "12-month inputs for the savings model \u00b7 \u2248$498k fuel \u00b7 17.3 mpg",
+          sql: "WITH t_kpi AS (\n    SELECT COUNT(DISTINCT DeviceId) AS Vehicles\n         , ROUND(SUM(0.264 * TotalFuel_Litres) * 3.50, 2) AS Est_fuel_spend_USD\n         , ROUND(SAFE_DIVIDE(SUM(0.621 * FuelEnergyDistance_Km), SUM(0.264 * TotalFuel_Litres)), 2) AS Fleet_average_mpg\n         , ROUND(SUM(IdleDuration_Seconds) / 3600, 2) AS Engine_idle_hours\n      FROM `VehicleKPI_Daily`\n     WHERE Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 12 MONTH)\n       AND Local_Date <= CURRENT_DATE()\n)\n, t_events AS (\n    SELECT COUNTIF(LOWER(RuleName) LIKE '%speeding%') AS Speeding_events\n         , COUNTIF(LOWER(RuleName) LIKE '%harsh brak%') AS Harsh_braking_events\n         , COUNTIF(LOWER(RuleName) LIKE '%harsh accel%') AS Harsh_acceleration_events\n      FROM `Events`\n     WHERE Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 12 MONTH)\n       AND Event_ActiveFrom <= CURRENT_DATETIME()\n)\n, t_collisions AS (\n    SELECT SUM(TotalCollisionCount_Daily) AS Collisions\n      FROM `FleetSafety_Daily`\n     WHERE UTC_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 12 MONTH)\n       AND UTC_Date <= CURRENT_DATE()\n)\n, t_active AS (\n    SELECT Local_Date\n      FROM `VehicleKPI_Daily`\n     WHERE Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 12 MONTH)\n     GROUP BY Local_Date\n    HAVING COUNTIF(Distance_Km > 0) > 0\n)\n, t_down AS (\n    SELECT COUNT(*) AS Idle_vehicle_days\n      FROM `VehicleKPI_Daily` k\n      JOIN t_active a ON a.Local_Date = k.Local_Date\n     WHERE COALESCE(k.Distance_Km, 0) = 0\n       AND EXTRACT(DAYOFWEEK FROM k.Local_Date) BETWEEN 2 AND 6\n)\nSELECT t_kpi.Vehicles\n     , t_kpi.Est_fuel_spend_USD\n     , t_kpi.Fleet_average_mpg\n     , t_events.Speeding_events\n     , t_events.Harsh_braking_events\n     , t_events.Harsh_acceleration_events\n     , t_collisions.Collisions\n     , t_down.Idle_vehicle_days\n     , t_kpi.Engine_idle_hours\n  FROM t_kpi, t_events, t_collisions, t_down",
+          heavy: true,
           preview: [
-            { vehicles: D.vegas.savings.fleetVehicles, fuel_spend_usd: D.vegas.savings.annualFuelSpendUSD, fleet_mpg: D.vegas.fuel.blendedMpg, rated_mpg: 18.6, speeding_events: 223480, harsh_events: 16920, collisions: 3, weekday_down_days: 412, idle_hours: 6136 },
+            { Vehicles: D.vegas.savings.fleetVehicles, Est_fuel_spend_USD: D.vegas.savings.annualFuelSpendUSD, Fleet_average_mpg: D.vegas.fuel.blendedMpg, Speeding_events: 223480, Harsh_braking_events: 9870, Harsh_acceleration_events: 7050, Collisions: 3, Idle_vehicle_days: 412, Engine_idle_hours: 6136 },
           ],
         }),
         {

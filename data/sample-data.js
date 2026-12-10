@@ -193,12 +193,16 @@ window.SAMPLE_DATA = {
   /* ============================================== SPAIN · maintenance ===== */
   spain: {
     /* Overdue maintenance reminders — read against live odometer/engine hours. */
+    /* Service due — read from the engines' own "Distance remaining until …"
+     * StatusData counters (at or below zero = overdue). Configured MyGeotab
+     * maintenance reminders and date-based items (the annual ITV) are not
+     * reachable through the connector: no API type, no warehouse table. */
     overdue: [
-      { vehicle: "Demo - 25", type: "MAN coach",    driver: "Núria Pons",   service: "Annual roadworthiness (ITV)", overdue: "19 days",  priority: "CRITICAL — legal",          chartLabel: "Demo - 25 · ITV (days×100)", chartValue: 1900 },
-      { vehicle: "Demo - 02", type: "MAN coach",    driver: "Iker Sáez",    service: "Brake inspection",            overdue: "6,100 km", priority: "HIGH — passenger safety",  chartLabel: "Demo - 02 · brakes (km)",     chartValue: 6100 },
-      { vehicle: "Demo - 14", type: "Actros truck", driver: "Marta Ferrer", service: "Engine oil & filter",         overdue: "8,400 km", priority: "HIGH",                    chartLabel: "Demo - 14 · oil (km)",        chartValue: 8400 },
-      { vehicle: "Demo - 19", type: "Actros truck", driver: "Bruno Gil",    service: "Engine oil & filter",         overdue: "4,700 km", priority: "MEDIUM",                  chartLabel: "Demo - 19 · oil (km)",        chartValue: 4700 },
-      { vehicle: "Demo - 41", type: "Renault T",    driver: "Aitor Vidal",  service: "DPF service / tyre rotation",  overdue: "3,900 km", priority: "MEDIUM",                  chartLabel: "Demo - 41 · DPF (km)",        chartValue: 3900 },
+      { vehicle: "Demo - 25", deviceId: "b19", type: "MAN coach",    driver: "Núria Pons",   diagnostic: "Distance remaining until front brake service", service: "Front brake service", overdueKm: 1900, overdue: "1,900 km", priority: "CRITICAL — brakes, passenger coach", chartLabel: "Demo - 25 · front brakes (km)", chartValue: 1900, readAt: "2026-12-10T07:41:18.204000+00:00" },
+      { vehicle: "Demo - 14", deviceId: "bE",  type: "Actros truck", driver: "Marta Ferrer", diagnostic: "Distance remaining until service required",    service: "Service required",    overdueKm: 8400, overdue: "8,400 km", priority: "HIGH",                    chartLabel: "Demo - 14 · service (km)",     chartValue: 8400, readAt: "2026-12-10T21:28:50.426000+00:00" },
+      { vehicle: "Demo - 02", deviceId: "b2",  type: "MAN coach",    driver: "Iker Sáez",    diagnostic: "Distance remaining until service required",    service: "Service required",    overdueKm: 6100, overdue: "6,100 km", priority: "HIGH — passenger vehicle", chartLabel: "Demo - 02 · service (km)",     chartValue: 6100, readAt: "2026-12-10T07:42:25.619000+00:00" },
+      { vehicle: "Demo - 19", deviceId: "b13", type: "Actros truck", driver: "Bruno Gil",    diagnostic: "Distance remaining until service required",    service: "Service required",    overdueKm: 4700, overdue: "4,700 km", priority: "MEDIUM",                  chartLabel: "Demo - 19 · service (km)",     chartValue: 4700, readAt: "2026-12-10T19:02:11.873000+00:00" },
+      { vehicle: "Demo - 41", deviceId: "b29", type: "Renault T",    driver: "Aitor Vidal",  diagnostic: "Distance remaining until service required",    service: "Service required",    overdueKm: 3900, overdue: "3,900 km", priority: "MEDIUM",                  chartLabel: "Demo - 41 · service (km)",     chartValue: 3900, readAt: "2026-12-10T16:55:37.090000+00:00" },
     ],
 
     /* Fault triage — last 7 days, 597 records by warning-lamp severity. */

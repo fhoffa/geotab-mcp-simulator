@@ -225,11 +225,16 @@ translation goes stale. Update the translation, then run
 Answers were validated against the Geotab MCP demo databases `demo_fh_vegas4`
 (Las Vegas, 50 vehicles) and `demo_fh4` (Spain, Galicia + Valencia). Those were
 retired, so the simulator now names their successors `demo_fh_vegas9` and
-`demo_fh9` (also 50 vehicles each, same regions). The data-agent call shapes and
-timings were re-checked live on the `*9` databases in Dec 2026; the scenario
-numbers were not re-captured there yet and differ from what the live data shows
-today (e.g. on `demo_fh9` the week's faults cluster on Demo - 41 to 45 rather
-than Demo - 08). A few real quirks
+`demo_fh9` (also 50 vehicles each, same regions). In Dec 2026 every data-agent
+question in the simulator was re-run live on the `*9` databases: the SQL shown is
+what the agent wrote (or follows its tables and patterns), the timings are
+measured, and scenarios were reworked where the platform can't do what they
+showed. Maintenance now reads the engines' own service counters, because
+configured reminders aren't reachable. Braking severity is asked separately,
+after a combined question timed out. Rated mpg and fuel price are supplied by
+the assistant and labelled as such. The scenario *numbers* are illustrative and
+were not re-captured; on `demo_fh9` today, for example, the week's faults
+cluster on Demo - 41 to 45 rather than Demo - 08. A few real quirks
 are baked in faithfully: trip activity is summarized rather than counted (the raw
 counter is an all-time total), HOS is treated as a per-driver spot-check, and a
 "clean week" with zero faults is presented as a finding, not padded out.

@@ -209,7 +209,7 @@ flowchart TD
 | `ep-safety-postedspeed-08` | Safety · Posted-speed truth-check (Demo - 08) | demo_fh_vegas9 | `ep-agentic-coaching`, `ep-safety-schoolzone-create`, `hub` |
 | `ep-maint-overdue` | Maintenance · Overdue for service | demo_fh9 | `ep-maint-overdue-book`, `ep-maint-severity`, `ep-maint-downtime`, `hub` |
 | `ep-maint-severity` | Maintenance · Fault codes + severity | demo_fh9 | `ep-maint-severity-book`, `ep12-investigate`, `ep-maint-downtime`, `hub` |
-| `ep-maint-overdue-book` | Maintenance · Book the overdue ITV (Demo - 25) | demo_fh9 | `ep-maint-severity`, `ep-maint-downtime`, `hub`, restart |
+| `ep-maint-overdue-book` | Maintenance · Book the overdue brake service (Demo - 25) | demo_fh9 | `ep-maint-severity`, `ep-maint-downtime`, `hub`, restart |
 | `ep-maint-severity-book` | Maintenance · Book the 3 red-lamp units | demo_fh9 | `ep12-investigate`, `ep-maint-overdue`, `hub`, restart |
 | `ep-maint-downtime` | Maintenance · Unplanned downtime | demo_fh9 | `ep12-investigate`, `ep-maint-severity`, `ep-maint-overdue`, `hub` |
 | `ep-ops-fuel` | Operations · Fuel economy by type | demo_fh_vegas9 | `ep9-ev-vegas`, `ep-ops-idle`, `ep2-action`, `ep-roi`, `hub` |

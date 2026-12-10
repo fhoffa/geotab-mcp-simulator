@@ -135,10 +135,10 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-maint-skill": {
-    h: "cf9990e1",
+    h: "13de4056",
     events: [
       null,
-      { text: "La empaqueté como maintenance-triage; abre la tarjeta para leerla. Lleva el criterio que la hace útil: ordenar por consecuencia, para que una ITV legal pase por delante de un cambio de aceite más grande; leer la gravedad en el testigo del cuadro de instrumentos y no en el recuento bruto; y reconocer que 580 averías del dispositivo suelen ser un solo trabajo de cableado, no 580 problemas.\n\nPonla en tus skills compartidas y cualquiera podrá decir \"prioriza la flota\" y obtener la misma lista de trabajo priorizada." },
+      { text: "La empaqueté como maintenance-triage; abre la tarjeta para leerla. Lleva el criterio que la hace útil: ordenar por consecuencia, para que un servicio de frenos vencido pase por delante de un cambio de aceite más grande; leer la gravedad en el testigo del cuadro de instrumentos y no en el recuento bruto; y reconocer que 580 averías del dispositivo suelen ser un solo trabajo de cableado, no 580 problemas.\n\nPonla en tus skills compartidas y cualquiera podrá decir \"prioriza la flota\" y obtener la misma lista de trabajo priorizada." },
     ],
     choices: [
       { label: "🔧 Ejecutar la priorización ahora", say: "Tengo un montón de averías en la flota de España. ¿Están en todas partes o en unos pocos vehículos? Dame una lista de trabajo priorizada para el taller." },
@@ -620,8 +620,11 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-safety-harsh": {
-    h: "b5f8c08b",
+    h: "c8802785",
     events: [
+      null,
+      null,
+      null,
       null,
       null,
       { text: "Este es el panorama de 30 días. El frenado brusco en toda la flota en realidad **bajó 12%**, así que el programa está funcionando en general. Pero el promedio esconde al único conductor que necesitas revisar.\n\n**Frenado brusco por conductor (grave / moderado / leve):**\n\n- **Sam Whitfield** (Demo - 33): **58** eventos (9 graves, 21 moderados, 28 leves) · **▲ +22%**\n- **Tina Alvarez** (Demo - 22): 47 (6 / 18 / 23) · ▲ +4%\n- **Marcus Bell** (Demo - 08): 39 (5 / 14 / 20) · ▼ -8%\n- **Grace Kim** (Demo - 10): 28 (2 / 9 / 17) · ▼ -15%\n- **Devon Carter** (Demo - 15): 24 (1 / 8 / 15) · ▼ -3%\n\nSam Whitfield es el caso atípico en todos los ejes que importan: más eventos, los más **graves** (9 desaceleraciones fuertes por encima de 0,45 g, eso es frenar para evitar una colisión, no tráfico normal) y el único conductor con tendencia en la dirección equivocada, **+22%**, mientras la flota mejora. Todos los demás de esta lista están estables o bajando.\n\nAsí que esto no es una charla para toda la flota: es una conversación de coaching dirigida con Sam esta semana, antes de que una frenada grave se convierta en un reclamo por alcance. ¿Quieres que vea *dónde* ocurren sus eventos graves? Si se agrupan, podría ser tanto un problema de ruta como de conducción." },
@@ -647,11 +650,11 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-safety-schoolzone": {
-    h: "d4fb96bb",
+    h: "898c4bf8",
     events: [
       null,
       null,
-      { text: "Todavía no hay geocercas de zonas escolares configuradas, así que no puedo darte un recuento preciso basado en geocercas. Pero no tengo por qué dejarte con las manos vacías: los datos de límites señalizados ya conocen el límite de cada tramo, así que voy a cruzar los eventos de exceso de velocidad de este mes con los tramos de límite bajo (≤20 mph) que están junto a escuelas del condado de Clark." },
+      { text: "Todav\u00eda no hay geocercas de zonas escolares configuradas, as\u00ed que no puedo darte un conteo preciso basado en geocercas, y el agente de datos solo sabe d\u00f3nde hay una escuela a trav\u00e9s de una zona as\u00ed. Pero no tengo por qu\u00e9 dejarte con las manos vac\u00edas: los datos de l\u00edmites se\u00f1alizados conocen el l\u00edmite y el nombre de la calle de cada tramo, y en Las Vegas un l\u00edmite de 15\u201320 mph casi siempre es una zona escolar. As\u00ed que voy a sacar el exceso de velocidad de este mes en tramos de \u226420 mph, por conductor y calle, y cruzar las calles con las escuelas del condado de Clark que est\u00e1n en ellas." },
     ],
     choices: [
       null,
@@ -682,17 +685,18 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-maint-overdue": {
-    h: "81ef2d4e",
+    h: "af989421",
     events: [
       null,
-      null,
-      { text: "Cinco vehículos tienen mantenimiento vencido, y el orden para atenderlos no depende de cuánto se pasaron, sino de lo que pasa si los sigues usando:\n\n1. **Demo - 25** (autobús MAN, Núria Pons): **inspección técnica anual, 19 días vencida.** Esta se salta la fila: no es una pieza de desgaste, es un tema *legal*. Un autobús con pasajeros y la ITV vencida es un problema de quedarse sin seguro si hay un incidente y una multa esperando a llegar. Agéndalo hoy.\n2. **Demo - 02** (autobús MAN, Iker Sáez): **inspección de frenos, 6.100 km pasada.** Vehículo de pasajeros, sistema de frenos, muy vencida: prioridad alta solo por seguridad.\n3. **Demo - 14** (Actros, Marta Ferrer): aceite y filtro de motor, 8.400 km pasada. La más vencida por distancia; posponer el aceite tanto en un camión es como un servicio de €200 se convierte en un motor de €6–8k.\n4–5. **Demo - 19** y **Demo - 41**: rutina, prioridad media, se pueden agrupar en las citas de taller de la próxima semana.\n\nEn resumen: dos urgentes (uno legal, uno de frenos), uno de prioridad alta y dos de rutina. Tus cinco furgonetas Sprinter, en contraste, están todas holgadamente dentro del intervalo. ¿Quieres que programe la primera en el taller y reserve una cita?\n\n*(Confírmalo con los registros del propio taller antes de aprobarlo, pero esto se lee directamente de los recordatorios configurados, no es una suposición.)*" },
+      { summary: "5 vehículos con el contador del motor por debajo de cero · 1 es un servicio de frenos en un autocar" },
+      { text: "Cinco vehículos tienen un contador de servicio del motor por debajo de cero, y el orden para atenderlos no depende de cuánto se pasaron, sino de lo que pasa si los sigues usando:\n\n1. **Demo - 25** (autocar MAN, Núria Pons): **servicio de frenos delanteros, 1.900 km vencido.** Es el número más pequeño de la lista y aun así se salta la cola: son los frenos de un vehículo que lleva pasajeros. Prográmalo hoy.\n2. **Demo - 14** (Actros, Marta Ferrer): servicio requerido, 8.400 km pasado. El más vencido por distancia; posponer el aceite tanto en un camión es como un servicio de 200 € se convierte en un motor de 6–8k €.\n3. **Demo - 02** (autocar MAN, Iker Sáez): servicio requerido, 6.100 km pasado. Un autocar de pasajeros muy pasado de su intervalo: prioridad alta.\n4–5. **Demo - 19** y **Demo - 41**: rutina, 4.700 y 3.900 km pasados; se pueden agrupar en las citas de taller de la próxima semana.\n\nEn resumen: uno urgente (frenos), dos de prioridad alta y dos de rutina. Tus cinco furgonetas Sprinter, en contraste, están todas holgadamente dentro del intervalo. ¿Quieres que programe la primera en el taller y reserve una cita?\n\n*(Dos advertencias: estos son los contadores propios de los motores, no los recordatorios que configuraste; esos, y los vencimientos por fecha como la ITV anual, todavía no son accesibles desde el conector, así que revísalos en el módulo de Mantenimiento. Y confírmalo con los registros del propio taller antes de aprobarlo.)*" },
     ],
     choices: [
-      { label: "📧 Programar el crítico en el taller", say: "Programa la inspección técnica vencida de Demo - 25: redacta un correo al taller y pon una cita de taller provisional en mi calendario para mañana por la mañana." },
+      { label: "📧 Programar el crítico en el taller", say: "Programa el servicio de frenos delanteros vencido de Demo - 25: redacta un correo al taller y pon una cita de taller provisional en mi calendario para mañana por la mañana." },
       { label: "⚠️ ¿Qué averías se marcaron esta semana?", say: "Muéstrame los códigos de avería marcados en los últimos siete días y su gravedad." },
     ],
   },
+
   "ep-maint-severity": {
     h: "5c63462b",
     events: [
@@ -708,21 +712,22 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-maint-overdue-book": {
-    h: "d8ade7a1",
+    h: "a82b7d94",
     events: [
       null,
-      null,
+      { text: "Empiezo por el que no puede esperar: Demo - 25, el autocar MAN con el servicio de frenos delanteros 1.900 km vencido. Voy a sacar sus detalles para que el taller sepa exactamente qué le llega." },
       { summary: "Demo - 25: MAN Lion's Coach, matrícula 4471-MAN" },
-      { text: "MAN Lion's Coach, matrícula 4471-MAN, conductora Núria Pons. Redacto ahora el correo al taller (marcándolo como ITV legal, no un servicio de rutina) y lo dejo en Borradores; no lo envío sin que lo revises primero." },
+      { text: "MAN Lion's Coach, matrícula 4471-MAN, conductora Núria Pons. Redacto ahora el correo al taller (marcándolo como un trabajo de frenos en un autocar de pasajeros, no un servicio de rutina) y lo dejo en Borradores; no lo envío sin que lo revises primero." },
       null,
-      { text: "Guardado, no enviado. Ahora reservo una cita provisional para mañana por la mañana para que el autobús salga de circulación y vuelva a estar en regla lo antes posible." },
-      { summary: "Cita provisional de ITV: mañana 09:00" },
-      { text: "Así quedó en las tres herramientas. **Demo - 25** (MAN Lion's Coach, matrícula 4471-MAN, Núria Pons) lleva **19 días vencida su inspección técnica legal**: un autobús de pasajeros circulando con la ITV vencida es el único punto de la lista que es un problema de multas y seguro, no solo de desgaste. Redacté el correo al taller marcado como urgente, lo dejé en Borradores y puse una cita provisional a las 09:00 en el calendario para que no pierdas el espacio de mañana.\n\nLos otros cuatro vehículos vencidos (frenos en Demo - 02, luego lo de aceite/DPF) pueden ir después de este.\n\n(Esta demo apunta a un buzón y un calendario de prueba, nunca a un destinatario real.)" },
+      { text: "Guardado, no enviado. Ahora reservo una cita provisional para mañana por la mañana para que el autocar salga de circulación y vuelva a ser seguro lo antes posible." },
+      { summary: "Cita provisional para el servicio de frenos: mañana 09:00" },
+      { text: "Así quedó en las tres herramientas. **Demo - 25** (MAN Lion's Coach, matrícula 4471-MAN, Núria Pons) lleva **1.900 km vencido su servicio de frenos delanteros**: el menor exceso de la lista, pero el único donde la avería es un autocar de pasajeros que no frena a tiempo. Redacté el correo al taller marcado como urgente, lo dejé en Borradores y puse una cita provisional a las 09:00 en el calendario para que no pierdas el hueco de mañana.\n\nLos otros cuatro vehículos vencidos (primero Demo - 14 y Demo - 02, luego la pareja de rutina) pueden ir después de este.\n\n(Esta demo apunta a un buzón y un calendario de prueba, nunca a un destinatario real.)" },
     ],
     choices: [
       { label: "⚠️ ¿Qué averías se marcaron esta semana?", say: "Muéstrame los códigos de avería marcados en los últimos siete días y su gravedad." },
     ],
   },
+
   "ep-maint-severity-book": {
     h: "5feb59d6",
     events: [
@@ -753,10 +758,10 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-ops-fuel": {
-    h: "73603f7e",
+    h: "774d9ca4",
     events: [
-      { text: "El rendimiento de combustible se lee de los datos del motor de cada vehículo. Esta flota tiene dos tipos de carrocería (35 furgonetas de carga Ford Transit 250 y 15 pick-ups F-150), así que voy a separar el consumo y la distancia de esa forma y ponerle una cifra en dólares." },
-      { summary: "Furgonetas 18,2 mpg · pick-ups 15,1 · $41,5k de gasto · 3 casos atípicos identificados" },
+      { text: "El rendimiento de combustible se lee de los datos del motor de cada vehículo. Esta flota tiene dos tipos de carrocería (35 furgonetas de carga Ford Transit 250 y 15 pick-ups F-150), así que voy a separar el consumo y la distancia de esa forma y ponerle una cifra en dólares. Hay dos números que tus datos no tienen, así que los pongo yo y lo digo: un precio de combustible (3,50 $ por galón) y el mpg nominal, que tomo de la calificación combinada de la EPA para cada modelo." },
+      { summary: "Furgonetas 18,2 mpg · pick-ups 15,1 · ≈41,5k $ de gasto estimado · 3 casos atípicos identificados" },
       { text: "Este es el mes. Las 35 furgonetas Transit promedian **18,2 mpg** (nominal 19,5), las 15 pick-ups F-150 **15,1** (nominal 16), y la flota combinada da **17,3**. El gasto total en combustible es de unos **$41,5k**.\n\nPero el promedio es la parte aburrida. Mira *quiénes* están por debajo: las tres furgonetas que hunden a la flota de furgonetas (**Marcus Bell con 14,9 mpg (-18%)**, Devon Carter con 15,6, Priya Nair con 16,0) son **exactamente los mismos nombres que encabezan tus listas de exceso de velocidad y de riesgo.** No es coincidencia: la velocidad alta y los eventos bruscos queman combustible. Tus peores conductores en seguridad también son tus peores conductores en combustible.\n\nLo que significa que una sola intervención rinde por tres. La política de límite señalizado que aplicarías por seguridad también recupera combustible: cerrar la brecha entre tu flota (17,3) y su rendimiento nominal vale aproximadamente **6–8%, del orden de $2,5–3k al mes**, y pega más fuerte en el mismo puñado de conductores. Seguridad, combustible y emisiones: una sola palanca.\n\n(Y el ciclo de trabajo urbano, corto y compacto de las furgonetas es justo el perfil que las convierte en tus candidatas a conversión eléctrica; con gusto preparo ese caso a continuación.)" },
     ],
     choices: [
@@ -789,11 +794,12 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-agentic-safety": {
-    h: "94dd973a",
+    h: "c620ea3f",
     events: [
       null,
       { summary: "4.811 eventos de excepción esta semana (≈20.600 / 30 días)" },
       { text: "Casi 5.000 esta semana. Ahora la forma que tiene: puntúo a los conductores y reviso dónde caen los eventos graves." },
+      null,
       null,
       { text: "Esta es la evaluación: los tres riesgos de seguridad principales, clasificados por lo que realmente te van a costar, cada uno con la acción correctiva que yo tomaría:\n\n**1. Exceso de velocidad sistémico: el riesgo dominante en toda la flota.** El 90% de ~4.800 eventos semanales, y los diez conductores principales están a menos de 5% entre sí: un grupo compacto sin casos atípicos es la firma de un *sistema* (rutas, límites y expectativas compartidas), no de unos cuantos malos actores. Está bajando la puntuación de seguridad de tu flota a 78, por debajo de la referencia de 82 y 6% menos esta semana.\n→ *Solución:* una regla de límite señalizado para toda la flota + alerta en vivo + una política de velocidad por escrito. También es tu mayor palanca de *combustible* (~$2,5–3k/mes): una sola acción, dos presupuestos.\n\n**2. Tres conductores multifactor que necesitan una conversación esta semana.** La mayor parte de la flota solo excede la velocidad, pero **Marcus Bell** (velocidad + frenado + cinturón, la combinación que mejor predice una colisión con culpa), **Tina Alvarez** (31 aceleraciones bruscas) y **Sam Whitfield** (9 frenadas graves, 40% en una sola intersección) se separan del resto.\n→ *Solución:* coaching 1:1 dirigido para estos tres: el riesgo más barato que vas a reducir en todo el trimestre, considerando que una colisión con culpa llega fácilmente a cinco cifras con todos los costes.\n\n**3. Exposición en zonas escolares a la hora de entrada/salida.** 7 eventos de exceso de velocidad este mes en tramos con nivel de zona escolar, entre Marcus Bell, Devon Carter y Chloe Tran, todos durante el horario escolar. Pocos casos, consecuencias muy altas (también para la reputación).\n→ *Solución:* crear geocercas de zonas escolares con sus límites señalizados para que se marquen en vivo, y hacer coaching ya a los tres conductores mencionados.\n\nSi solo haces el #1 y el #2 esta semana, mueves al mismo tiempo la puntuación de la flota, la factura de combustible y tu mayor exposición a colisiones. ¿Empiezo? ¿La alerta de velocidad en vivo o las notas de coaching?" },
     ],
@@ -806,8 +812,9 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-agentic-coaching": {
-    h: "e3903f2e",
+    h: "ce45a3fd",
     events: [
+      null,
       null,
       null,
       null,
@@ -1014,11 +1021,11 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-roi": {
-    h: "9c45b9ba",
+    h: "b8a7b27c",
     events: [
       null,
       null,
-      { summary: "datos de 12 meses para el modelo de ahorro · $498k en combustible · 17,3 vs. 18,6 mpg" },
+      { summary: "datos de 12 meses para el modelo de ahorro · ≈498k $ en combustible · 17,3 mpg" },
       { text: "Aquí está el dinero, totalizado para la flota de Las Vegas: unos **$75.500 al año recuperables, aproximadamente $1.510 por vehículo**:\n\n- **Exceso de velocidad → combustible: ~$33.000.** Un 6–8% de una factura de combustible de ~$498k/año, cerrando la brecha entre tus 17,3 mpg y el rendimiento nominal. *Solución: la regla de límite señalizado en toda la flota + alerta.*\n- **Colisiones y seguro: ~$28.000** (ponderado por riesgo). Coaching a los tres conductores con múltiples factores, más el crédito de prima por telemática que dan las aseguradoras a un programa de scorecard. *Solución: coaching de conductores + scorecard.*\n- **Mantenimiento y tiempo fuera de servicio: ~$12.000.** Servicio preventivo en lugar de reactivo y menos días fuera de servicio no planificados. *Solución: recordatorios de mantenimiento + triaje por severidad.*\n- **Ralentí: ~$2.500.** Un recorte de 20–30% sobre los $10,9k/año que hoy quemas aparcado. *Solución: una regla de ralentí.*\n\nDos advertencias honestas para que esto aguante el escrutinio: la **línea de colisiones es un valor esperado, no un ahorro asegurado** (trátala como el premio, no como la factura), y **no conté doble** el solapamiento entre las líneas de combustible y ralentí (un pie derecho más tranquilo ayuda a ambas; la línea de exceso de velocidad ya absorbe la ganancia de combustible por estilo de conducción).\n\nEl patrón que vale la pena llevar arriba: las dos palancas más grandes, combustible y colisiones, son el *mismo comportamiento*: velocidad y agresividad. Así que no son cuatro proyectos compitiendo por presupuesto; es **un solo programa de seguridad** (política de velocidad + coaching) que cubre ~80% del total, y las piezas de mantenimiento y ralentí vienen detrás. ¿Quieres que lo ponga en una página que puedas reenviarle a tu jefe?" },
     ],
     choices: [

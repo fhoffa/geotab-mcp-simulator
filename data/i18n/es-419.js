@@ -48,7 +48,7 @@ window.SIM_I18N["es-419"] = {
     "settings.speed": "Velocidad:",
     "settings.speedAria": "Velocidad de reproducción",
     "speed.xfastCopy": "Ritmo actual del simulador: lo bastante rápido para demos y recorridos.",
-    "speed.realisticCopy": "Tiempos medidos: las llamadas a la API tardan uno o dos segundos y las preguntas al agente de datos, unos 10 s, y una exportación cruda unos 25 s. Haz clic en la transcripción para adelantar.",
+    "speed.realisticCopy": "Tiempos medidos: las llamadas a la API tardan uno o dos segundos y las preguntas al agente de datos, de 10 a 25 s según cuántas tablas combinen. Haz clic en la transcripción para adelantar.",
     "settings.size": "Tamaño de la conversación",
     "settings.sizeBody": "Agranda la conversación y las sugerencias para compartir pantalla o hacer una demo en un escenario, sin que el encabezado crezca. Úsalo en lugar del zoom del navegador.",
     "settings.sizeAria": "Tamaño de la conversación",
@@ -399,10 +399,10 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-maint-skill": {
-    h: "cf9990e1",
+    h: "13de4056",
     events: [
-      /*0 tool*/ { summary: "SKILL.md escrito: priorización por testigo, lo legal primero, ruido vs. motor, sin PII por defecto" },
-      /*1 assistant*/ { text: "La empaqueté como maintenance-triage; abre la tarjeta para leerla. Lleva el criterio que la hace útil: ordenar por consecuencia, para que una ITV legal pase por delante de un cambio de aceite más grande; leer la gravedad en el testigo del tablero y no en el conteo bruto; y reconocer que 580 fallas del dispositivo suelen ser un solo trabajo de cableado, no 580 problemas.\n" +
+      /*0 tool*/ { summary: "SKILL.md escrito: priorización por testigo, la seguridad primero, ruido vs. motor, sin PII por defecto" },
+      /*1 assistant*/ { text: "La empaqueté como maintenance-triage; abre la tarjeta para leerla. Lleva el criterio que la hace útil: ordenar por consecuencia, para que un servicio de frenos vencido pase por delante de un cambio de aceite más grande; leer la gravedad en el testigo del tablero y no en el conteo bruto; y reconocer que 580 fallas del dispositivo suelen ser un solo trabajo de cableado, no 580 problemas.\n" +
         "\n" +
         "Ponla en tus skills compartidas y cualquiera podrá decir \"prioriza la flota\" y obtener la misma lista de trabajo priorizada." },
       /*2 endcard*/ { lines: ["Conector MCP de Geotab", "Pregunta una vez. Automatízalo. Compártelo con todo tu equipo."] },
@@ -1450,11 +1450,14 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-safety-harsh": {
-    h: "b5f8c08b",
+    h: "c8802785",
     events: [
       /*0 assistant*/ { text: "Voy a sacar los eventos de frenado brusco de los últimos 30 días, separados por conductor y clasificados por gravedad, porque un toque suave y una casi colisión se registran igual como \"frenado brusco\", pero no son el mismo problema." },
-      /*1 tool*/ { summary: "412 eventos en toda la flota · los 5 principales conductores suman 196 (48%)" },
-      /*2 assistant*/ { text: "Este es el panorama de 30 días. El frenado brusco en toda la flota en realidad **bajó 12%**, así que el programa está funcionando en general. Pero el promedio esconde al único conductor que necesitas revisar.\n" +
+      /*1 tool*/ { summary: "se agotó el tiempo a los 60 s · resultado desconocido" },
+      /*2 assistant*/ { text: "Esa llegó al límite de 60 segundos. Clasificar cada frenada por fuerza g implica cruzar cada evento con las lecturas crudas del acelerómetro, además de los conteos y la tendencia: demasiado para una sola pregunta. La propia herramienta aconseja una cosa por llamada, así que la divido: primero los conteos y la tendencia, y después la clasificación por gravedad por separado." },
+      /*3 tool*/ { summary: "412 eventos en toda la flota · los 5 principales conductores suman 196 (48%)" },
+      /*4 tool*/ { summary: "clasificados con el acelerómetro · Sam Whitfield tiene más graves (9)" },
+      /*5 assistant*/ { text: "Este es el panorama de 30 días. El frenado brusco en toda la flota en realidad **bajó 12%**, así que el programa está funcionando en general. Pero el promedio esconde al único conductor que necesitas revisar.\n" +
         "\n" +
         "**Frenado brusco por conductor (grave / moderado / leve):**\n" +
         "\n" +
@@ -1467,7 +1470,7 @@ window.SIM_I18N["es-419"] = {
         "Sam Whitfield es el caso atípico en todos los ejes que importan: más eventos, los más **graves** (9 desaceleraciones fuertes por encima de 0.45 g, eso es frenar para evitar una colisión, no tráfico normal) y el único conductor con tendencia en la dirección equivocada, **+22%**, mientras la flota mejora. Todos los demás de esta lista están estables o bajando.\n" +
         "\n" +
         "Así que esto no es una charla para toda la flota: es una conversación de coaching dirigida con Sam esta semana, antes de que una frenada grave se convierta en un reclamo por alcance. ¿Quieres que vea *dónde* ocurren sus eventos graves? Si se agrupan, podría ser tanto un problema de ruta como de manejo." },
-      /*3 chart*/ { title: "Eventos graves de frenado brusco (>0.45 g) por conductor · últimos 30 días" },
+      /*6 chart*/ { title: "Eventos graves de frenado brusco (>0.45 g) por conductor · últimos 30 días" },
     ],
     choices: [
       { label: "📍 ¿Dónde ocurren las frenadas graves de Sam?",
@@ -1504,11 +1507,11 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-safety-schoolzone": {
-    h: "d4fb96bb",
+    h: "898c4bf8",
     events: [
       /*0 assistant*/ { text: "Puedo responder esto de dos formas, y voy a hacer las dos. Primero, un poco de contexto: Geotab no etiqueta por sí solo un evento como \"zona escolar\"; eso viene de una geocerca. Voy a revisar qué está configurado y, de todos modos, cruzar los datos de límites señalizados de este mes." },
       /*1 tool*/ { summary: "todavía no hay geocercas de zonas escolares; se usa como aproximación el límite señalizado" },
-      /*2 assistant*/ { text: "Todavía no hay geocercas de zonas escolares configuradas, así que no puedo darte un conteo preciso basado en geocercas. Pero no tengo por qué dejarte con las manos vacías: los datos de límites señalizados ya conocen el límite de cada tramo, así que voy a cruzar los eventos de exceso de velocidad de este mes con los tramos de límite bajo (≤20 mph) que están junto a escuelas del condado de Clark." },
+      /*2 assistant*/ { text: "Todav\u00eda no hay geocercas de zonas escolares configuradas, as\u00ed que no puedo darte un conteo preciso basado en geocercas, y el agente de datos solo sabe d\u00f3nde hay una escuela a trav\u00e9s de una zona as\u00ed. Pero no tengo por qu\u00e9 dejarte con las manos vac\u00edas: los datos de l\u00edmites se\u00f1alizados conocen el l\u00edmite y el nombre de la calle de cada tramo, y en Las Vegas un l\u00edmite de 15\u201320 mph casi siempre es una zona escolar. As\u00ed que voy a sacar el exceso de velocidad de este mes en tramos de \u226420 mph, por conductor y calle, y cruzar las calles con las escuelas del condado de Clark que est\u00e1n en ellas." },
       /*3 tool*/ { summary: "7 infracciones · 3 conductores · todas en horario escolar" },
       /*4 assistant*/ { text: "Así se ve este mes, incluso sin las geocercas: **7 eventos de exceso de velocidad en tramos con nivel de zona escolar, entre 3 conductores, todos durante los horarios de entrada o salida de clases**, que es justo cuando más importa.\n" +
         "\n" +
@@ -1574,26 +1577,26 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-maint-overdue": {
-    h: "81ef2d4e",
+    h: "af989421",
     events: [
-      /*0 assistant*/ { text: "Voy a cruzar tus recordatorios de mantenimiento con el odómetro y las horas de motor en vivo de cada vehículo, y sacar todo lo que está vencido ahora mismo." },
-      /*1 tool*/ { summary: "5 vehículos vencidos · 1 es una inspección técnica legal" },
-      /*2 assistant*/ { text: "Cinco vehículos tienen mantenimiento vencido, y el orden para atenderlos no depende de cuánto se pasaron, sino de lo que pasa si los sigues usando:\n" +
+      /*0 assistant*/ { text: "Los recordatorios de mantenimiento que configuraste viven en el módulo de Mantenimiento de MyGeotab, y este conector todavía no puede leerlos. Pero la mayoría de estos vehículos reportan sus propios contadores de servicio desde el motor (distancia restante hasta el servicio, hasta el servicio de frenos), así que voy a sacar la última lectura de cada vehículo. Todo lo que esté en cero o por debajo está vencido." },
+      /*1 tool*/ { summary: "5 vehículos con el contador del motor por debajo de cero · 1 es un servicio de frenos en un autobús" },
+      /*2 assistant*/ { text: "Cinco vehículos tienen un contador de servicio del motor por debajo de cero, y el orden para atenderlos no depende de cuánto se pasaron, sino de lo que pasa si los sigues usando:\n" +
         "\n" +
-        "1. **Demo - 25** (autobús MAN, Núria Pons): **inspección técnica anual, 19 días vencida.** Esta se salta la fila: no es una pieza de desgaste, es un tema *legal*. Un autobús con pasajeros y la ITV vencida es un problema de quedarse sin seguro si hay un incidente y una multa esperando a llegar. Agéndalo hoy.\n" +
-        "2. **Demo - 02** (autobús MAN, Iker Sáez): **inspección de frenos, 6,100 km pasada.** Vehículo de pasajeros, sistema de frenos, muy vencida: prioridad alta solo por seguridad.\n" +
-        "3. **Demo - 14** (Actros, Marta Ferrer): aceite y filtro de motor, 8,400 km pasada. La más vencida por distancia; posponer el aceite tanto en un camión es como un servicio de €200 se convierte en un motor de €6–8k.\n" +
-        "4–5. **Demo - 19** y **Demo - 41**: rutina, prioridad media, se pueden agrupar en los turnos de taller de la próxima semana.\n" +
+        "1. **Demo - 25** (autobús MAN, Núria Pons): **servicio de frenos delanteros, 1,900 km vencido.** Es el número más chico de la lista y aun así se salta la fila: son los frenos de un vehículo que lleva pasajeros. Agéndalo hoy.\n" +
+        "2. **Demo - 14** (Actros, Marta Ferrer): servicio requerido, 8,400 km pasado. El más vencido por distancia; posponer el aceite tanto en un camión es como un servicio de €200 se convierte en un motor de €6–8k.\n" +
+        "3. **Demo - 02** (autobús MAN, Iker Sáez): servicio requerido, 6,100 km pasado. Un autobús de pasajeros muy pasado de su intervalo: prioridad alta.\n" +
+        "4–5. **Demo - 19** y **Demo - 41**: rutina, 4,700 y 3,900 km pasados; se pueden agrupar en los turnos de taller de la próxima semana.\n" +
         "\n" +
-        "En resumen: dos urgentes (uno legal, uno de frenos), uno de prioridad alta y dos de rutina. Tus cinco camionetas Sprinter, en contraste, están todas holgadamente dentro del intervalo. ¿Quieres que agende la primera en el taller y aparte un turno?\n" +
+        "En resumen: uno urgente (frenos), dos de prioridad alta y dos de rutina. Tus cinco camionetas Sprinter, en contraste, están todas holgadamente dentro del intervalo. ¿Quieres que agende la primera en el taller y aparte un turno?\n" +
         "\n" +
-        "*(Confírmalo con los registros del propio taller antes de aprobarlo, pero esto se lee directamente de los recordatorios configurados, no es una suposición.)*" },
-      /*3 chart*/ { title: "Mantenimiento vencido · por distancia/tiempo de retraso",
-        bars: ["Demo - 25 · ITV (días×100)", "Demo - 02 · frenos (km)", "Demo - 14 · aceite (km)", "Demo - 19 · aceite (km)", null] },
+        "*(Dos advertencias: estos son los contadores propios de los motores, no los recordatorios que configuraste; esos, y los vencimientos por fecha como la ITV anual, todavía no son accesibles desde el conector, así que revísalos en el módulo de Mantenimiento. Y confírmalo con los registros del propio taller antes de aprobarlo.)*" },
+      /*3 chart*/ { title: "Mantenimiento vencido · km pasados del contador de servicio",
+        bars: ["Demo - 25 · frenos delanteros (km)", "Demo - 14 · servicio (km)", "Demo - 02 · servicio (km)", "Demo - 19 · servicio (km)", "Demo - 41 · servicio (km)"] },
     ],
     choices: [
       { label: "📧 Agendar el crítico en el taller",
-        say: "Agenda la inspección técnica vencida de Demo - 25: redacta un correo al taller y pon un turno de servicio tentativo en mi calendario para mañana en la mañana." },
+        say: "Agenda el servicio de frenos delanteros vencido de Demo - 25: redacta un correo al taller y pon un turno de servicio tentativo en mi calendario para mañana en la mañana." },
       { label: "⚠️ ¿Qué fallas se marcaron esta semana?",
         say: "Muéstrame los códigos de falla marcados en los últimos siete días y su gravedad." },
       { label: "⏱️ ¿Qué activos tuvieron más tiempo de inactividad?",
@@ -1602,6 +1605,7 @@ window.SIM_I18N["es-419"] = {
         say: "Déjame probar otra cosa." },
     ],
   },
+
   "ep-maint-severity": {
     h: "5c63462b",
     events: [
@@ -1635,18 +1639,18 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-maint-overdue-book": {
-    h: "d8ade7a1",
+    h: "a82b7d94",
     events: [
       /*0 system*/ { text: "Este flujo abarca tres conectores: Geotab + Gmail + Google Calendar." },
-      /*1 assistant*/ { text: "Empiezo por el que no puede esperar: Demo - 25, el autobús MAN cuya inspección técnica anual (ITV) está 19 días vencida. Voy a sacar sus detalles para que el taller sepa exactamente qué le llega." },
+      /*1 assistant*/ { text: "Empiezo por el que no puede esperar: Demo - 25, el autobús MAN con el servicio de frenos delanteros 1,900 km vencido. Voy a sacar sus detalles para que el taller sepa exactamente qué le llega." },
       /*2 tool*/ { summary: "Demo - 25: MAN Lion's Coach, placa 4471-MAN" },
-      /*3 assistant*/ { text: "MAN Lion's Coach, placa 4471-MAN, conductora Núria Pons. Redacto ahora el correo al taller (marcándolo como ITV legal, no un servicio de rutina) y lo dejo en Borradores; no lo envío sin que lo revises primero." },
+      /*3 assistant*/ { text: "MAN Lion's Coach, placa 4471-MAN, conductora Núria Pons. Redacto ahora el correo al taller (marcándolo como un trabajo de frenos en un autobús de pasajeros, no un servicio de rutina) y lo dejo en Borradores; no lo envío sin que lo revises primero." },
       /*4 tool*/ { summary: "Borrador guardado (NO enviado)" },
-      /*5 assistant*/ { text: "Guardado, no enviado. Ahora aparto un turno tentativo para mañana en la mañana para que el autobús salga de circulación y vuelva a estar en regla lo antes posible." },
-      /*6 tool*/ { summary: "Turno tentativo de ITV: mañana 09:00" },
-      /*7 assistant*/ { text: "Así quedó en las tres herramientas. **Demo - 25** (MAN Lion's Coach, placa 4471-MAN, Núria Pons) lleva **19 días vencida su inspección técnica legal**: un autobús de pasajeros circulando con la ITV vencida es el único punto de la lista que es un problema de multas y seguro, no solo de desgaste. Redacté el correo al taller marcado como urgente, lo dejé en Borradores y puse un turno tentativo a las 09:00 en el calendario para que no pierdas el espacio de mañana.\n" +
+      /*5 assistant*/ { text: "Guardado, no enviado. Ahora aparto un turno tentativo para mañana en la mañana para que el autobús salga de circulación y vuelva a ser seguro lo antes posible." },
+      /*6 tool*/ { summary: "Turno tentativo para el servicio de frenos: mañana 09:00" },
+      /*7 assistant*/ { text: "Así quedó en las tres herramientas. **Demo - 25** (MAN Lion's Coach, placa 4471-MAN, Núria Pons) lleva **1,900 km vencido su servicio de frenos delanteros**: el menor exceso de la lista, pero el único donde la falla es un autobús de pasajeros que no frena a tiempo. Redacté el correo al taller marcado como urgente, lo dejé en Borradores y puse un turno tentativo a las 09:00 en el calendario para que no pierdas el espacio de mañana.\n" +
         "\n" +
-        "Los otros cuatro vehículos vencidos (frenos en Demo - 02, luego lo de aceite/DPF) pueden ir después de este.\n" +
+        "Los otros cuatro vehículos vencidos (primero Demo - 14 y Demo - 02, luego el par de rutina) pueden ir después de este.\n" +
         "\n" +
         "(Esta demo apunta a un buzón y un calendario de prueba, nunca a un destinatario real.)" },
     ],
@@ -1713,10 +1717,10 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-ops-fuel": {
-    h: "73603f7e",
+    h: "774d9ca4",
     events: [
-      /*0 assistant*/ { text: "El rendimiento de combustible se lee de los datos del motor de cada vehículo. Esta flota tiene dos tipos de carrocería (35 camionetas de carga Ford Transit 250 y 15 pickups F-150), así que voy a separar el consumo y la distancia de esa forma y ponerle una cifra en dólares." },
-      /*1 tool*/ { summary: "Camionetas 18.2 mpg · pickups 15.1 · $41.5k de gasto · 3 casos atípicos identificados" },
+      /*0 assistant*/ { text: "El rendimiento de combustible se lee de los datos del motor de cada vehículo. Esta flota tiene dos tipos de carrocería (35 camionetas de carga Ford Transit 250 y 15 pickups F-150), así que voy a separar el consumo y la distancia de esa forma y ponerle una cifra en dólares. Hay dos números que tus datos no tienen, así que los pongo yo y lo digo: un precio de combustible ($3.50 por galón) y el mpg nominal, que tomo de la calificación combinada de la EPA para cada modelo." },
+      /*1 tool*/ { summary: "Camionetas 18.2 mpg · pickups 15.1 · ≈$41.5k de gasto estimado · 3 casos atípicos identificados" },
       /*2 assistant*/ { text: "Este es el mes. Las 35 camionetas Transit promedian **18.2 mpg** (nominal 19.5), las 15 pickups F-150 **15.1** (nominal 16), y la flota combinada da **17.3**. El gasto total en combustible es de unos **$41.5k**.\n" +
         "\n" +
         "Pero el promedio es la parte aburrida. Mira *quiénes* están por debajo: las tres camionetas que hunden a la flota de camionetas (**Marcus Bell con 14.9 mpg (-18%)**, Devon Carter con 15.6, Priya Nair con 16.0) son **exactamente los mismos nombres que encabezan tus listas de exceso de velocidad y de riesgo.** No es coincidencia: la velocidad alta y los eventos bruscos queman combustible. Tus peores conductores en seguridad también son tus peores conductores en combustible.\n" +
@@ -1788,13 +1792,14 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-agentic-safety": {
-    h: "94dd973a",
+    h: "c620ea3f",
     events: [
       /*0 assistant*/ { text: "Esto es una evaluación, no una sola consulta: voy a reunir todas las señales de seguridad de la flota, puntuar a los conductores, revisar la exposición en zonas sensibles y luego clasificar los tres riesgos principales y asociar cada uno con una solución concreta y una cifra." },
       /*1 tool*/ { summary: "4,811 eventos de excepción esta semana (≈20,600 / 30 días)" },
       /*2 assistant*/ { text: "Casi 5,000 esta semana. Ahora la forma que tiene: puntúo a los conductores y reviso dónde caen los eventos graves." },
-      /*3 tool*/ { summary: "puntuación 78 (▼6%) · 90% exceso de velocidad · 3 conductores multifactor · 7 eventos en zonas escolares" },
-      /*4 assistant*/ { text: "Esta es la evaluación: los tres riesgos de seguridad principales, clasificados por lo que realmente te van a costar, cada uno con la acción correctiva que yo tomaría:\n" +
+      /*3 tool*/ { summary: "puntuación 78 (▼6%) · 90% exceso de velocidad · 3 conductores multifactor" },
+      /*4 tool*/ { summary: "7 eventos en calles escolares de ≤20 mph · 3 conductores" },
+      /*5 assistant*/ { text: "Esta es la evaluación: los tres riesgos de seguridad principales, clasificados por lo que realmente te van a costar, cada uno con la acción correctiva que yo tomaría:\n" +
         "\n" +
         "**1. Exceso de velocidad sistémico: el riesgo dominante en toda la flota.** El 90% de ~4,800 eventos semanales, y los diez conductores principales están a menos de 5% entre sí: un grupo compacto sin casos atípicos es la firma de un *sistema* (rutas, límites y expectativas compartidas), no de unos cuantos malos actores. Está bajando la puntuación de seguridad de tu flota a 78, por debajo de la referencia de 82 y 6% menos esta semana.\n" +
         "→ *Solución:* una regla de límite señalizado para toda la flota + alerta en vivo + una política de velocidad por escrito. También es tu mayor palanca de *combustible* (~$2.5–3k/mes): una sola acción, dos presupuestos.\n" +
@@ -1806,7 +1811,7 @@ window.SIM_I18N["es-419"] = {
         "→ *Solución:* crear geocercas de zonas escolares con sus límites señalizados para que se marquen en vivo, y hacer coaching ya a los tres conductores mencionados.\n" +
         "\n" +
         "Si solo haces el #1 y el #2 esta semana, mueves al mismo tiempo la puntuación de la flota, la factura de combustible y tu mayor exposición a colisiones. ¿Empiezo? ¿La alerta de velocidad en vivo o las notas de coaching?" },
-      /*5 chart*/ { title: "La mezcla de excepciones de esta semana · dónde está realmente el riesgo",
+      /*6 chart*/ { title: "La mezcla de excepciones de esta semana · dónde está realmente el riesgo",
         bars: ["Exceso de velocidad", "Frenado brusco", "Aceleración brusca", "Cinturón"] },
     ],
     choices: [
@@ -1825,14 +1830,15 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-agentic-coaching": {
-    h: "e3903f2e",
+    h: "ce45a3fd",
     events: [
       /*0 system*/ { text: "Este flujo abarca dos conectores: Geotab + Gmail." },
       /*1 assistant*/ { text: "La lista útil de coaching no es \"todos los que excedieron la velocidad\": eso es un problema de política, no de coaching. Es el puñado de personas cuyo riesgo es *individual* y específico. Voy a sacar los datos detrás de las puntuaciones más bajas y luego elijo lo único concreto que cada conductor debería escuchar." },
       /*2 tool*/ { summary: "las 3 puntuaciones más bajas · los datos específicos detrás de cada una" },
-      /*3 assistant*/ { text: "Tres conductores, tres conversaciones distintas: redacto una nota con la que tu gerente directo pueda actuar de inmediato, un párrafo específico y justo para cada uno. La dejo en Borradores, sin enviarla." },
-      /*4 tool*/ { summary: "Borrador guardado (NO enviado)" },
-      /*5 assistant*/ { text: "El borrador está guardado, no enviado: abre la tarjeta de arriba para leerlo. Cada conductor recibe un párrafo específico, respaldado con evidencia y con un enfoque justo: los eventos de cinturón y de zona escolar de Marcus van primero porque no son negociables; la nota de Tina relaciona su hábito con el combustible para que no sea solo un regaño; y la de Sam señala explícitamente que su problema es en parte la ruta, no solo él.\n" +
+      /*3 tool*/ { summary: "calles escolares este mes · Marcus Bell 4, los demás 0" },
+      /*4 assistant*/ { text: "Tres conductores, tres conversaciones distintas: redacto una nota con la que tu gerente directo pueda actuar de inmediato, un párrafo específico y justo para cada uno. La dejo en Borradores, sin enviarla." },
+      /*5 tool*/ { summary: "Borrador guardado (NO enviado)" },
+      /*6 assistant*/ { text: "El borrador está guardado, no enviado: abre la tarjeta de arriba para leerlo. Cada conductor recibe un párrafo específico, respaldado con evidencia y con un enfoque justo: los eventos de cinturón y de zona escolar de Marcus van primero porque no son negociables; la nota de Tina relaciona su hábito con el combustible para que no sea solo un regaño; y la de Sam señala explícitamente que su problema es en parte la ruta, no solo él.\n" +
         "\n" +
         "Esa es la diferencia entre una nota de coaching que un gerente puede usar mañana y una tabla de posiciones que solo señala y avergüenza. (Esta demo apunta a un buzón de prueba y los nombres de los conductores son ficticios: nunca un destinatario o registro real.)" },
     ],
@@ -2323,11 +2329,11 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-roi": {
-    h: "9c45b9ba",
+    h: "b8a7b27c",
     events: [
       /*0 system*/ { text: "Cruzando seguridad, combustible, ralentí y mantenimiento para totalizar la oportunidad recuperable…" },
       /*1 assistant*/ { text: "Preguntaste a dónde se va el dinero: déjame totalizar la oportunidad *recuperable* en todo lo que hemos revisado, manteniendo cada número conservador. Un caso de ROI que exagera se desarma en la sala, así que uso el extremo bajo de cada rango." },
-      /*2 tool*/ { summary: "datos de 12 meses para el modelo de ahorro · $498k en combustible · 17.3 vs 18.6 mpg" },
+      /*2 tool*/ { summary: "datos de 12 meses para el modelo de ahorro · ≈$498k en combustible · 17.3 mpg" },
       /*3 assistant*/ { text: "Aquí está el dinero, totalizado para la flota de Las Vegas: unos **$75,500 al año recuperables, aproximadamente $1,510 por vehículo**:\n" +
         "\n" +
         "- **Exceso de velocidad → combustible: ~$33,000.** Un 6–8% de una factura de combustible de ~$498k/año, cerrando la brecha entre tus 17.3 mpg y el rendimiento nominal. *Solución: la regla de límite señalizado en toda la flota + alerta.*\n" +
