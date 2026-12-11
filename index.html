@@ -213,7 +213,7 @@
               </button>
               <button class="settings-option speed-option" type="button" role="radio" aria-checked="false" data-speed="realistic">
                 <span class="settings-option-title" data-i18n="speed.realistic">realistic</span>
-                <span class="settings-option-copy" data-i18n="speed.realisticCopy">Measured API/Ace timing — API calls take seconds, Ace can take 30–50s. Click the transcript to fast-forward.</span>
+                <span class="settings-option-copy" data-i18n="speed.realisticCopy">Measured timing — API calls take a second or two, data-agent questions 10–25s depending on how many tables they join. Click the transcript to fast-forward.</span>
               </button>
             </div>
           </section>
@@ -421,9 +421,9 @@
       </div>
     </div>
 
-    <script src="data/sample-data.js?v=2e2a110"></script>
-    <script src="data/conversations.js?v=b73f7f6"></script>
-    <script id="i18nLoader" data-es-419-src="data/i18n/es-419.js?v=7726855" data-es-es-src="data/i18n/es-ES.js?v=0a11d88">
+    <script src="data/sample-data.js?v=e7e4eb8"></script>
+    <script src="data/conversations.js?v=25ee7e6"></script>
+    <script id="i18nLoader" data-es-419-src="data/i18n/es-419.js?v=59213e1" data-es-es-src="data/i18n/es-ES.js?v=4d0c294">
       // Spanish overlays load only for Spanish visitors. document.write keeps them
       // parser-blocking, so they run before app.js (an injected script wouldn't be
       // ordered). es-ES is a sparse layer on top of es-419.
@@ -433,7 +433,7 @@
         srcs.forEach(function (a) { document.write('<script src="' + me.getAttribute(a) + '"><\/script>'); });
       })();
     </script>
-    <script src="app.js?v=353e30b"></script>
+    <script src="app.js?v=ba297a3"></script>
     <!-- Cloudflare Web Analytics -->
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "180c426920c04604b145ff6190dc82d6", "spa": true}'></script>
     <!-- End Cloudflare Web Analytics -->

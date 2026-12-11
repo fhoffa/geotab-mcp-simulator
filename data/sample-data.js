@@ -9,7 +9,7 @@
  *
  * Grounding policy:
  *   - `facts` below are REAL — validated against the live Geotab demo databases
- *     (demo_fh_vegas4, demo_fh4) on 18-19 Jun 2026 and re-queried since: fleet
+ *     on 18-19 Jun 2026 and re-queried since: fleet
  *     sizes, vehicle mix, the fleet-wide speeding pattern, the 597-record
  *     Sprinter fault cluster, etc.
  *   - Everything else (drivers, safety scores, severity tiers, fuel/idle/$,
@@ -18,6 +18,9 @@
  *     scorecards, maintenance reminders, fault lamp severity, fuel/idle
  *     reports). The demo accounts are sparse; this store fills them out so the
  *     simulator shows the fully-instrumented experience.
+ *   - The simulator shows generic names (demo_vegas / demo_spain), not the
+ *     real Geotab databases, so these numbers don't need to track any live
+ *     database. Keep them plausible for a 50-vehicle fleet in each region.
  *   - Driver names are FICTIONAL. No real PII.
  *
  * To add a grounded scenario: add its data here, then have the node build its
@@ -29,14 +32,14 @@ window.SAMPLE_DATA = {
   facts: {
     groundedOn: "18-19 Jun 2026 (re-queried for the safety/ops scenarios)",
     fleets: {
-      demo_fh_vegas4: {
+      demo_vegas: {
         region: "Las Vegas, USA",
         vehicles: 50,
         mix: "35 Ford Transit 250 cargo vans + 15 Ford F-150 pickups",
         exceptions7d: 4811,        // real: GetCountOf ExceptionEvent, 7d
         speeding30d: 20653,        // real: RulePostedSpeedingId, 30d
       },
-      demo_fh4: {
+      demo_spain: {
         region: "Spain (Galicia + Valencia)",
         vehicles: 50,
         mix: "30 intercity coaches + 15 heavy trucks/tractors + 5 Mercedes Sprinter vans",
@@ -50,7 +53,7 @@ window.SAMPLE_DATA = {
   /* ---------------------------------------------- driver roster (Driver ID) */
   /* Fictional. vehicle = the device they're assigned to this week. */
   drivers: {
-    demo_fh_vegas4: [
+    demo_vegas: [
       { name: "Marcus Bell",   vehicle: "Demo - 08" },
       { name: "Priya Nair",    vehicle: "Demo - 01" },
       { name: "Tina Alvarez",  vehicle: "Demo - 22" },
@@ -66,7 +69,7 @@ window.SAMPLE_DATA = {
       { name: "Rosa Mendez",   vehicle: "Demo - 41" },
       { name: "Will Dawson",   vehicle: "Demo - 05" },
     ],
-    demo_fh4: [
+    demo_spain: [
       { name: "Iker Sáez",    vehicle: "Demo - 02", type: "MAN coach" },
       { name: "Pau Serra",    vehicle: "Demo - 12", type: "Actros truck" },
       { name: "Marta Ferrer", vehicle: "Demo - 14", type: "Actros truck" },
@@ -189,12 +192,16 @@ window.SAMPLE_DATA = {
   /* ============================================== SPAIN · maintenance ===== */
   spain: {
     /* Overdue maintenance reminders — read against live odometer/engine hours. */
+    /* Service due — read from the engines' own "Distance remaining until …"
+     * StatusData counters (at or below zero = overdue). Configured MyGeotab
+     * maintenance reminders and date-based items (the annual ITV) are not
+     * reachable through the connector: no API type, no warehouse table. */
     overdue: [
-      { vehicle: "Demo - 25", type: "MAN coach",    driver: "Núria Pons",   service: "Annual roadworthiness (ITV)", overdue: "19 days",  priority: "CRITICAL — legal",          chartLabel: "Demo - 25 · ITV (days×100)", chartValue: 1900 },
-      { vehicle: "Demo - 02", type: "MAN coach",    driver: "Iker Sáez",    service: "Brake inspection",            overdue: "6,100 km", priority: "HIGH — passenger safety",  chartLabel: "Demo - 02 · brakes (km)",     chartValue: 6100 },
-      { vehicle: "Demo - 14", type: "Actros truck", driver: "Marta Ferrer", service: "Engine oil & filter",         overdue: "8,400 km", priority: "HIGH",                    chartLabel: "Demo - 14 · oil (km)",        chartValue: 8400 },
-      { vehicle: "Demo - 19", type: "Actros truck", driver: "Bruno Gil",    service: "Engine oil & filter",         overdue: "4,700 km", priority: "MEDIUM",                  chartLabel: "Demo - 19 · oil (km)",        chartValue: 4700 },
-      { vehicle: "Demo - 41", type: "Renault T",    driver: "Aitor Vidal",  service: "DPF service / tyre rotation",  overdue: "3,900 km", priority: "MEDIUM",                  chartLabel: "Demo - 41 · DPF (km)",        chartValue: 3900 },
+      { vehicle: "Demo - 25", deviceId: "b19", type: "MAN coach",    driver: "Núria Pons",   diagnostic: "Distance remaining until front brake service", service: "Front brake service", overdueKm: 1900, overdue: "1,900 km", priority: "CRITICAL — brakes, passenger coach", chartLabel: "Demo - 25 · front brakes (km)", chartValue: 1900, readAt: "2026-12-10T07:41:18.204000+00:00" },
+      { vehicle: "Demo - 14", deviceId: "bE",  type: "Actros truck", driver: "Marta Ferrer", diagnostic: "Distance remaining until service required",    service: "Service required",    overdueKm: 8400, overdue: "8,400 km", priority: "HIGH",                    chartLabel: "Demo - 14 · service (km)",     chartValue: 8400, readAt: "2026-12-10T21:28:50.426000+00:00" },
+      { vehicle: "Demo - 02", deviceId: "b2",  type: "MAN coach",    driver: "Iker Sáez",    diagnostic: "Distance remaining until service required",    service: "Service required",    overdueKm: 6100, overdue: "6,100 km", priority: "HIGH — passenger vehicle", chartLabel: "Demo - 02 · service (km)",     chartValue: 6100, readAt: "2026-12-10T07:42:25.619000+00:00" },
+      { vehicle: "Demo - 19", deviceId: "b13", type: "Actros truck", driver: "Bruno Gil",    diagnostic: "Distance remaining until service required",    service: "Service required",    overdueKm: 4700, overdue: "4,700 km", priority: "MEDIUM",                  chartLabel: "Demo - 19 · service (km)",     chartValue: 4700, readAt: "2026-12-10T19:02:11.873000+00:00" },
+      { vehicle: "Demo - 41", deviceId: "b29", type: "Renault T",    driver: "Aitor Vidal",  diagnostic: "Distance remaining until service required",    service: "Service required",    overdueKm: 3900, overdue: "3,900 km", priority: "MEDIUM",                  chartLabel: "Demo - 41 · service (km)",     chartValue: 3900, readAt: "2026-12-10T16:55:37.090000+00:00" },
     ],
 
     /* Fault triage — last 7 days, 597 records by warning-lamp severity. */
@@ -271,8 +278,8 @@ window.SAMPLE_DATA = {
 
   /* ============================== MotherDuck warehouse teaching experience === */
   warehouse: {
-    database: "geotab_demo_fh4",
-    source: "demo_fh4",
+    database: "geotab_demo_spain",
+    source: "demo_spain",
     factsWindow: "2026-06-26 01:42:40 UTC → now",
     bootstrapRows: 522162,
     incrementalRows: 157419,
@@ -293,27 +300,28 @@ window.SAMPLE_DATA = {
         { DeviceName: "Demo - 14", GpsDateTime: "2026-06-26 01:42:42", Speed: "0", Latitude: "39.4731", Longitude: "-0.3808" },
         { DeviceName: "Demo - 31", GpsDateTime: "2026-06-26 01:42:43", Speed: "67", Latitude: "39.4564", Longitude: "-0.3521" },
       ],
-      "bronze.gps_raw": [   // SELECT *, now() AS _loaded_at, … FROM gps_points
-        { DeviceName: "Demo - 02", GpsDateTime: "2026-06-26 01:42:41", Speed: "48", Latitude: "39.4699", Longitude: "-0.3763", _loaded_at: "2026-06-29 23:58:20" },
-        { DeviceName: "Demo - 14", GpsDateTime: "2026-06-26 01:42:42", Speed: "0", Latitude: "39.4731", Longitude: "-0.3808", _loaded_at: "2026-06-29 23:58:20" },
-        { DeviceName: "Demo - 31", GpsDateTime: "2026-06-26 01:42:43", Speed: "67", Latitude: "39.4564", Longitude: "-0.3521", _loaded_at: "2026-06-29 23:58:20" },
+      "bronze.gps_raw": [   // SELECT *, 'bootstrap' AS _batch_id, now() AS _loaded_at, … FROM gps_points
+        { DeviceName: "Demo - 02", GpsDateTime: "2026-06-26 01:42:41", Speed: "48", Latitude: "39.4699", Longitude: "-0.3763", _batch_id: "bootstrap", _loaded_at: "2026-06-29 23:58:20" },
+        { DeviceName: "Demo - 14", GpsDateTime: "2026-06-26 01:42:42", Speed: "0", Latitude: "39.4731", Longitude: "-0.3808", _batch_id: "bootstrap", _loaded_at: "2026-06-29 23:58:20" },
+        { DeviceName: "Demo - 31", GpsDateTime: "2026-06-26 01:42:43", Speed: "67", Latitude: "39.4564", Longitude: "-0.3521", _batch_id: "bootstrap", _loaded_at: "2026-06-29 23:58:20" },
       ],
       "silver.planet_gps_pings": [   // typed: latitude, longitude, gps_datetime_utc, speed_kmh
         { DeviceName: "Demo - 02", gps_datetime_utc: "2026-06-26 01:42:41", latitude: "39.4699", longitude: "-0.3763", speed_kmh: "48" },
         { DeviceName: "Demo - 14", gps_datetime_utc: "2026-06-26 01:42:42", latitude: "39.4731", longitude: "-0.3808", speed_kmh: "0" },
         { DeviceName: "Demo - 31", gps_datetime_utc: "2026-06-26 01:42:43", latitude: "39.4564", longitude: "-0.3521", speed_kmh: "67" },
       ],
-      // trips: Start/Stop arrive as "… UTC" strings; the restated SQL strips that, keeps one row per TripId
-      // and maps a null Driver to UnknownDriverId. Two versions of Demo - 31's 23:18 drive are on disk.
+      // trips: the data agent's raw columns (UTC ISO strings, DriverId 'UnknownDriverId' when none); the
+      // restated SQL casts them, keeps one row per TripId and joins DeviceName from dim_device.
+      // Two versions of Demo - 31's 23:18 drive are on disk.
       "bronze.trips_raw": [
-        { TripId: "b10FEE52", DeviceName: "Demo - 31", Start: "2026-06-29 23:18:24 UTC", Stop: "2026-06-29 23:28:51 UTC", Driver: "u_demo_31", _batch_id: "forward" },
-        { TripId: "b11011A1", DeviceName: "Demo - 31", Start: "2026-06-29 23:18:24 UTC", Stop: "2026-06-29 23:42:07 UTC", Driver: "u_demo_31", _batch_id: "reconcile:2026-06-29 21:28:52" },
-        { TripId: "b10F7C03", DeviceName: "Demo - 14", Start: "2026-06-29 22:51:09 UTC", Stop: "2026-06-29 23:05:44 UTC", Driver: "", _batch_id: "forward" },
+        { DeviceId: "b1F", TripId: "b10FEE52", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:28:51+00:00", DriverId: "u_demo_31", _batch_id: "forward" },
+        { DeviceId: "b1F", TripId: "b11011A1", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:42:07+00:00", DriverId: "u_demo_31", _batch_id: "reconcile:2026-06-29 21:28:52" },
+        { DeviceId: "bE", TripId: "b10F7C03", trip_start_utc: "2026-06-29T22:51:09+00:00", trip_end_utc: "2026-06-29T23:05:44+00:00", DriverId: "UnknownDriverId", _batch_id: "forward" },
       ],
       // before the restated step: only the forward batch has landed, and silver still holds the retired id
       "bronze.trips_raw@operational": [
-        { TripId: "b10FEE52", DeviceName: "Demo - 31", Start: "2026-06-29 23:18:24 UTC", Stop: "2026-06-29 23:28:51 UTC", Driver: "u_demo_31", _batch_id: "forward" },
-        { TripId: "b10F7C03", DeviceName: "Demo - 14", Start: "2026-06-29 22:51:09 UTC", Stop: "2026-06-29 23:05:44 UTC", Driver: "", _batch_id: "forward" },
+        { DeviceId: "b1F", TripId: "b10FEE52", trip_start_utc: "2026-06-29T23:18:24+00:00", trip_end_utc: "2026-06-29T23:28:51+00:00", DriverId: "u_demo_31", _batch_id: "forward" },
+        { DeviceId: "bE", TripId: "b10F7C03", trip_start_utc: "2026-06-29T22:51:09+00:00", trip_end_utc: "2026-06-29T23:05:44+00:00", DriverId: "UnknownDriverId", _batch_id: "forward" },
       ],
       "silver.trips@operational": [
         { TripId: "b10FEE52", DeviceName: "Demo - 31", trip_start_utc: "2026-06-29 23:18:24", trip_end_utc: "2026-06-29 23:28:51", driver_id: "u_demo_31" },
@@ -323,7 +331,7 @@ window.SAMPLE_DATA = {
         { TripId: "b11011A1", DeviceName: "Demo - 31", trip_start_utc: "2026-06-29 23:18:24", trip_end_utc: "2026-06-29 23:42:07", driver_id: "u_demo_31" },
         { TripId: "b10F7C03", DeviceName: "Demo - 14", trip_start_utc: "2026-06-29 22:51:09", trip_end_utc: "2026-06-29 23:05:44", driver_id: "UnknownDriverId" },
       ],
-      "bronze.driver_changes_raw": [   // the operational step's Ace extract (DriverChange: device, driver, dateTime)
+      "bronze.driver_changes_raw": [   // the operational step's Get DriverChange (device, driver, dateTime)
         { device: "Demo - 31", driver: "u_demo_31", dateTime: "2026-06-29 23:18:24" },
         { device: "Demo - 08", driver: "u_demo_17", dateTime: "2026-06-30 07:06:00" },
       ],
@@ -345,7 +353,7 @@ window.SAMPLE_DATA = {
       // the fleet-roster Get runs in the operational step; the two stages before it list the table but haven't loaded it
       "silver.dim_device@layered": [],
       "silver.dim_device@incremental": [],
-      "silver.dim_device": [   // real names + VINs from demo_fh4
+      "silver.dim_device": [   // real names + VINs from a Geotab demo database
         { name: "Demo - 06", vehicleIdentificationNumber: "WDB9076571P106588" },
         { name: "Demo - 08", vehicleIdentificationNumber: "WDB9076571P106590" },
         { name: "Demo - 12", vehicleIdentificationNumber: "WDF9634031C001659" },
@@ -377,16 +385,16 @@ window.SAMPLE_DATA = {
         { table_name: "status_data", max_event_time: "2026-06-30 08:14", lag_minutes: "3" },
       ],
       "silver.coverage_by_device": [
-        { device_id: "b3", device_name: "Demo - 02", gps_seen_today: "true" },
-        { device_id: "b26", device_name: "Demo - 37", gps_seen_today: "false" },
-        { device_id: "b10", device_name: "Demo - 14", gps_seen_today: "true" },
+        { device_id: "b2", device_name: "Demo - 02", gps_seen_today: "true" },
+        { device_id: "b25", device_name: "Demo - 37", gps_seen_today: "false" },
+        { device_id: "bE", device_name: "Demo - 14", gps_seen_today: "true" },
       ],
       "silver.driver_assignment_coverage": [   // one aggregate row over silver.trips (8,407 rows, 88% assigned)
         { assigned_trips: "7,398", unassigned_trips: "1,009", pct_assigned: "88" },
       ],
       "silver.ingest_anomalies": [   // the two rows the SQL inserts
-        { detected_at: "2026-06-30 08:16", source_table: "status_data", check_name: "ace_added_unrequested_filter", severity: "warn", detail: "Ace injected Speed != 0 into a raw status prompt" },
-        { detected_at: "2026-06-30 08:16", source_table: "trips", check_name: "ace_source_table_changed", severity: "warn", detail: "Two equivalent trip prompts resolved to different FROM tables" },
+        { detected_at: "2026-06-30 08:16", source_table: "planet_gps_pings", check_name: "agent_added_unrequested_filter", severity: "warn", detail: "Agent injected GpsValid = 1 into a raw GPS prompt" },
+        { detected_at: "2026-06-30 08:16", source_table: "status_data", check_name: "agent_source_table_changed", severity: "warn", detail: "An engine-readings prompt resolved to FROM Diagnostic (the catalog), not StatusData" },
       ],
       // warehouse-enrichment SQL: fault_data f.* + the nearest earlier ping (median gap 2 s, as reported)
       "gold.fault_locations": [
@@ -597,7 +605,7 @@ window.SAMPLE_DATA = {
 
   /* ------------------------------- Geotab MCP + CARTO MCP (spatial analytics)
    * REAL: captured from one live session on 1 Oct 2026 (~02:08 UTC) with both
-   * MCP servers connected — Geotab `demo_fh_vegas8`, CARTO connection
+   * MCP servers connected — the Geotab Las Vegas demo database, CARTO connection
    * `carto_dw`. Hubs are inferred from that single snapshot; the names are the
    * assistant's descriptive labels, not depots in the database.
    * Sources: every resident count (hub `residentsK`, `reach15k`, coverage, the
@@ -612,7 +620,7 @@ window.SAMPLE_DATA = {
    * other, scores within 2%.
    */
   carto: {
-    database: "demo_fh_vegas8",
+    database: "demo_vegas",
     connection: "carto_dw",
     snapshot: "1 Oct 2026, ~02:08 UTC",
     snapshotLocal: "7:08 pm Las Vegas time (30 Sep)",
@@ -646,7 +654,7 @@ window.SAMPLE_DATA = {
         { rank: 5, h3: "88298616c1fffff", lat: 36.1618, lon: -115.0724, uncovered8km: 221470 },
       ],
     },
-    /* REAL, from live calls on 8 Oct 2026 (~15:15 UTC): Geotab `demo_fh_vegas8`
+    /* REAL, from live calls on 8 Oct 2026 (~15:15 UTC): the Geotab Las Vegas demo database
      * positions + CARTO `carto_dw`. The same site search as above with a different
      * weight per cell. Residents are the same public Kontur table as the steps above
      * (2,090 cells, 2,073,195 residents); shops + restaurants come from the public

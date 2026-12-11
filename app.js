@@ -194,9 +194,15 @@
   var aboutClose = document.getElementById("aboutClose");
 
   // timing profiles (ms). xfast preserves the current demo pace; realistic uses
-  // measured connector timings from live demo_fh4 calls. API read timing comes
-  // from adjusted connector round-trip estimates; Ace timing uses server-side
-  // prompt-received → final-message timestamps captured from GetAceResults.
+  // measured connector timings. API read timing comes from adjusted connector
+  // round-trip estimates. Data agent (AskDataAgent) timing was measured live on
+  // Geotab demo databases in Dec 2026 by bracketing calls with clock
+  // readings and cross-checking the signed URL's X-Goog-Date: a single-table
+  // question or small raw pull (top-5 speeding, trips, events) took ≈ 10–12 s;
+  // a multi-join one (`heavy: true`: safety score, fuel by type, the 12-month
+  // ROI row) ≈ 18–26 s; a one-day raw export (`bulk: true`, 161k GPS or 66k
+  // StatusData rows as one signed CSV) ≈ 23–27 s. The tool call times out at
+  // 60 s; a timed-out call carries measuredMs: 60000.
   // Tool events can still opt into exact recorded timing with measuredMs /
   // durationMs / latencyMs.
   var SPEED_KEY = "geotabMcpSimulatorSpeed";
@@ -217,8 +223,9 @@
       base: { tool: 1200, think: 800, system: 300, gap: 400 },
       toolApiReadMedium: 2200,
       toolWrite: 2800,
-      toolAceSimple: 33000,
-      toolAceHeavy: 48000,
+      toolAgentSimple: 10000,
+      toolAgentHeavy: 20000,
+      toolAgentBulk: 25000,
       toolWeb: 2500,
       thinkWord: 50,
       thinkMin: 500,
@@ -333,15 +340,15 @@
     var ms = ev.measuredMs || ev.durationMs || ev.latencyMs;
     return typeof ms === "number" && isFinite(ms) && ms > 0 ? ms : null;
   }
-  function isAceTool(ev) { return ev && ev.name === "GetAceResults"; }
-  function isAceHeavy(ev) {
-    if (ev.aceHeavy === true) return true;
-    if (ev.aceHeavy === false) return false;
+  function isDataAgentTool(ev) { return ev && ev.name === "AskDataAgent"; }
+  // a multi-join question (flagged heavy, or shaped like one) runs ≈ 18–26 s
+  function isDataAgentHeavy(ev) {
+    if (ev.heavy) return true;
     var prompt = ((ev.args && ev.args.prompt) || "").toLowerCase();
-    return prompt.length > 120 || /rank|score|breakdown|quarter|estimate|summarize|coaching|downtime|fuel|idle|savings|risk/.test(prompt);
+    return prompt.length > 160 || /rank|score|quarter|month|12 months|severe|school|downtime|fuel|idle/.test(prompt);
   }
   function isMediumApiRead(ev) {
-    if (!ev || ev.server !== "geotab" || ev.write || isAceTool(ev)) return false;
+    if (!ev || ev.server !== "geotab" || ev.write || isDataAgentTool(ev)) return false;
     if (ev.name === "GetCountOf" || ev.name === "GetHosRuleSets" || ev.name === "authenticate") return false;
     if (ev.name === "Get") {
       var typeName = ev.args && ev.args.typeName;
@@ -404,13 +411,14 @@
     return jitter(clamp(t.base.think + wordCount(text) * t.thinkWord, t.thinkMin, t.thinkMax));
   }
   // round-trip latency for a tool call. In realistic mode, use measured buckets:
-  // small API reads ≈1.2s, medium reads ≈2.2s, writes ≈2.8s, Ace ≈33–48s.
+  // small API reads ≈1.2s, medium reads ≈2.2s, writes ≈2.8s, data agent ≈10s
+  // (multi-join ≈20s, bulk CSV exports ≈25s, a timeout 60s).
   function toolDelay(ev) {
     var t = timing();
     var measured = speedMode === "realistic" ? explicitMeasuredDelay(ev) : null;
     if (measured != null) return jitter(clamp(measured, 450, 120000));
     if (speedMode === "realistic") {
-      if (isAceTool(ev)) return jitter(isAceHeavy(ev) ? t.toolAceHeavy : t.toolAceSimple);
+      if (isDataAgentTool(ev)) return jitter(ev.bulk ? t.toolAgentBulk : isDataAgentHeavy(ev) ? t.toolAgentHeavy : t.toolAgentSimple);
       if (ev.server === "web") return jitter(t.toolWeb);
       if (ev.write || isExternalIntegration(ev)) return jitter(t.toolWrite);
       if (ev.server === "carto") return jitter(t.toolApiReadMedium);

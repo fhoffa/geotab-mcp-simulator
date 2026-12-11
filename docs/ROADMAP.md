@@ -150,6 +150,15 @@ content must be reconciled. See **WS6**.
   explains the value with a concrete before/after.
 
 ### WS4 — Ace API demo  ✅ (episode shipped; grounding ✅)
+> **Superseded (Dec 2026):** the MCP's natural-language tool is now the **data
+> agent**, `AskDataAgent(database, prompt, delegation_context?)`, and every former
+> `GetAceResults` call in the simulator uses it. It is stateless (no chat id) and
+> returns `{status, sql, data_preview[≤20], row_count, data_uri, turn_id,
+> freshness}` with no chart or reasoning trace, in ≈ 6–10 s for an aggregate
+> question (~60 s tool timeout). Source: the vibe guide's
+> `skills/geotab-motherduck-warehouse/references/DATA_AGENT_TO_CSV.md`. The node
+> id `ep7-ace` is kept so existing deep links still work. The notes below are the
+> original Ace-era plan.
 - **Goal:** show off Geotab Ace (natural language → SQL/insight + chart + reasoning).
 - **Grounded:** `GetAceResults` works on demo_fh_vegas4. Example captured:
   top-5 speeding → `Demo-01:100, 15:99, 16:99, 08:99, 04:99`, returns a bar-chart
