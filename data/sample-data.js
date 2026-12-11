@@ -9,7 +9,7 @@
  *
  * Grounding policy:
  *   - `facts` below are REAL — validated against the live Geotab demo databases
- *     (then demo_fh_vegas4 / demo_fh4) on 18-19 Jun 2026 and re-queried since: fleet
+ *     on 18-19 Jun 2026 and re-queried since: fleet
  *     sizes, vehicle mix, the fleet-wide speeding pattern, the 597-record
  *     Sprinter fault cluster, etc.
  *   - Everything else (drivers, safety scores, severity tiers, fuel/idle/$,
@@ -18,10 +18,9 @@
  *     scorecards, maintenance reminders, fault lamp severity, fuel/idle
  *     reports). The demo accounts are sparse; this store fills them out so the
  *     simulator shows the fully-instrumented experience.
- *   - The simulator now names demo_fh_vegas9 / demo_fh9 (the *4 databases
- *     were retired). Both are still 50 vehicles in Las Vegas / Spain, but the
- *     per-vehicle numbers here were captured on the *4 databases and have not
- *     been re-grounded on *9 (Dec 2026 spot checks differ: see README).
+ *   - The simulator shows generic names (demo_vegas / demo_spain), not the
+ *     real Geotab databases, so these numbers don't need to track any live
+ *     database. Keep them plausible for a 50-vehicle fleet in each region.
  *   - Driver names are FICTIONAL. No real PII.
  *
  * To add a grounded scenario: add its data here, then have the node build its
@@ -33,14 +32,14 @@ window.SAMPLE_DATA = {
   facts: {
     groundedOn: "18-19 Jun 2026 (re-queried for the safety/ops scenarios)",
     fleets: {
-      demo_fh_vegas9: {
+      demo_vegas: {
         region: "Las Vegas, USA",
         vehicles: 50,
         mix: "35 Ford Transit 250 cargo vans + 15 Ford F-150 pickups",
         exceptions7d: 4811,        // real: GetCountOf ExceptionEvent, 7d
         speeding30d: 20653,        // real: RulePostedSpeedingId, 30d
       },
-      demo_fh9: {
+      demo_spain: {
         region: "Spain (Galicia + Valencia)",
         vehicles: 50,
         mix: "30 intercity coaches + 15 heavy trucks/tractors + 5 Mercedes Sprinter vans",
@@ -54,7 +53,7 @@ window.SAMPLE_DATA = {
   /* ---------------------------------------------- driver roster (Driver ID) */
   /* Fictional. vehicle = the device they're assigned to this week. */
   drivers: {
-    demo_fh_vegas9: [
+    demo_vegas: [
       { name: "Marcus Bell",   vehicle: "Demo - 08" },
       { name: "Priya Nair",    vehicle: "Demo - 01" },
       { name: "Tina Alvarez",  vehicle: "Demo - 22" },
@@ -70,7 +69,7 @@ window.SAMPLE_DATA = {
       { name: "Rosa Mendez",   vehicle: "Demo - 41" },
       { name: "Will Dawson",   vehicle: "Demo - 05" },
     ],
-    demo_fh9: [
+    demo_spain: [
       { name: "Iker Sáez",    vehicle: "Demo - 02", type: "MAN coach" },
       { name: "Pau Serra",    vehicle: "Demo - 12", type: "Actros truck" },
       { name: "Marta Ferrer", vehicle: "Demo - 14", type: "Actros truck" },
@@ -279,8 +278,8 @@ window.SAMPLE_DATA = {
 
   /* ============================== MotherDuck warehouse teaching experience === */
   warehouse: {
-    database: "geotab_demo_fh9",
-    source: "demo_fh9",
+    database: "geotab_demo_spain",
+    source: "demo_spain",
     factsWindow: "2026-06-26 01:42:40 UTC → now",
     bootstrapRows: 522162,
     incrementalRows: 157419,
@@ -354,7 +353,7 @@ window.SAMPLE_DATA = {
       // the fleet-roster Get runs in the operational step; the two stages before it list the table but haven't loaded it
       "silver.dim_device@layered": [],
       "silver.dim_device@incremental": [],
-      "silver.dim_device": [   // real names + VINs from demo_fh9
+      "silver.dim_device": [   // real names + VINs from a Geotab demo database
         { name: "Demo - 06", vehicleIdentificationNumber: "WDB9076571P106588" },
         { name: "Demo - 08", vehicleIdentificationNumber: "WDB9076571P106590" },
         { name: "Demo - 12", vehicleIdentificationNumber: "WDF9634031C001659" },
@@ -606,7 +605,7 @@ window.SAMPLE_DATA = {
 
   /* ------------------------------- Geotab MCP + CARTO MCP (spatial analytics)
    * REAL: captured from one live session on 1 Oct 2026 (~02:08 UTC) with both
-   * MCP servers connected — Geotab `demo_fh_vegas8`, CARTO connection
+   * MCP servers connected — the Geotab Las Vegas demo database, CARTO connection
    * `carto_dw`. Hubs are inferred from that single snapshot; the names are the
    * assistant's descriptive labels, not depots in the database.
    * Sources: every resident count (hub `residentsK`, `reach15k`, coverage, the
@@ -621,7 +620,7 @@ window.SAMPLE_DATA = {
    * other, scores within 2%.
    */
   carto: {
-    database: "demo_fh_vegas8",
+    database: "demo_vegas",
     connection: "carto_dw",
     snapshot: "1 Oct 2026, ~02:08 UTC",
     snapshotLocal: "7:08 pm Las Vegas time (30 Sep)",
@@ -655,7 +654,7 @@ window.SAMPLE_DATA = {
         { rank: 5, h3: "88298616c1fffff", lat: 36.1618, lon: -115.0724, uncovered8km: 221470 },
       ],
     },
-    /* REAL, from live calls on 8 Oct 2026 (~15:15 UTC): Geotab `demo_fh_vegas8`
+    /* REAL, from live calls on 8 Oct 2026 (~15:15 UTC): the Geotab Las Vegas demo database
      * positions + CARTO `carto_dw`. The same site search as above with a different
      * weight per cell. Residents are the same public Kontur table as the steps above
      * (2,090 cells, 2,073,195 residents); shops + restaurants come from the public

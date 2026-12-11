@@ -76,7 +76,7 @@ function mixN(mix, label) {
  *            duration_seconds (with display "hms"). Reserved-word column
  *            names come back upper-cased (DATA, SOURCE, SECTION, SCOPE). An
  *            empty result has row_count 0, data_uri "" and turn_id -1.
- *   timing   measured live on demo_fh9 / demo_fh_vegas9 in Dec 2026: ≈ 10 s for
+ *   timing   measured live on Geotab demo databases in Dec 2026: ≈ 10 s for
  *            a single-table question or a small raw pull, ≈ 18–26 s for a
  *            multi-join one (safety score, fuel by type, 12-month ROI row),
  *            ≈ 23–27 s for a one-day raw export (161k GPS / 66k StatusData
@@ -268,8 +268,8 @@ window.CONVERSATIONS = {
     title: "Geotab MCP — Experience Simulator",
     groundedOn: "18–19 Jun 2026",
     databases: {
-      demo_fh_vegas9: "Las Vegas, USA · 50 vehicles",
-      demo_fh9: "Spain (Galicia + Valencia) · 50 vehicles",
+      demo_vegas: "Las Vegas, USA · 50 vehicles",
+      demo_spain: "Spain (Galicia + Valencia) · 50 vehicles",
     },
   },
 
@@ -322,8 +322,8 @@ window.CONVERSATIONS = {
           text:
             "Connected to Geotab. The connector does not return a master list of every database you can access; " +
             "the user needs to know which database name to ask for. For this simulator, we use two known demo database names:\n" +
-            "- demo_fh_vegas9 — Las Vegas, USA · 50 vehicles\n" +
-            "- demo_fh9 — Spain (Galicia + Valencia) · 50 vehicles",
+            "- demo_vegas — Las Vegas, USA · 50 vehicles\n" +
+            "- demo_spain — Spain (Galicia + Valencia) · 50 vehicles",
         },
       ],
       next: "hub",
@@ -566,7 +566,7 @@ window.CONVERSATIONS = {
     "ep1-answer": {
       id: "ep1-answer",
       title: "Ep1 · Weekly review",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -576,7 +576,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetCountOf",
-          args: { database: "demo_fh_vegas9", typeName: "Device" },
+          args: { database: "demo_vegas", typeName: "Device" },
           summary: "50",
           result: '{ "result": 50 }',
         },
@@ -588,7 +588,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetCountOf",
-          args: { database: "demo_fh_vegas9", typeName: "FaultData", search: { fromDate: "…7 days ago", toDate: "now" } },
+          args: { database: "demo_vegas", typeName: "FaultData", search: { fromDate: "…7 days ago", toDate: "now" } },
           summary: "0 active faults",
           result: '{ "result": 0 }',
         },
@@ -600,7 +600,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "ExceptionEvent", search: { fromDate: "…7 days ago", toDate: "now" } },
+          args: { database: "demo_vegas", typeName: "ExceptionEvent", search: { fromDate: "…7 days ago", toDate: "now" } },
           summary: "all RulePostedSpeeding · speeding is fleet-wide (see note)",
           result:
             '// newest 200 rows only (page cap) — NOT a fleet ranking\n' +
@@ -619,14 +619,14 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetHosRuleSets",
-          args: { database: "demo_fh_vegas9" },
+          args: { database: "demo_vegas" },
           summary: "per-driver rulesets (e.g. USA Property 60-hour / 7-day)",
           result: '[ { "id": "America7Day", "name": "USA Property 60-hour/7-day" }, … ]',
         },
         {
           type: "assistant",
           text:
-            "Okay, here's your week on demo_fh_vegas9.\n\n" +
+            "Okay, here's your week on demo_vegas.\n\n" +
             "Good news first: 50 vehicles, all reporting, zero active faults. Genuinely clean week on the maintenance side.\n\n" +
             "The thing that needs a look is speeding — and it's not one driver, it's the whole fleet. Posted-speed " +
             "events are spread across a lot of vehicles, with the top offenders close together and no single van " +
@@ -665,7 +665,7 @@ window.CONVERSATIONS = {
     "ep1-shape-viz": {
       id: "ep1-shape-viz",
       title: "Ep1 · Shape it: chart the speeding",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -676,7 +676,7 @@ window.CONVERSATIONS = {
             "across the whole fleet, then chart the real ranking.",
         },
         dataAgent({
-          database: "demo_fh_vegas9",
+          database: "demo_vegas",
           prompt: "Top 5 vehicles by speeding events, last 7 days?" + AGENT_NOTRACK,
           summary: "whole-fleet aggregate → top 5 cluster 118–142",
           sql: "WITH t_counts AS (\n    SELECT DeviceId\n         , COUNT(DISTINCT EventId) AS Speeding_events\n      FROM `Events`\n     WHERE Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 7 DAY)\n       AND Event_ActiveFrom <  DATETIME_ADD(CURRENT_DATETIME(), INTERVAL 1 DAY)\n       AND LOWER(RuleName) LIKE '%speeding%'\n     GROUP BY DeviceId\n)\n, t_names AS (\n    SELECT DeviceId\n         , ANY_VALUE(DeviceName) AS DeviceName\n      FROM `LatestVehicleMetadata`\n     GROUP BY DeviceId\n)\nSELECT COALESCE(n.DeviceName, c.DeviceId) AS Vehicle\n     , c.DeviceId\n     , c.Speeding_events\n  FROM t_counts c\n  LEFT JOIN t_names n\n    ON c.DeviceId = n.DeviceId\n ORDER BY c.Speeding_events DESC, Vehicle\n LIMIT 5",
@@ -1065,7 +1065,7 @@ window.CONVERSATIONS = {
     "ep2-answer": {
       id: "ep2-answer",
       title: "Ep2 · Ask why",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -1075,7 +1075,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "ExceptionEvent", search: { fromDate: "…7 days ago", toDate: "now" }, resultsLimit: 200 },
+          args: { database: "demo_vegas", typeName: "ExceptionEvent", search: { fromDate: "…7 days ago", toDate: "now" }, resultsLimit: 200 },
           summary: "newest 200 of ~5,645 rows → false 'one outlier' impression",
           result:
             '// only the newest 200 of ~5,645 events (page cap)\n' +
@@ -1090,7 +1090,7 @@ window.CONVERSATIONS = {
             "aggregate the whole week across the whole fleet instead of just the most recent page.",
         },
         dataAgent({
-          database: "demo_fh_vegas9",
+          database: "demo_vegas",
           prompt: "Top 5 vehicles by speeding events, last 7 days?" + AGENT_NOTRACK,
           summary: "whole-fleet aggregate → top 5 cluster 118–142, no van running away with it",
           sql: "WITH t_counts AS (\n    SELECT DeviceId\n         , COUNT(DISTINCT EventId) AS Speeding_events\n      FROM `Events`\n     WHERE Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 7 DAY)\n       AND Event_ActiveFrom <  DATETIME_ADD(CURRENT_DATETIME(), INTERVAL 1 DAY)\n       AND LOWER(RuleName) LIKE '%speeding%'\n     GROUP BY DeviceId\n)\n, t_names AS (\n    SELECT DeviceId\n         , ANY_VALUE(DeviceName) AS DeviceName\n      FROM `LatestVehicleMetadata`\n     GROUP BY DeviceId\n)\nSELECT COALESCE(n.DeviceName, c.DeviceId) AS Vehicle\n     , c.DeviceId\n     , c.Speeding_events\n  FROM t_counts c\n  LEFT JOIN t_names n\n    ON c.DeviceId = n.DeviceId\n ORDER BY c.Speeding_events DESC, Vehicle\n LIMIT 5",
@@ -1145,7 +1145,7 @@ window.CONVERSATIONS = {
     "ep2-action": {
       id: "ep2-action",
       title: "Ep2 · Create alert",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -1155,7 +1155,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh_vegas9", typeName: "Rule", entity: { name: "Posted Speed — fleet-wide", baseType: "Custom" } },
+          args: { database: "demo_vegas", typeName: "Rule", entity: { name: "Posted Speed — fleet-wide", baseType: "Custom" } },
           summary: "Rule created",
           write: true,
           result: '{ "result": "RuleaXX…posted-speed-fleet" }',
@@ -1168,7 +1168,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh_vegas9", typeName: "Notification", entity: { recipient: "one fleet manager (by name)" } },
+          args: { database: "demo_vegas", typeName: "Notification", entity: { recipient: "one fleet manager (by name)" } },
           summary: "Alert routed to 1 manager",
           write: true,
           result: '{ "result": "Notificationb…" }',
@@ -1183,7 +1183,7 @@ window.CONVERSATIONS = {
         {
           type: "confirm",
           changes: [
-            "Rule \"Posted Speed — fleet-wide\" created and active on demo_fh_vegas9",
+            "Rule \"Posted Speed — fleet-wide\" created and active on demo_vegas",
             "Notification routed to 1 fleet manager",
           ],
         },
@@ -1200,7 +1200,7 @@ window.CONVERSATIONS = {
     "ep3-answer": {
       id: "ep3-answer",
       title: "Ep3 · Zone from the news",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "assistant",
@@ -1228,7 +1228,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "DeviceStatusInfo" },
+          args: { database: "demo_spain", typeName: "DeviceStatusInfo" },
           summary: "live positions — Demo-23 & Demo-31 inside the Valencia area (~39.4°N)",
           result:
             '[\n  { "device": "b17", "name": "Demo - 23", "latitude": 39.473, "longitude": -0.528 },\n' +
@@ -1264,7 +1264,7 @@ window.CONVERSATIONS = {
     "ep3-prefs": {
       id: "ep3-prefs",
       title: "Ep3 · Alert preferences",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "assistant",
@@ -1291,7 +1291,7 @@ window.CONVERSATIONS = {
     "ep3-action": {
       id: "ep3-action",
       title: "Ep3 · Create zone + rule",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "assistant",
@@ -1301,7 +1301,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh9", typeName: "Zone", entity: { name: "ZBE València", points: "…polygon…" } },
+          args: { database: "demo_spain", typeName: "Zone", entity: { name: "ZBE València", points: "…polygon…" } },
           summary: "Zone created",
           write: true,
           result: '{ "result": "Zoneb…zbe-valencia" }',
@@ -1314,7 +1314,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh9", typeName: "Rule", entity: { name: "ZBE València — entry" } },
+          args: { database: "demo_spain", typeName: "Rule", entity: { name: "ZBE València — entry" } },
           summary: "Entry rule live",
           write: true,
           result: '{ "result": "Ruleb…zbe-entry" }',
@@ -1327,7 +1327,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh9", typeName: "Notification", entity: { recipient: "one fleet manager (by name)" } },
+          args: { database: "demo_spain", typeName: "Notification", entity: { recipient: "one fleet manager (by name)" } },
           summary: "Alert routed to 1 manager",
           write: true,
           result: '{ "result": "Notificationb…" }',
@@ -1352,7 +1352,7 @@ window.CONVERSATIONS = {
     "ep3-action-wide": {
       id: "ep3-action-wide",
       title: "Ep3 · Create zone + rule (entry+exit, group)",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "assistant",
@@ -1362,7 +1362,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh9", typeName: "Zone", entity: { name: "ZBE València", points: "…polygon…" } },
+          args: { database: "demo_spain", typeName: "Zone", entity: { name: "ZBE València", points: "…polygon…" } },
           summary: "Zone created",
           write: true,
           result: '{ "result": "Zoneb…zbe-valencia" }',
@@ -1375,7 +1375,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh9", typeName: "Rule", entity: { name: "ZBE València — entry & exit" } },
+          args: { database: "demo_spain", typeName: "Rule", entity: { name: "ZBE València — entry & exit" } },
           summary: "Entry + exit rule live",
           write: true,
           result: '{ "result": "Ruleb…zbe-entry-exit" }',
@@ -1388,7 +1388,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh9", typeName: "Notification", entity: { recipient: "Valencia ops group" } },
+          args: { database: "demo_spain", typeName: "Notification", entity: { recipient: "Valencia ops group" } },
           summary: "Alert routed to the whole ops group",
           write: true,
           result: '{ "result": "Notificationb…" }',
@@ -1477,7 +1477,7 @@ window.CONVERSATIONS = {
     "ep-zonelife-answer": {
       id: "ep-zonelife-answer",
       title: "Ops · Zone & rule lifecycle test",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -1490,7 +1490,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetCountOf",
-          args: { database: "demo_fh_vegas9", typeName: "Zone" },
+          args: { database: "demo_vegas", typeName: "Zone" },
           summary: "0 zones currently on this database",
           result: '{ "result": 0 }',
         },
@@ -1498,7 +1498,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetCountOf",
-          args: { database: "demo_fh_vegas9", typeName: "Rule" },
+          args: { database: "demo_vegas", typeName: "Rule" },
           summary: "17 rules — the stock set (Speeding, Harsh Braking, Collision, Seatbelt, …)",
           result: '{ "result": 17 }',
         },
@@ -1523,7 +1523,7 @@ window.CONVERSATIONS = {
     "ep-zonelife-create": {
       id: "ep-zonelife-create",
       title: "Ops · Create test zone + rule",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -1534,7 +1534,7 @@ window.CONVERSATIONS = {
           server: "geotab",
           name: "Add",
           args: {
-            database: "demo_fh_vegas9",
+            database: "demo_vegas",
             typeName: "Zone",
             entity: {
               name: "ZTEST-DELETE-ME-2026-07-20",
@@ -1557,7 +1557,7 @@ window.CONVERSATIONS = {
           server: "geotab",
           name: "Add",
           args: {
-            database: "demo_fh_vegas9",
+            database: "demo_vegas",
             typeName: "Rule",
             entity: {
               name: "RTEST-DELETE-ME-2026-07-20",
@@ -1581,7 +1581,7 @@ window.CONVERSATIONS = {
           server: "geotab",
           name: "Add",
           args: {
-            database: "demo_fh_vegas9",
+            database: "demo_vegas",
             typeName: "Rule",
             entity: {
               name: "RTEST-DELETE-ME-2026-07-20",
@@ -1602,14 +1602,14 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "Rule", search: { id: "Ruleb…rtest-2026-07-20" } },
+          args: { database: "demo_vegas", typeName: "Rule", search: { id: "Ruleb…rtest-2026-07-20" } },
           summary: "confirmed — condition.zone.id matches the test zone",
           result: '[{ "id": "Ruleb…rtest-2026-07-20", "name": "RTEST-DELETE-ME-2026-07-20", "condition": { "zone": { "id": "Zoneb…ztest-2026-07-20" } } }]',
         },
         {
           type: "confirm",
           changes: [
-            "Zone \"ZTEST-DELETE-ME-2026-07-20\" created on demo_fh_vegas9",
+            "Zone \"ZTEST-DELETE-ME-2026-07-20\" created on demo_vegas",
             "Rule \"RTEST-DELETE-ME-2026-07-20\" created and tied to that zone",
           ],
         },
@@ -1626,7 +1626,7 @@ window.CONVERSATIONS = {
     "ep-zonelife-delete": {
       id: "ep-zonelife-delete",
       title: "Ops · Delete + verify zone/rule",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -1636,7 +1636,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Remove",
-          args: { database: "demo_fh_vegas9", typeName: "Rule", entity: { id: "Ruleb…rtest-2026-07-20" } },
+          args: { database: "demo_vegas", typeName: "Rule", entity: { id: "Ruleb…rtest-2026-07-20" } },
           summary: "removed",
           write: true,
           result: "{}",
@@ -1645,7 +1645,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Remove",
-          args: { database: "demo_fh_vegas9", typeName: "Zone", entity: { id: "Zoneb…ztest-2026-07-20" } },
+          args: { database: "demo_vegas", typeName: "Zone", entity: { id: "Zoneb…ztest-2026-07-20" } },
           summary: "removed",
           write: true,
           result: "{}",
@@ -1658,7 +1658,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "Zone", search: { id: "Zoneb…ztest-2026-07-20" } },
+          args: { database: "demo_vegas", typeName: "Zone", search: { id: "Zoneb…ztest-2026-07-20" } },
           summary: "empty — hard-deleted, not retired",
           result: "[]",
         },
@@ -1666,7 +1666,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "Rule", search: { id: "Ruleb…rtest-2026-07-20" } },
+          args: { database: "demo_vegas", typeName: "Rule", search: { id: "Ruleb…rtest-2026-07-20" } },
           summary: "empty — hard-deleted, not retired",
           result: "[]",
         },
@@ -1674,7 +1674,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetCountOf",
-          args: { database: "demo_fh_vegas9", typeName: "Zone" },
+          args: { database: "demo_vegas", typeName: "Zone" },
           summary: "back to 0",
           result: '{ "result": 0 }',
         },
@@ -1682,7 +1682,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetCountOf",
-          args: { database: "demo_fh_vegas9", typeName: "Rule" },
+          args: { database: "demo_vegas", typeName: "Rule" },
           summary: "back to 17",
           result: '{ "result": 17 }',
         },
@@ -1725,7 +1725,7 @@ window.CONVERSATIONS = {
     "ep-zonelife-safety": {
       id: "ep-zonelife-safety",
       title: "Ops · What deleting a rule clears (and how to check first)",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -1738,7 +1738,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetCountOf",
-          args: { database: "demo_fh_vegas9", typeName: "ExceptionEvent", search: { ruleSearch: { id: "RuleSpeedingId" } } },
+          args: { database: "demo_vegas", typeName: "ExceptionEvent", search: { ruleSearch: { id: "RuleSpeedingId" } } },
           summary: "518 historical exception events tied to the stock Speeding rule — read-only, nothing touched",
           result: '{ "result": 518 }',
         },
@@ -1799,7 +1799,7 @@ window.CONVERSATIONS = {
     "ep-zonelife-skill": {
       id: "ep-zonelife-skill",
       title: "Skill · Package the pre-delete safety check",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -1875,7 +1875,7 @@ window.CONVERSATIONS = {
     "ep-zonelife-cascade": {
       id: "ep-zonelife-cascade",
       title: "Ops · Delete order — zone before rule",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -1888,7 +1888,7 @@ window.CONVERSATIONS = {
           server: "geotab",
           name: "Add",
           args: {
-            database: "demo_fh_vegas9",
+            database: "demo_vegas",
             typeName: "Zone",
             entity: {
               name: "ZTEST-ORDERCHECK-2026-07-20",
@@ -1907,7 +1907,7 @@ window.CONVERSATIONS = {
           server: "geotab",
           name: "Add",
           args: {
-            database: "demo_fh_vegas9",
+            database: "demo_vegas",
             typeName: "Rule",
             entity: {
               name: "RTEST-ORDERCHECK-2026-07-20",
@@ -1924,7 +1924,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Remove",
-          args: { database: "demo_fh_vegas9", typeName: "Zone", entity: { id: "Zoneb…ordercheck" } },
+          args: { database: "demo_vegas", typeName: "Zone", entity: { id: "Zoneb…ordercheck" } },
           summary: "removed the zone while the rule still referenced it — no error",
           write: true,
           result: "{}",
@@ -1933,7 +1933,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "Rule", search: { id: "Ruleb…ordercheck" } },
+          args: { database: "demo_vegas", typeName: "Rule", search: { id: "Ruleb…ordercheck" } },
           summary: "empty — the rule is gone too",
           result: "[]",
         },
@@ -1941,7 +1941,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetCountOf",
-          args: { database: "demo_fh_vegas9", typeName: "Rule" },
+          args: { database: "demo_vegas", typeName: "Rule" },
           summary: "back to 17 — not just hidden, actually gone",
           result: '{ "result": 17 }',
         },
@@ -1976,7 +1976,7 @@ window.CONVERSATIONS = {
     "ep4-answer": {
       id: "ep4-answer",
       title: "Ep4 · Five actions",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "assistant",
@@ -1986,7 +1986,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh9", typeName: "Zone", entity: { name: "Main Depot", radius_m: 300 } },
+          args: { database: "demo_spain", typeName: "Zone", entity: { name: "Main Depot", radius_m: 300 } },
           summary: "Depot geofence created (300 m)",
           write: true,
           result: '{ "result": "Zoneb…depot" }',
@@ -1999,7 +1999,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh9", typeName: "Rule", entity: { name: "Idling > 15 min" } },
+          args: { database: "demo_spain", typeName: "Rule", entity: { name: "Idling > 15 min" } },
           summary: "Idling rule created",
           write: true,
           result: '{ "result": "Ruleb…idling" }',
@@ -2012,7 +2012,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "DismissFaults",
-          args: { database: "demo_fh9", device: "Demo - 06" },
+          args: { database: "demo_spain", device: "Demo - 06" },
           summary: "Acknowledged faults dismissed",
           write: true,
           result: '{ "dismissed": ["b1397", "b1398", "b1399"] }',
@@ -2025,7 +2025,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh9", typeName: "Group", entity: { name: "Valencia Region" } },
+          args: { database: "demo_spain", typeName: "Group", entity: { name: "Valencia Region" } },
           summary: "Group created (add-only via MCP)",
           write: true,
           result: '{ "result": "Groupb…valencia" }',
@@ -2038,7 +2038,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh9", typeName: "Notification", entity: { recipient: "one fleet manager (by name)" } },
+          args: { database: "demo_spain", typeName: "Notification", entity: { recipient: "one fleet manager (by name)" } },
           summary: "Idling alerts routed to 1 manager",
           write: true,
           result: '{ "result": "Notificationb…" }',
@@ -2065,7 +2065,7 @@ window.CONVERSATIONS = {
     "ep5-answer": {
       id: "ep5-answer",
       title: "Ep5 · Geotab + Gmail + Calendar",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         { type: "system", text: "This flow spans three connectors: Geotab + Gmail + Google Calendar." },
         {
@@ -2076,7 +2076,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "FaultData", search: { fromDate: "yesterday", toDate: "now" } },
+          args: { database: "demo_spain", typeName: "FaultData", search: { fromDate: "yesterday", toDate: "now" } },
           summary: "Demo - 06 — device unplugged / GPS antenna fault, 18 Jun 07:29",
           result:
             '[\n  { "device": "b6", "name": "Demo - 06", "diagnostic": "DeviceHasBeenUnpluggedId", "dateTime": "2026-06-18T07:29Z" },\n' +
@@ -2090,7 +2090,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "Device", search: { id: "b6" }, propertySelector: { fields: ["name", "vehicleIdentificationNumber", "licensePlate"] } },
+          args: { database: "demo_spain", typeName: "Device", search: { id: "b6" }, propertySelector: { fields: ["name", "vehicleIdentificationNumber", "licensePlate"] } },
           summary: "Demo - 06 — Mercedes-Benz Sprinter, plate VAL-4471-B",
           result: '[\n  { "name": "Demo - 06", "vehicleIdentificationNumber": "WDB9076571P106588", "licensePlate": "VAL-4471-B" }\n]',
         },
@@ -2141,7 +2141,7 @@ window.CONVERSATIONS = {
     "ep5-send": {
       id: "ep5-send",
       title: "Ep5 · Send the draft",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "tool",
@@ -2168,7 +2168,7 @@ window.CONVERSATIONS = {
     "ep5-hold": {
       id: "ep5-hold",
       title: "Ep5 · Hold the email, keep the slot",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "assistant",
@@ -2276,7 +2276,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "LogRecord", search: { deviceSearch: { id: D.fieldService.deviceId }, fromDate: D.fieldService.geotabFrom, toDate: D.fieldService.geotabTo } },
+          args: { database: "demo_vegas", typeName: "LogRecord", search: { deviceSearch: { id: D.fieldService.deviceId }, fromDate: D.fieldService.geotabFrom, toDate: D.fieldService.geotabTo } },
           summary: "GPS sample · left shop at " + D.fieldService.departedShop + " · near site at " + D.fieldService.vehicleNearSite,
           result: JSON.stringify(D.fieldService.gpsSample.map(function (point) {
             return Object.assign({ device: { id: D.fieldService.deviceId } }, point);
@@ -2286,7 +2286,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "DVIRLog", search: { deviceSearch: { id: D.fieldService.deviceId }, fromDate: D.fieldService.geotabFrom, toDate: D.fieldService.departureUtc } },
+          args: { database: "demo_vegas", typeName: "DVIRLog", search: { deviceSearch: { id: D.fieldService.deviceId }, fromDate: D.fieldService.geotabFrom, toDate: D.fieldService.departureUtc } },
           summary: "no inspection report returned before departure",
           result: "[]",
         },
@@ -2440,7 +2440,7 @@ window.CONVERSATIONS = {
     "ep13-salesforce": {
       id: "ep13-salesforce",
       title: "Ep13 · Geotab + Salesforce",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         { type: "system", text: "This flow spans two connectors: Geotab + Salesforce." },
         {
@@ -2451,7 +2451,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "LogRecord", search: { deviceSearch: { id: "ba" }, fromDate: "yesterday 00:00", toDate: "yesterday 23:59" } },
+          args: { database: "demo_spain", typeName: "LogRecord", search: { deviceSearch: { id: "ba" }, fromDate: "yesterday 00:00", toDate: "yesterday 23:59" } },
           summary: "Demo - 12 arrived at the customer site 14:32 yesterday",
           result:
             '[\n  { "device": "Demo - 12", "latitude": 41.123, "longitude": 2.456, "dateTime": "2026-06-18T14:32Z", "note": "matches customer site geofence" }\n]',
@@ -2500,7 +2500,7 @@ window.CONVERSATIONS = {
     "ep13-close": {
       id: "ep13-close",
       title: "Ep13 · Close the case",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "assistant",
@@ -2544,7 +2544,7 @@ window.CONVERSATIONS = {
     "ep13-leaveopen": {
       id: "ep13-leaveopen",
       title: "Ep13 · Leave the case open",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "assistant",
@@ -2563,10 +2563,10 @@ window.CONVERSATIONS = {
     "ep7-ace": {
       id: "ep7-ace",
       title: "Ep7 · Ask the Geotab data agent",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         dataAgent({
-          database: "demo_fh_vegas9",
+          database: "demo_vegas",
           prompt: "Which 5 vehicles had the most speeding events in the last 7 days, and how many each?" + AGENT_NOTRACK,
           summary: "generated SQL + 5 ranked rows + CSV link",
           sql: "WITH t_counts AS (\n    SELECT DeviceId\n         , COUNT(DISTINCT EventId) AS Speeding_events\n      FROM `Events`\n     WHERE Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 7 DAY)\n       AND Event_ActiveFrom <  DATETIME_ADD(CURRENT_DATETIME(), INTERVAL 1 DAY)\n       AND LOWER(RuleName) LIKE '%speeding%'\n     GROUP BY DeviceId\n)\n, t_names AS (\n    SELECT DeviceId\n         , ANY_VALUE(DeviceName) AS DeviceName\n      FROM `LatestVehicleMetadata`\n     GROUP BY DeviceId\n)\nSELECT COALESCE(n.DeviceName, c.DeviceId) AS Vehicle\n     , c.DeviceId\n     , c.Speeding_events\n  FROM t_counts c\n  LEFT JOIN t_names n\n    ON c.DeviceId = n.DeviceId\n ORDER BY c.Speeding_events DESC, Vehicle\n LIMIT 5",
@@ -2610,7 +2610,7 @@ window.CONVERSATIONS = {
     "ep7-reasoning": {
       id: "ep7-reasoning",
       title: "Ep7 · The SQL behind the answer",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -2639,7 +2639,7 @@ window.CONVERSATIONS = {
     "ep8-maintenance": {
       id: "ep8-maintenance",
       title: "Ep8 · Triage the worklist",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "assistant",
@@ -2649,7 +2649,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetCountOf",
-          args: { database: "demo_fh9", typeName: "FaultData", search: { fromDate: "…7 days ago", toDate: "now" } },
+          args: { database: "demo_spain", typeName: "FaultData", search: { fromDate: "…7 days ago", toDate: "now" } },
           summary: "599 fault records this week",
           result: '{ "result": 599 }',
         },
@@ -2658,7 +2658,7 @@ window.CONVERSATIONS = {
           text: "599 sounds like fires everywhere. Before I jump to that, let me have the data agent break it down per vehicle — that number on its own doesn't tell you where to actually look.",
         },
         dataAgent({
-          database: "demo_fh9",
+          database: "demo_spain",
           prompt: "Which 5 vehicles had the most fault data records in the last 7 days, and how many each?" + AGENT_NOTRACK,
           summary: "one vehicle dominates — Demo-08: 112 of 599",
           sql: "WITH t_fault AS (\n  SELECT DeviceId\n       , COUNT(*) AS Fault_records\n    FROM `FaultData`\n   WHERE StreamDateTime >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 7 DAY)\n     AND StreamDateTime < DATETIME_ADD(CURRENT_DATETIME(), INTERVAL 1 DAY)\n   GROUP BY DeviceId\n)\nSELECT COALESCE(m.DeviceName, t_fault.DeviceId) AS Vehicle_name\n     , t_fault.DeviceId\n     , t_fault.Fault_records\n  FROM t_fault\n  LEFT JOIN (SELECT DeviceId, ANY_VALUE(DeviceName) AS DeviceName\n               FROM `LatestVehicleMetadata`\n              GROUP BY DeviceId) m\n    ON t_fault.DeviceId = m.DeviceId\n ORDER BY t_fault.Fault_records DESC, Vehicle_name\n LIMIT 5",
@@ -2705,14 +2705,14 @@ window.CONVERSATIONS = {
     "ep9-fleet-08": {
       id: "ep9-fleet-08",
       title: "Ep9 · What is Demo - 08",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         { type: "assistant", text: "Let me check Demo - 08's VIN." },
         {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "Device", search: { name: "Demo - 08" }, propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
+          args: { database: "demo_spain", typeName: "Device", search: { name: "Demo - 08" }, propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
           summary: "Demo - 08 — VIN WDB9076571P106590",
           result: '[\n  { "name": "Demo - 08", "vehicleIdentificationNumber": "WDB9076571P106590" }\n]',
         },
@@ -2720,7 +2720,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "DecodeVins",
-          args: { database: "demo_fh9", vins: ["WDB9076571P106590"] },
+          args: { database: "demo_spain", vins: ["WDB9076571P106590"] },
           summary: "Mercedes-Benz Sprinter 907",
           result: '[\n  { "make": "Mercedes-Benz", "model": "Sprinter 907" }\n]',
         },
@@ -2740,14 +2740,14 @@ window.CONVERSATIONS = {
     "ep9-fleet-06": {
       id: "ep9-fleet-06",
       title: "Ep9 · What is Demo - 06",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         { type: "assistant", text: "Let me check Demo - 06's VIN." },
         {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "Device", search: { name: "Demo - 06" }, propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
+          args: { database: "demo_spain", typeName: "Device", search: { name: "Demo - 06" }, propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
           summary: "Demo - 06 — VIN WDB9076571P106588",
           result: '[\n  { "name": "Demo - 06", "vehicleIdentificationNumber": "WDB9076571P106588" }\n]',
         },
@@ -2755,7 +2755,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "DecodeVins",
-          args: { database: "demo_fh9", vins: ["WDB9076571P106588"] },
+          args: { database: "demo_spain", vins: ["WDB9076571P106588"] },
           summary: "Mercedes-Benz Sprinter 907",
           result: '[\n  { "make": "Mercedes-Benz", "model": "Sprinter 907" }\n]',
         },
@@ -2774,14 +2774,14 @@ window.CONVERSATIONS = {
     "ep9-fleet-12": {
       id: "ep9-fleet-12",
       title: "Ep9 · What is Demo - 12",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         { type: "assistant", text: "Let me check Demo - 12's VIN." },
         {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "Device", search: { name: "Demo - 12" }, propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
+          args: { database: "demo_spain", typeName: "Device", search: { name: "Demo - 12" }, propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
           summary: "Demo - 12 — VIN WDF9634031C001659",
           result: '[\n  { "name": "Demo - 12", "vehicleIdentificationNumber": "WDF9634031C001659" }\n]',
         },
@@ -2789,7 +2789,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "DecodeVins",
-          args: { database: "demo_fh9", vins: ["WDF9634031C001659"] },
+          args: { database: "demo_spain", vins: ["WDF9634031C001659"] },
           summary: "Mercedes-Benz New Actros",
           result: '[\n  { "make": "Mercedes-Benz", "model": "New Actros" }\n]',
         },
@@ -2808,14 +2808,14 @@ window.CONVERSATIONS = {
     "ep9-fleet-23-31": {
       id: "ep9-fleet-23-31",
       title: "Ep9 · What are Demo - 23 & Demo - 31",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         { type: "assistant", text: "Let me check both VINs." },
         {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "Device", search: { ids: ["Demo - 23", "Demo - 31"] }, propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
+          args: { database: "demo_spain", typeName: "Device", search: { ids: ["Demo - 23", "Demo - 31"] }, propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
           summary: "2 VINs",
           result:
             '[\n  { "name": "Demo - 23", "vehicleIdentificationNumber": "VF611A364JD011743" },\n' +
@@ -2825,7 +2825,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "DecodeVins",
-          args: { database: "demo_fh9", vins: ["VF611A364JD011743", "WMAR62ZZ5LT034495"] },
+          args: { database: "demo_spain", vins: ["VF611A364JD011743", "WMAR62ZZ5LT034495"] },
           summary: "Renault T · MAN Lion's Intercity C",
           result:
             '[\n  { "make": "Renault", "model": "T", "year": "2018", "engine": "Euro 6", "body": "Tractor" },\n' +
@@ -2848,14 +2848,14 @@ window.CONVERSATIONS = {
     "ep9-fleet-01-vegas": {
       id: "ep9-fleet-01-vegas",
       title: "Ep9 · What is Demo - 01 (Vegas)",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         { type: "assistant", text: "Let me check Demo - 01's VIN." },
         {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "Device", search: { name: "Demo - 01" }, propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
+          args: { database: "demo_vegas", typeName: "Device", search: { name: "Demo - 01" }, propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
           summary: "Demo - 01 — VIN 1FTBR1Y84PK500125",
           result: '[\n  { "name": "Demo - 01", "vehicleIdentificationNumber": "1FTBR1Y84PK500125" }\n]',
         },
@@ -2863,7 +2863,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "DecodeVins",
-          args: { database: "demo_fh_vegas9", vins: ["1FTBR1Y84PK500125"] },
+          args: { database: "demo_vegas", vins: ["1FTBR1Y84PK500125"] },
           summary: "Ford Transit 250 cargo van",
           result: '[\n  { "make": "Ford", "model": "Transit 250", "body": "Cargo Van" }\n]',
         },
@@ -2882,13 +2882,13 @@ window.CONVERSATIONS = {
     "ep9-fleet-vegas": {
       id: "ep9-fleet-vegas",
       title: "Ep9 · What's in the Vegas fleet",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "Device", propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
+          args: { database: "demo_vegas", typeName: "Device", propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
           summary: "50 vehicles, 50 distinct VINs",
           result:
             '[\n  { "name": "Demo - 01", "vehicleIdentificationNumber": "1FTBR1Y84PK500125" },\n' +
@@ -2900,7 +2900,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "DecodeVins",
-          args: { database: "demo_fh_vegas9", vins: ["1FTBR1Y84PK500125", "1FTFW1E84PK612040"] },
+          args: { database: "demo_vegas", vins: ["1FTBR1Y84PK500125", "1FTFW1E84PK612040"] },
           summary: "Ford Transit 250 · Ford F-150",
           result:
             '[\n  { "make": "Ford", "model": "Transit 250", "body": "Cargo Van" },\n' +
@@ -2925,7 +2925,7 @@ window.CONVERSATIONS = {
     "ep9-fleet-hub": {
       id: "ep9-fleet-hub",
       title: "Ep9 · Fleet mix + EV candidates",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "assistant",
@@ -2935,7 +2935,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "Device", propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
+          args: { database: "demo_spain", typeName: "Device", propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
           summary: "50 vehicles, 5 distinct WMI+VDS prefixes",
           result:
             '[\n  { "name": "Demo - 01", "vehicleIdentificationNumber": "WMAR62ZZ5LT034475" },\n' +
@@ -2952,7 +2952,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "DecodeVins",
-          args: { database: "demo_fh9", vins: ["WMAR62ZZ5LT034475", "WDB9076571P106590", "WDF9634031C001659", "VF611A364JD011741", "WEB63372313280840"] },
+          args: { database: "demo_spain", vins: ["WMAR62ZZ5LT034475", "WDB9076571P106590", "WDF9634031C001659", "VF611A364JD011741", "WEB63372313280840"] },
           summary: "MAN coach · Mercedes Sprinter · Actros · Renault T · Mercedes Intouro",
           result:
             '[\n  { "make": "MAN", "model": "Lion\'s Intercity C", "year": "2020" },\n' +
@@ -2988,7 +2988,7 @@ window.CONVERSATIONS = {
     "ep9-fleet": {
       id: "ep9-fleet",
       title: "Ep9 · What's in the fleet",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "assistant",
@@ -2998,7 +2998,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "Device", propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
+          args: { database: "demo_spain", typeName: "Device", propertySelector: { fields: ["name", "vehicleIdentificationNumber"] } },
           summary: "50 vehicles, 5 distinct WMI+VDS prefixes",
           result:
             '[\n  { "name": "Demo - 01", "vehicleIdentificationNumber": "WMAR62ZZ5LT034475" },\n' +
@@ -3015,7 +3015,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "DecodeVins",
-          args: { database: "demo_fh9", vins: ["WMAR62ZZ5LT034475", "WDB9076571P106590", "WDF9634031C001659", "VF611A364JD011741", "WEB63372313280840"] },
+          args: { database: "demo_spain", vins: ["WMAR62ZZ5LT034475", "WDB9076571P106590", "WDF9634031C001659", "VF611A364JD011741", "WEB63372313280840"] },
           summary: "MAN coach · Mercedes Sprinter · Actros · Renault T · Mercedes Intouro",
           result:
             '[\n  { "make": "MAN", "model": "Lion\'s Intercity C", "year": "2020" },\n' +
@@ -3052,7 +3052,7 @@ window.CONVERSATIONS = {
       events: [
         {
           type: "chart",
-          title: "Fleet composition · demo_fh9 (decoded from VINs)",
+          title: "Fleet composition · demo_spain (decoded from VINs)",
           bars: [
             { label: "MAN Lion's Intercity (coach)", value: 25 },
             { label: "Mercedes Actros (truck)", value: 10 },
@@ -3077,13 +3077,13 @@ window.CONVERSATIONS = {
     "ep9-ev": {
       id: "ep9-ev",
       title: "Ep9 · EV-conversion case (Sprinters)",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "Trip", search: { deviceSearch: { ids: ["Demo - 06", "Demo - 07", "Demo - 08", "Demo - 09", "Demo - 10"] }, fromDate: "…30 days ago", toDate: "now" } },
+          args: { database: "demo_spain", typeName: "Trip", search: { deviceSearch: { ids: ["Demo - 06", "Demo - 07", "Demo - 08", "Demo - 09", "Demo - 10"] }, fromDate: "…30 days ago", toDate: "now" } },
           summary: "Sprinters average ~62 mi/day, max single trip ~140 mi",
           result: '{ "avgDailyMiles": 62, "maxSingleTrip_mi": 140, "longestGapBetweenTrips_h": 9 }',
         },
@@ -3111,13 +3111,13 @@ window.CONVERSATIONS = {
     "ep9-ev-vegas": {
       id: "ep9-ev-vegas",
       title: "Ep9 · EV-conversion case (Vegas)",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "Trip", search: { deviceSearch: { ids: ["Demo - 01", "Demo - 02", "Demo - 03", "Demo - 45"] }, fromDate: "…30 days ago", toDate: "now" } },
+          args: { database: "demo_vegas", typeName: "Trip", search: { deviceSearch: { ids: ["Demo - 01", "Demo - 02", "Demo - 03", "Demo - 45"] }, fromDate: "…30 days ago", toDate: "now" } },
           summary: "Transit sample ~58 mi/day; F-150 sample (Demo - 45) ~71 mi/day",
           result: '{ "transit": { "avgDailyMiles": 58, "maxSingleTrip_mi": 95, "longestGapBetweenTrips_h": 11 }, "f150": { "avgDailyMiles": 71, "maxSingleTrip_mi": 130, "longestGapBetweenTrips_h": 9 } }',
         },
@@ -3145,13 +3145,13 @@ window.CONVERSATIONS = {
     "ep10-postedspeed": {
       id: "ep10-postedspeed",
       title: "Ep10 · Posted-speed truth-check",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "tool",
           server: "geotab",
           name: "GetPostedRoadSpeedsForDevice",
-          args: { database: "demo_fh_vegas9", deviceId: "b1 (Demo - 01)", fromDate: "18 Jun 00:00", toDate: "18 Jun 23:59" },
+          args: { database: "demo_vegas", deviceId: "b1 (Demo - 01)", fromDate: "18 Jun 00:00", toDate: "18 Jun 23:59" },
           summary: "per-segment posted limits along the route · 10–65 mph",
           result:
             '[\n  { "date": "…00:03", "maxSpeed_kmh": 104.61, "isEstimate": false },  // 65 mph\n' +
@@ -3185,13 +3185,13 @@ window.CONVERSATIONS = {
     "ep12-investigate": {
       id: "ep12-investigate",
       title: "Ep12 · Investigation loop",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "FaultData", search: { deviceSearch: { id: "b6" }, fromDate: "…30 days ago", toDate: "now" } },
+          args: { database: "demo_spain", typeName: "FaultData", search: { deviceSearch: { id: "b6" }, fromDate: "…30 days ago", toDate: "now" } },
           summary: "Demo - 08 — 14 faults in 30 days, 9 of them the same code",
           result:
             '[\n  { "diagnostic": "DeviceHasBeenUnpluggedId", "count": 9 },\n' +
@@ -3207,7 +3207,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "Trip", search: { deviceSearch: { id: "b6" }, fromDate: "…30 days ago", toDate: "now" } },
+          args: { database: "demo_spain", typeName: "Trip", search: { deviceSearch: { id: "b6" }, fromDate: "…30 days ago", toDate: "now" } },
           summary: "Demo - 08 — 2,140 mi in 30 days vs. fleet avg 5,800 mi",
           result: '{ "device": "Demo - 08", "distance_mi": 2140, "fleetAvg_mi": 5800 }',
         },
@@ -3221,7 +3221,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "ExceptionEvent", search: { deviceSearch: { id: "b6" }, ruleSearch: { id: "HarshBrakingId" }, fromDate: "…30 days ago", toDate: "now" } },
+          args: { database: "demo_spain", typeName: "ExceptionEvent", search: { deviceSearch: { id: "b6" }, ruleSearch: { id: "HarshBrakingId" }, fromDate: "…30 days ago", toDate: "now" } },
           summary: "Demo - 08 — 3 harsh-braking events in 30 days (fleet avg: 2.5)",
           result: '{ "device": "Demo - 08", "harshEvents": 3, "fleetAvg": 2.5 }',
         },
@@ -3235,7 +3235,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "FaultData", search: { deviceSearch: { id: "b6" }, diagnosticSearch: { id: "DeviceHasBeenUnpluggedId" }, fromDate: "…30 days ago", toDate: "now" } },
+          args: { database: "demo_spain", typeName: "FaultData", search: { deviceSearch: { id: "b6" }, diagnosticSearch: { id: "DeviceHasBeenUnpluggedId" }, fromDate: "…30 days ago", toDate: "now" } },
           summary: "all 9 dated after 22 May — none before",
           result:
             '[\n  { "dateTime": "2026-05-22T…" }, { "dateTime": "2026-05-24T…" }, { "dateTime": "2026-05-29T…" },\n' +
@@ -3265,13 +3265,13 @@ window.CONVERSATIONS = {
     "ep-dispatch": {
       id: "ep-dispatch",
       title: "Ep-Dispatch · Closest available vehicle",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "DeviceStatusInfo", propertySelector: { fields: ["device", "latitude", "longitude", "speed", "isDriving"] }, resultsLimit: 50 },
+          args: { database: "demo_vegas", typeName: "DeviceStatusInfo", propertySelector: { fields: ["device", "latitude", "longitude", "speed", "isDriving"] }, resultsLimit: 50 },
           summary: "50 live positions · 21 driving, 29 parked right now",
           result:
             '[\n  { "device": { "id": "b1" },  "name": "Demo - 01", "latitude": 36.1662, "longitude": -115.1689, "speed": 59,  "isDriving": true  },\n' +
@@ -3300,13 +3300,13 @@ window.CONVERSATIONS = {
     "ep-dispatch-send-45": {
       id: "ep-dispatch-send-45",
       title: "Ep-Dispatch · Dispatch Demo - 45",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh_vegas9", typeName: "Trip", entity: { device: "Demo - 45", note: "Dispatched to downtown job" } },
+          args: { database: "demo_vegas", typeName: "Trip", entity: { device: "Demo - 45", note: "Dispatched to downtown job" } },
           summary: "Job assigned to Demo - 45",
           write: true,
           result: '{ "result": "Tripb…dispatch-45" }',
@@ -3326,13 +3326,13 @@ window.CONVERSATIONS = {
     "ep-dispatch-send-50": {
       id: "ep-dispatch-send-50",
       title: "Ep-Dispatch · Dispatch Demo - 50",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh_vegas9", typeName: "Trip", entity: { device: "Demo - 50", note: "Dispatched to downtown job" } },
+          args: { database: "demo_vegas", typeName: "Trip", entity: { device: "Demo - 50", note: "Dispatched to downtown job" } },
           summary: "Job assigned to Demo - 50",
           write: true,
           result: '{ "result": "Tripb…dispatch-50" }',
@@ -3441,7 +3441,7 @@ window.CONVERSATIONS = {
       events: [
         {
           type: "system",
-          text: "Querying **both** demo databases — demo_fh_vegas9 (Las Vegas) and demo_fh9 (Spain)…",
+          text: "Querying **both** demo databases (Las Vegas and Spain)…",
         },
         {
           type: "assistant",
@@ -3451,7 +3451,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "DeviceStatusInfo", propertySelector: { fields: ["isDriving"] }, resultsLimit: 50 },
+          args: { database: "demo_vegas", typeName: "DeviceStatusInfo", propertySelector: { fields: ["isDriving"] }, resultsLimit: 50 },
           summary: "21 / 50 driving right now (42%)",
           result: "// 50 records → 21 isDriving:true",
         },
@@ -3463,7 +3463,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "DeviceStatusInfo", propertySelector: { fields: ["isDriving"] }, resultsLimit: 50 },
+          args: { database: "demo_spain", typeName: "DeviceStatusInfo", propertySelector: { fields: ["isDriving"] }, resultsLimit: 50 },
           summary: "10 / 50 driving right now (20%)",
           result: "// 50 records → 10 isDriving:true",
         },
@@ -3475,7 +3475,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetCountOf",
-          args: { database: "demo_fh_vegas9", typeName: "ExceptionEvent", search: { fromDate: "…7 days ago", toDate: "now" } },
+          args: { database: "demo_vegas", typeName: "ExceptionEvent", search: { fromDate: "…7 days ago", toDate: "now" } },
           summary: "4,933 exception events this week",
           result: '{ "result": 4933 }',
         },
@@ -3487,7 +3487,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetCountOf",
-          args: { database: "demo_fh9", typeName: "ExceptionEvent", search: { fromDate: "…7 days ago", toDate: "now" } },
+          args: { database: "demo_spain", typeName: "ExceptionEvent", search: { fromDate: "…7 days ago", toDate: "now" } },
           summary: "1,347 exception events this week",
           result: '{ "result": 1347 }',
         },
@@ -3549,13 +3549,13 @@ window.CONVERSATIONS = {
     "ep-dashcam": {
       id: "ep-dashcam",
       title: "Ep-Dashcam · Pull the clip (illustrative)",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "tool",
           server: "geotab",
           name: "SearchMedia",
-          args: { database: "demo_fh_vegas9", deviceId: "b1 (Demo - 01)", fromDate: "18 Jun 00:00", toDate: "18 Jun 23:59", mediaType: "Video" },
+          args: { database: "demo_vegas", deviceId: "b1 (Demo - 01)", fromDate: "18 Jun 00:00", toDate: "18 Jun 23:59", mediaType: "Video" },
           summary: "no media records found",
           result: '{ "result": [] }',
         },
@@ -3603,7 +3603,7 @@ window.CONVERSATIONS = {
     "ep-safety-risk": {
       id: "ep-safety-risk",
       title: "Safety · Riskiest drivers this week",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -3615,7 +3615,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "DriverChange", search: { fromDate: "…7 days ago", toDate: "now" }, propertySelector: { fields: ["driver", "device", "dateTime"] }, resultsLimit: 100 },
+          args: { database: "demo_vegas", typeName: "DriverChange", search: { fromDate: "…7 days ago", toDate: "now" }, propertySelector: { fields: ["driver", "device", "dateTime"] }, resultsLimit: 100 },
           summary: "49 of 50 vehicles have an assigned driver on shift this week",
           result:
             '[\n  { "driver": "Marcus Bell", "device": "Demo - 08" },\n' +
@@ -3633,7 +3633,7 @@ window.CONVERSATIONS = {
             "the weights end up in the SQL it returns, so you can check them.",
         },
         dataAgent({
-          database: "demo_fh_vegas9",
+          database: "demo_vegas",
           prompt: "Rank drivers by weighted safety score for the last 7 days. For each, give the score (0-100, higher is safer), total risk events, and the breakdown by event type." + AGENT_NOTRACK,
           summary: "10 riskiest drivers \u00b7 scores 47\u201368 vs fleet avg 78",
           sql: "WITH t_events AS (\n    SELECT DriverId\n         , SUM(EventCount) AS Total_risk_events\n         , SUM(IF(LOWER(RuleName) LIKE '%seat%belt%', EventCount, 0)) AS Seatbelt_events\n         , SUM(IF(LOWER(RuleName) LIKE '%speeding%', EventCount, 0)) AS Speeding_events\n         , SUM(IF(LOWER(RuleName) LIKE '%harsh%brak%', EventCount, 0)) AS Harsh_braking_events\n         , SUM(IF(LOWER(RuleName) LIKE '%harsh%corner%', EventCount, 0)) AS Harsh_cornering_events\n         , SUM(IF(LOWER(RuleName) LIKE '%harsh%accel%', EventCount, 0)) AS Harsh_acceleration_events\n         , SUM(IF(LOWER(RuleName) NOT LIKE '%seat%belt%'\n                   AND LOWER(RuleName) NOT LIKE '%speeding%'\n                   AND LOWER(RuleName) NOT LIKE '%harsh%brak%'\n                   AND LOWER(RuleName) NOT LIKE '%harsh%corner%'\n                   AND LOWER(RuleName) NOT LIKE '%harsh%accel%', EventCount, 0)) AS Other_events\n      FROM `DriverEvents_Daily`\n     WHERE Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)\n       AND Local_Date < CURRENT_DATE()\n       AND (State IS NULL OR State = 'ExceptionEventStateValidId')\n     GROUP BY DriverId\n)\n, t_dist AS (\n    SELECT DriverId\n         , SUM(Distance_Km) AS Distance_km\n      FROM `DriverKPI_Daily`\n     WHERE Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)\n       AND Local_Date < CURRENT_DATE()\n     GROUP BY DriverId\n)\n, t_scored AS (\n    SELECT d.DriverId\n         , COALESCE(e.Total_risk_events, 0) AS Total_risk_events\n         , COALESCE(e.Seatbelt_events, 0) AS Seatbelt_events\n         , COALESCE(e.Speeding_events, 0) AS Speeding_events\n         , COALESCE(e.Harsh_braking_events, 0) AS Harsh_braking_events\n         , COALESCE(e.Harsh_cornering_events, 0) AS Harsh_cornering_events\n         , COALESCE(e.Harsh_acceleration_events, 0) AS Harsh_acceleration_events\n         , COALESCE(e.Other_events, 0) AS Other_events\n         , d.Distance_km\n         , (3 * COALESCE(e.Seatbelt_events, 0)\n            + 2 * COALESCE(e.Speeding_events, 0)\n            + 2 * COALESCE(e.Harsh_braking_events, 0)\n            + 1.5 * COALESCE(e.Harsh_cornering_events, 0)\n            + 1 * COALESCE(e.Harsh_acceleration_events, 0)\n            + 1 * COALESCE(e.Other_events, 0)) AS Weighted_events\n      FROM t_dist d\n      LEFT JOIN t_events e\n        ON e.DriverId = d.DriverId\n     WHERE d.Distance_km > 0\n)\nSELECT RANK() OVER (ORDER BY 100 / (1 + SAFE_DIVIDE(Weighted_events, Distance_km) * 100 / 10) DESC) AS Safety_rank\n     , COALESCE(dm.FullName, CONCAT(dm.FirstName, ' ', dm.LastName), dm.DisplayName, s.DriverId) AS Driver_name\n     , ROUND(100 / (1 + SAFE_DIVIDE(s.Weighted_events, s.Distance_km) * 100 / 10), 1) AS Safety_score\n     , s.Total_risk_events\n     , s.Seatbelt_events\n     , s.Speeding_events\n     , s.Harsh_braking_events\n     , s.Harsh_cornering_events\n     , s.Harsh_acceleration_events\n     , s.Other_events\n     , ROUND(s.Distance_km, 1) AS Distance_km\n     , ROUND(s.Weighted_events, 1) AS Weighted_events\n  FROM t_scored s\n  LEFT JOIN (\n        SELECT DriverId\n             , ANY_VALUE(FullName) AS FullName\n             , ANY_VALUE(FirstName) AS FirstName\n             , ANY_VALUE(LastName) AS LastName\n             , ANY_VALUE(DisplayName) AS DisplayName\n          FROM `DriverMetadata`\n         GROUP BY DriverId\n    ) dm\n    ON dm.DriverId = s.DriverId\n ORDER BY Safety_rank, Driver_name",
@@ -3694,7 +3694,7 @@ window.CONVERSATIONS = {
     "ep-safety-harsh": {
       id: "ep-safety-harsh",
       title: "Safety · Harsh braking by driver",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -3702,7 +3702,7 @@ window.CONVERSATIONS = {
             "Let me pull harsh-braking events for the last 30 days, broken out by driver — and graded by severity, " +
             "because a gentle tap and a near-collision both log as \"harsh brake\" but they're not the same problem.",
         },
-        dataAgentTimeout({ database: "demo_fh_vegas9", prompt: "Harsh braking events in the last 30 days by driver. For the top drivers give total events split into severe / moderate / mild by deceleration g-force, plus their change vs the previous 30 days." + AGENT_NOTRACK, summary: "timed out at 60 s · outcome unknown" }),
+        dataAgentTimeout({ database: "demo_vegas", prompt: "Harsh braking events in the last 30 days by driver. For the top drivers give total events split into severe / moderate / mild by deceleration g-force, plus their change vs the previous 30 days." + AGENT_NOTRACK, summary: "timed out at 60 s · outcome unknown" }),
         {
           type: "assistant",
           text:
@@ -3711,7 +3711,7 @@ window.CONVERSATIONS = {
             "is one thing per call, so I'll split it: the counts and the trend first, then the severity grading on its own.",
         },
         dataAgent({
-          database: "demo_fh_vegas9",
+          database: "demo_vegas",
           prompt: "Harsh braking events in the last 30 days by driver, with each driver's change versus the previous 30 days." + AGENT_NOTRACK,
           summary: "412 events fleet-wide \u00b7 top 5 drivers own 196 (48%)",
           sql: "WITH t_events AS (\n    SELECT de.DriverId\n         , SUM(IF(de.Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY), de.EventCount, 0)) AS Last_30_days_events\n         , SUM(IF(de.Local_Date < DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY), de.EventCount, 0)) AS Previous_30_days_events\n      FROM `DriverEvents_Daily` AS de\n     WHERE de.Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 60 DAY)\n       AND de.Local_Date < DATE_ADD(CURRENT_DATE(), INTERVAL 1 DAY)\n       AND LOWER(de.RuleName) LIKE '%harsh%braking%'\n     GROUP BY de.DriverId\n)\nSELECT t.DriverId\n     , COALESCE(dm.FullName, dm.DisplayName, t.DriverId) AS Driver_name\n     , t.Last_30_days_events\n     , t.Previous_30_days_events\n     , t.Last_30_days_events - t.Previous_30_days_events AS Change_in_events\n     , ROUND(SAFE_DIVIDE(t.Last_30_days_events - t.Previous_30_days_events, t.Previous_30_days_events) * 100, 1) AS Change_percent\n  FROM t_events AS t\n  LEFT JOIN (\n        SELECT DriverId\n             , ANY_VALUE(FullName) AS FullName\n             , ANY_VALUE(DisplayName) AS DisplayName\n          FROM `DriverMetadata`\n         WHERE DATE(Driver_ActiveTo) >= DATE_SUB(CURRENT_DATE(), INTERVAL 60 DAY)\n           AND DATE(Driver_ActiveFrom) <= CURRENT_DATE()\n         GROUP BY DriverId\n  ) AS dm\n    ON t.DriverId = dm.DriverId\n ORDER BY t.Last_30_days_events DESC, Change_in_events DESC",
@@ -3722,7 +3722,7 @@ window.CONVERSATIONS = {
           }),
         }),
         dataAgent({
-          database: "demo_fh_vegas9",
+          database: "demo_vegas",
           prompt: "For harsh braking events in the last 30 days, grade each event by its peak deceleration from the accelerometer readings during the event: severe above 0.45 g, moderate 0.3 to 0.45 g, mild below 0.3 g. Return the count of severe, moderate and mild events per driver." + AGENT_NOTRACK,
           summary: "graded from the accelerometer \u00b7 Sam Whitfield has the most severe (9)",
           sql: "WITH t_brakes AS (\n    SELECT EventId, DeviceId, UTC_ActiveFrom, UTC_ActiveTo\n      FROM `Events`\n     WHERE Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 30 DAY)\n       AND Event_ActiveFrom <  DATETIME_ADD(CURRENT_DATETIME(), INTERVAL 1 DAY)\n       AND LOWER(RuleName) LIKE '%harsh%brak%'\n)\n, t_peak AS (\n    SELECT b.EventId, b.DeviceId, b.UTC_ActiveFrom\n         , MAX(ABS(s.Data)) / 9.80665 AS Peak_g\n      FROM t_brakes b\n      JOIN `StatusData` s\n        ON s.DeviceId = b.DeviceId\n       AND s.StatusDateTime >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 31 DAY)\n       AND s.DiagnosticId = 'DiagnosticAccelerationForwardBrakingId'\n       AND s.UTC_StatusTimestamp BETWEEN TIMESTAMP_SUB(b.UTC_ActiveFrom, INTERVAL 2 SECOND)\n                                     AND TIMESTAMP_ADD(b.UTC_ActiveTo, INTERVAL 2 SECOND)\n     GROUP BY b.EventId, b.DeviceId, b.UTC_ActiveFrom\n)\n, t_driver AS (\n    SELECT p.*, t.DriverId\n      FROM t_peak p\n      LEFT JOIN `Trip` t\n        ON t.DeviceId = p.DeviceId\n       AND t.TripStartDateTime >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 31 DAY)\n       AND p.UTC_ActiveFrom BETWEEN t.UTC_TripStartTimestamp AND t.UTC_TripEndTimestamp\n)\nSELECT COALESCE(dm.FullName, dm.DisplayName, d.DriverId) AS Driver_name\n     , COUNTIF(d.Peak_g > 0.45) AS Severe\n     , COUNTIF(d.Peak_g BETWEEN 0.3 AND 0.45) AS Moderate\n     , COUNTIF(d.Peak_g < 0.3) AS Mild\n  FROM t_driver d\n  LEFT JOIN `DriverMetadata` dm\n    ON dm.DriverId = d.DriverId\n   AND CURRENT_TIMESTAMP() BETWEEN dm.UTC_ActiveFrom AND dm.UTC_ActiveTo\n GROUP BY Driver_name\n ORDER BY Severe DESC, Driver_name",
@@ -3767,7 +3767,7 @@ window.CONVERSATIONS = {
     "ep-safety-harsh-spain": {
       id: "ep-safety-harsh-spain",
       title: "Safety · Harsh-braking hotspot",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -3779,7 +3779,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "ExceptionEvent", search: { ruleSearch: { id: "RuleHarshBrakingId" }, deviceSearch: { id: "b33 (Demo - 33)" }, fromDate: "…30 days ago", toDate: "now" }, propertySelector: { fields: ["activeFrom", "latitude", "longitude"] }, resultsLimit: 100 },
+          args: { database: "demo_vegas", typeName: "ExceptionEvent", search: { ruleSearch: { id: "RuleHarshBrakingId" }, deviceSearch: { id: "b33 (Demo - 33)" }, fromDate: "…30 days ago", toDate: "now" }, propertySelector: { fields: ["activeFrom", "latitude", "longitude"] }, resultsLimit: 100 },
           summary: "58 events geocoded · 23 cluster at one intersection, mostly 16:00–18:00",
           result:
             '// reverse-geocoded + bucketed by location and hour\n' +
@@ -3858,7 +3858,7 @@ window.CONVERSATIONS = {
     "ep-safety-schoolzone": {
       id: "ep-safety-schoolzone",
       title: "Safety · Speeding in school zones",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -3871,7 +3871,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh_vegas9", typeName: "Zone", search: { name: "%school%" }, propertySelector: { fields: ["id", "name"] } },
+          args: { database: "demo_vegas", typeName: "Zone", search: { name: "%school%" }, propertySelector: { fields: ["id", "name"] } },
           summary: "no dedicated school-zone geofences yet — falling back to posted-speed proxy",
           result: '{ "result": [] }',
         },
@@ -3885,7 +3885,7 @@ window.CONVERSATIONS = {
             "by driver and street, and match the streets to the Clark County schools on them.",
         },
         dataAgent({
-          database: "demo_fh_vegas9",
+          database: "demo_vegas",
           prompt: "This month, speeding events on road segments with a posted speed limit of 20 mph or lower, by driver: the street name, the posted limit, the worst speed and the local time of the worst one." + AGENT_NOTRACK,
           summary: "7 violations \u00b7 3 drivers \u00b7 all during school hours",
           sql: "WITH t_events AS (\n    SELECT EventId\n         , DeviceId\n         , UTC_ActiveFrom\n         , UTC_ActiveTo\n      FROM `Events`\n     WHERE Event_ActiveFrom >= DATETIME(DATE_TRUNC(CURRENT_DATE(), MONTH))\n       AND Event_ActiveFrom <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND LOWER(RuleName) LIKE '%speeding%'\n)\n, t_edges AS (\n    SELECT t_e.EventId\n         , t_e.DeviceId\n         , t_s.RoadName\n         , t_s.SpeedLimit\n         , t_s.MaxSpeed\n         , t_s.UTC_EdgeTimestampFrom\n         , t_s.EdgeFrom_TimeZoneId\n         , t_s.DeviceTimeZoneId\n         , t_s.EdgeTraversal_DateTimeFrom\n      FROM t_events t_e\n      JOIN `Snapped` t_s\n        ON t_s.DeviceId = t_e.DeviceId\n       AND t_s.TripStartDateTime >= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n       AND t_s.TripStartDateTime <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND t_s.UTC_EdgeTimestampFrom <= t_e.UTC_ActiveTo\n       AND t_s.UTC_EdgeTimestampTo   >= t_e.UTC_ActiveFrom\n     WHERE t_s.SpeedLimit <= 32.1869\n       AND t_s.SpeedLimit > 0\n       AND t_s.MaxSpeed > t_s.SpeedLimit\n)\n, t_driver_edges AS (\n    SELECT t_d.DriverId\n         , t_d.DeviceId\n         , t_d.RoadName\n         , t_d.SpeedLimit\n         , t_d.MaxSpeed\n         , t_d.EdgeTraversal_DateTimeFrom\n         , t_d.EventId\n      FROM (\n        SELECT t_x.*\n             , t_t.DriverId\n          FROM t_edges t_x\n          JOIN `Trip` t_t\n            ON t_t.DeviceId = t_x.DeviceId\n           AND t_t.TripStartDateTime >= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n           AND t_t.TripStartDateTime <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n           AND t_x.UTC_EdgeTimestampFrom BETWEEN t_t.UTC_TripStartTimestamp AND t_t.UTC_TripEndTimestamp\n      ) t_d\n     WHERE t_d.DriverId IS NOT NULL\n       AND t_d.DriverId != 'UnknownDriverId'\n)\n, t_ranked AS (\n    SELECT DriverId\n         , RoadName\n         , SpeedLimit\n         , MaxSpeed\n         , EdgeTraversal_DateTimeFrom\n         , COUNT(DISTINCT EventId) OVER (PARTITION BY DriverId) AS Speeding_events\n         , ROW_NUMBER() OVER (PARTITION BY DriverId ORDER BY MaxSpeed DESC, EdgeTraversal_DateTimeFrom) AS rn\n      FROM t_driver_edges\n)\nSELECT COALESCE(t_dm.FullName, t_dm.DisplayName, t_r.DriverId) AS Driver\n     , COALESCE(t_r.RoadName, 'Unnamed road') AS Street_name\n     , ROUND(t_r.SpeedLimit * 0.621371, 0) AS Posted_limit_mph\n     , ROUND(t_r.MaxSpeed * 0.621371, 1) AS Worst_speed_mph\n     , t_r.EdgeTraversal_DateTimeFrom AS Worst_speed_local_time\n     , t_r.Speeding_events\n  FROM t_ranked t_r\n  LEFT JOIN `DriverMetadata` t_dm\n    ON t_r.DriverId = t_dm.DriverId\n   AND t_r.EdgeTraversal_DateTimeFrom BETWEEN t_dm.Driver_ActiveFrom AND t_dm.Driver_ActiveTo\n WHERE t_r.rn = 1\n ORDER BY Worst_speed_mph DESC, Driver",
@@ -3929,7 +3929,7 @@ window.CONVERSATIONS = {
     "ep-safety-schoolzone-create": {
       id: "ep-safety-schoolzone-create",
       title: "Safety · Create school-zone alert",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -3943,7 +3943,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "ExecuteMultiCall",
-          args: { database: "demo_fh_vegas9", calls: [
+          args: { database: "demo_vegas", calls: [
             { method: "Add", params: { typeName: "Zone", entity: { name: "School Zone — Walter Bracken STEAM", radius_m: 150 } } },
             { method: "Add", params: { typeName: "Zone", entity: { name: "School Zone — John S. Park Elementary", radius_m: 150 } } },
             { method: "Add", params: { typeName: "Zone", entity: { name: "School Zone — Las Vegas Academy", radius_m: 150 } } },
@@ -3960,7 +3960,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "ExecuteMultiCall",
-          args: { database: "demo_fh_vegas9", calls: [
+          args: { database: "demo_vegas", calls: [
             { method: "Add", params: { typeName: "Rule", entity: { name: "Speeding — Walter Bracken STEAM", zone: "Zoneb…bracken", thresholdMph: 15 } } },
             { method: "Add", params: { typeName: "Rule", entity: { name: "Speeding — John S. Park Elementary", zone: "Zoneb…park", thresholdMph: 15 } } },
             { method: "Add", params: { typeName: "Rule", entity: { name: "Speeding — Las Vegas Academy", zone: "Zoneb…lva", thresholdMph: 20 } } },
@@ -3977,7 +3977,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh_vegas9", typeName: "Notification", entity: { recipient: "one fleet manager (by name)" } },
+          args: { database: "demo_vegas", typeName: "Notification", entity: { recipient: "one fleet manager (by name)" } },
           summary: "Alert routed to 1 manager",
           write: true,
           result: '{ "result": "Notificationb…" }',
@@ -3996,7 +3996,7 @@ window.CONVERSATIONS = {
         {
           type: "confirm",
           changes: [
-            "3 school-zone geofences created (150 m) on demo_fh_vegas9",
+            "3 school-zone geofences created (150 m) on demo_vegas",
             "Speeding rules scoped to each zone at its posted limit (15 / 15 / 20 mph)",
             "Live alert routed to 1 fleet manager",
           ],
@@ -4015,7 +4015,7 @@ window.CONVERSATIONS = {
     "ep-safety-postedspeed-08": {
       id: "ep-safety-postedspeed-08",
       title: "Safety · Posted-speed truth-check (Demo - 08)",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -4028,7 +4028,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetPostedRoadSpeedsForDevice",
-          args: { database: "demo_fh_vegas9", deviceId: "b8 (Demo - 08)", fromDate: "07:30", toDate: "08:10" },
+          args: { database: "demo_vegas", deviceId: "b8 (Demo - 08)", fromDate: "07:30", toDate: "08:10" },
           summary: "per-segment posted limits past Walter Bracken STEAM · 15–35 mph",
           result:
             '[\n  { "date": "…07:48", "maxSpeed_kmh": 56.33, "isEstimate": false },  // 35 mph (arterial approach)\n' +
@@ -4060,7 +4060,7 @@ window.CONVERSATIONS = {
     "ep-maint-overdue": {
       id: "ep-maint-overdue",
       title: "Maintenance · Overdue for service",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "assistant",
@@ -4071,7 +4071,7 @@ window.CONVERSATIONS = {
             "Anything at or below zero is overdue.",
         },
         dataAgent({
-          database: "demo_fh9",
+          database: "demo_spain",
           prompt: "From StatusData (raw readings), for each vehicle give the most recent value of every diagnostic whose name starts with 'Distance remaining until' or 'Days remaining until', with the diagnostic name and its unit. Only the ones at or below zero." + AGENT_NOTRACK,
           summary: "5 vehicles past zero on the engine's own counter \u00b7 1 is a brake service on a coach",
           sql: "WITH t_diag AS (\n    SELECT DiagnosticId, DiagnosticName, UnitOfMeasure\n      FROM `Diagnostic`\n     WHERE LOWER(DiagnosticName) LIKE 'distance remaining until%'\n        OR LOWER(DiagnosticName) LIKE 'days remaining until%'\n)\n, t_latest AS (\n    SELECT t_s.DeviceId\n         , t_s.DiagnosticId\n         , t_s.Data\n         , t_s.StatusDateTime\n         , t_s.UTC_StatusTimestamp\n      FROM `StatusData` t_s\n     WHERE t_s.StatusDateTime >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 90 DAY)\n       AND t_s.StatusDateTime < DATETIME_ADD(CURRENT_DATETIME(), INTERVAL 1 DAY)\n       AND t_s.DiagnosticId IN (SELECT DiagnosticId FROM t_diag)\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY t_s.DeviceId, t_s.DiagnosticId ORDER BY t_s.UTC_StatusTimestamp DESC) = 1\n)\n, t_names AS (\n    SELECT DeviceId, ANY_VALUE(DeviceName) AS DeviceName\n      FROM `LatestVehicleMetadata`\n     GROUP BY DeviceId\n)\nSELECT COALESCE(t_n.DeviceName, t_l.DeviceId) AS Vehicle\n     , t_l.DeviceId\n     , t_d.DiagnosticName\n     , t_d.UnitOfMeasure AS Unit\n     , t_l.Data AS Latest_value\n     , t_l.UTC_StatusTimestamp AS Latest_reading_time\n  FROM t_latest t_l\n  JOIN t_diag t_d\n    ON t_l.DiagnosticId = t_d.DiagnosticId\n  LEFT JOIN t_names t_n\n    ON t_l.DeviceId = t_n.DeviceId\n WHERE t_l.Data <= 0\n ORDER BY Vehicle, t_d.DiagnosticName",
@@ -4117,7 +4117,7 @@ window.CONVERSATIONS = {
     "ep-maint-severity": {
       id: "ep-maint-severity",
       title: "Maintenance · Fault codes + severity",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "assistant",
@@ -4130,7 +4130,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetCountOf",
-          args: { database: "demo_fh9", typeName: "FaultData", search: { fromDate: "…7 days ago", toDate: "now" } },
+          args: { database: "demo_spain", typeName: "FaultData", search: { fromDate: "…7 days ago", toDate: "now" } },
           summary: "597 fault records this week",
           result: '{ "result": 597 }',
         },
@@ -4138,7 +4138,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "FaultData", search: { fromDate: "…7 days ago", toDate: "now" }, propertySelector: { fields: ["diagnostic", "device", "redStopLamp", "amberWarningLamp"] }, resultsLimit: 700 },
+          args: { database: "demo_spain", typeName: "FaultData", search: { fromDate: "…7 days ago", toDate: "now" }, propertySelector: { fields: ["diagnostic", "device", "redStopLamp", "amberWarningLamp"] }, resultsLimit: 700 },
           summary: "3 CRITICAL (red) · 14 WARNING (amber) · 580 informational device faults",
           result:
             '{ "critical_redLamp": [\n' +
@@ -4186,7 +4186,7 @@ window.CONVERSATIONS = {
     "ep-maint-overdue-book": {
       id: "ep-maint-overdue-book",
       title: "Maintenance · Book the overdue brake service (Demo - 25)",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         { type: "system", text: "This flow spans three connectors: Geotab + Gmail + Google Calendar." },
         {
@@ -4199,7 +4199,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "Device", search: { id: "b19" }, propertySelector: { fields: ["name", "vehicleIdentificationNumber", "licensePlate"] } },
+          args: { database: "demo_spain", typeName: "Device", search: { id: "b19" }, propertySelector: { fields: ["name", "vehicleIdentificationNumber", "licensePlate"] } },
           summary: "Demo - 25 — MAN Lion's Coach, plate 4471-MAN",
           result: '[\n  { "name": "Demo - 25", "vehicleIdentificationNumber": "WMA12XZZ9NP012345", "licensePlate": "4471-MAN" }\n]',
         },
@@ -4255,7 +4255,7 @@ window.CONVERSATIONS = {
     "ep-maint-severity-book": {
       id: "ep-maint-severity-book",
       title: "Maintenance · Book the 3 red-lamp units",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         { type: "system", text: "This flow spans three connectors: Geotab + Gmail + Google Calendar." },
         {
@@ -4268,7 +4268,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "Device", search: { ids: ["b12", "b28", "b31"] }, propertySelector: { fields: ["name", "licensePlate"] } },
+          args: { database: "demo_spain", typeName: "Device", search: { ids: ["b12", "b28", "b31"] }, propertySelector: { fields: ["name", "licensePlate"] } },
           summary: "Demo - 12 (Actros) · Demo - 28 (MAN coach) · Demo - 31 (MAN coach)",
           result:
             '[\n  { "name": "Demo - 12", "licensePlate": "2210-ACT", "fault": "Brake system air pressure low" },\n' +
@@ -4327,7 +4327,7 @@ window.CONVERSATIONS = {
     "ep-maint-downtime": {
       id: "ep-maint-downtime",
       title: "Maintenance · Unplanned downtime",
-      db: "demo_fh9",
+      db: "demo_spain",
       events: [
         {
           type: "assistant",
@@ -4337,7 +4337,7 @@ window.CONVERSATIONS = {
             "cost. Pulling the quarter.",
         },
         dataAgent({
-          database: "demo_fh9",
+          database: "demo_spain",
           prompt: "This quarter, rank vehicles by unplanned downtime days (out of service while peers were active). For each give the most frequent fault in that time and the estimated cost of lost availability at \u20ac400 per day for vans and \u20ac800 per day for coaches and trucks." + AGENT_NOTRACK,
           summary: "\u224838 down-days fleet-wide \u00b7 top 5 = 27.8 (73%) \u00b7 est. \u20ac23k lost",
           sql: "WITH q AS (\n  SELECT DATE_TRUNC(CURRENT_DATE(), QUARTER) AS qs, CURRENT_DATE() AS qe\n),\ndaily AS (\n  SELECT k.DeviceId, k.Local_Date,\n         COALESCE(k.Distance_Km,0) AS Distance_Km,\n         COALESCE(k.Trip_Count,0) AS Trip_Count,\n         k.Device_Health\n  FROM `VehicleKPI_Daily` k, q\n  WHERE k.Local_Date >= q.qs AND k.Local_Date <= q.qe\n),\nactive_days AS (\n  SELECT Local_Date\n  FROM daily\n  GROUP BY Local_Date\n  HAVING COUNTIF(Distance_Km > 0 OR Trip_Count > 0) > 0\n),\ndowntime AS (\n  SELECT d.DeviceId, COUNT(DISTINCT d.Local_Date) AS Unplanned_downtime_days\n  FROM daily d\n  JOIN active_days a ON a.Local_Date = d.Local_Date\n  WHERE d.Distance_Km = 0 AND d.Trip_Count = 0\n  GROUP BY d.DeviceId\n),\nall_devices AS (\n  SELECT DeviceId FROM daily GROUP BY DeviceId\n),\nmeta AS (\n  SELECT DeviceId,\n         ANY_VALUE(DeviceName) AS DeviceName,\n         ANY_VALUE(VehicleType) AS VehicleType\n  FROM (\n    SELECT DeviceId, DeviceName, VehicleType\n    FROM `LatestVehicleMetadata`\n    ORDER BY UTC_ActiveTo DESC\n  )\n  GROUP BY DeviceId\n),\nfaults AS (\n  SELECT f.DeviceId, f.FaultCode, ANY_VALUE(f.FaultCodeDescription) AS FaultCodeDescription, COUNT(*) AS Fault_count\n  FROM `FaultMonitoring` f, q\n  WHERE f.StreamDateTime >= DATETIME(q.qs) AND f.StreamDateTime < DATETIME(DATE_ADD(q.qe, INTERVAL 1 DAY))\n  GROUP BY f.DeviceId, f.FaultCode\n),\ntop_fault AS (\n  SELECT DeviceId, FaultCode, FaultCodeDescription, Fault_count\n  FROM faults\n  QUALIFY ROW_NUMBER() OVER (PARTITION BY DeviceId ORDER BY Fault_count DESC, FaultCode) = 1\n)\nSELECT COALESCE(m.DeviceName, ad.DeviceId) AS Vehicle,\n       m.VehicleType AS Vehicle_type,\n       COALESCE(dt.Unplanned_downtime_days, 0) AS Unplanned_downtime_days,\n       tf.FaultCode AS Most_frequent_fault_code,\n       tf.FaultCodeDescription AS Most_frequent_fault,\n       tf.Fault_count AS Most_frequent_fault_occurrences,\n       COALESCE(dt.Unplanned_downtime_days, 0) *\n         CASE WHEN m.VehicleType = 'MPV' THEN 400 ELSE 800 END AS Estimated_cost_EUR\nFROM all_devices ad\nLEFT JOIN downtime dt ON dt.DeviceId = ad.DeviceId\nLEFT JOIN meta m ON m.DeviceId = ad.DeviceId\nLEFT JOIN top_fault tf ON tf.DeviceId = ad.DeviceId\nORDER BY Unplanned_downtime_days DESC, Vehicle",
@@ -4383,7 +4383,7 @@ window.CONVERSATIONS = {
     "ep-ops-fuel": {
       id: "ep-ops-fuel",
       title: "Operations · Fuel economy by type",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -4394,7 +4394,7 @@ window.CONVERSATIONS = {
             "gallon) and the rated mpg, which I'll take from the EPA combined rating for each model.",
         },
         dataAgent({
-          database: "demo_fh_vegas9",
+          database: "demo_vegas",
           prompt: "This month, average fuel economy (mpg) by vehicle type, estimated fuel spend at $3.50 a gallon, and the 3 vehicles furthest below their type's average, with their drivers." + AGENT_NOTRACK,
           summary: "Vans 18.2 mpg \u00b7 pickups 15.1 \u00b7 \u2248$41.5k est. spend \u00b7 3 outliers identified",
           sql: "WITH t_meta AS (\n    SELECT DeviceId\n         , ANY_VALUE(DeviceName) AS DeviceName\n         , ANY_VALUE(COALESCE(VehicleType, 'Unknown')) AS VehicleType\n      FROM `LatestVehicleMetadata`\n     GROUP BY DeviceId\n)\n, t_device AS (\n    SELECT k.DeviceId\n         , SUM(0.621 * k.FuelEnergyDistance_Km) AS Miles\n         , SUM(0.264 * k.TotalFuel_Litres) AS Gallons\n      FROM `VehicleKPI_Daily` k\n     WHERE k.Local_Date >= DATE_TRUNC(CURRENT_DATE(), MONTH)\n       AND k.Local_Date < DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH)\n       AND k.TotalFuel_Litres > 0\n       AND k.FuelEnergyDistance_Km > 0\n     GROUP BY k.DeviceId\n)\n, t_dev_type AS (\n    SELECT d.DeviceId\n         , COALESCE(m.DeviceName, d.DeviceId) AS DeviceName\n         , COALESCE(m.VehicleType, 'Unknown') AS VehicleType\n         , d.Miles\n         , d.Gallons\n         , SAFE_DIVIDE(d.Miles, d.Gallons) AS MPG\n      FROM t_device d\n      LEFT JOIN t_meta m ON d.DeviceId = m.DeviceId\n)\n, t_type AS (\n    SELECT VehicleType\n         , SAFE_DIVIDE(SUM(Miles), SUM(Gallons)) AS Type_MPG\n         , SUM(Gallons) AS Type_Gallons\n         , COUNT(*) AS Vehicle_Count\n      FROM t_dev_type\n     GROUP BY VehicleType\n)\n, t_worst AS (\n    SELECT v.DeviceId, v.DeviceName, v.VehicleType, v.MPG, t.Type_MPG\n         , t.Type_MPG - v.MPG AS Gap_MPG\n         , ROW_NUMBER() OVER (ORDER BY t.Type_MPG - v.MPG DESC) AS rn\n      FROM t_dev_type v\n      JOIN t_type t ON v.VehicleType = t.VehicleType\n     WHERE v.MPG IS NOT NULL AND t.Type_MPG IS NOT NULL\n)\n, t_drivers AS (\n    SELECT tr.DeviceId\n         , STRING_AGG(DISTINCT COALESCE(dm.FullName, dm.DisplayName, tr.DriverId), ', ') AS Drivers\n      FROM `Trip` tr\n      LEFT JOIN `DriverMetadata` dm\n        ON tr.DriverId = dm.DriverId\n       AND tr.UTC_TripStartTimestamp BETWEEN dm.UTC_ActiveFrom AND dm.UTC_ActiveTo\n     WHERE tr.TripStartDateTime >= DATE_TRUNC(CURRENT_DATE(), MONTH)\n       AND tr.TripStartDateTime < DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH)\n       AND tr.DriverId IS NOT NULL\n       AND tr.DriverId != 'UnknownDriverId'\n     GROUP BY tr.DeviceId\n)\nSELECT 'Vehicle type summary' AS Section\n     , t.VehicleType AS Vehicle_Type\n     , CAST(NULL AS STRING) AS Vehicle\n     , ROUND(t.Type_MPG, 2) AS Average_MPG\n     , CAST(NULL AS FLOAT64) AS Vehicle_MPG\n     , CAST(NULL AS FLOAT64) AS MPG_Below_Type_Average\n     , ROUND(t.Type_Gallons, 2) AS Total_Fuel_Gallons\n     , ROUND(t.Type_Gallons * 3.50, 2) AS Est_Fuel_Spend_USD\n     , t.Vehicle_Count AS Vehicle_Count\n     , CAST(NULL AS STRING) AS Drivers\n  FROM t_type t\nUNION ALL\nSELECT 'Furthest below type average'\n     , w.VehicleType\n     , w.DeviceName\n     , ROUND(w.Type_MPG, 2)\n     , ROUND(w.MPG, 2)\n     , ROUND(w.Gap_MPG, 2)\n     , CAST(NULL AS FLOAT64)\n     , CAST(NULL AS FLOAT64)\n     , CAST(NULL AS INT64)\n     , dr.Drivers\n  FROM t_worst w\n  LEFT JOIN t_drivers dr ON w.DeviceId = dr.DeviceId\n WHERE w.rn <= 3\n ORDER BY Section DESC, MPG_Below_Type_Average DESC",
@@ -4446,7 +4446,7 @@ window.CONVERSATIONS = {
     "ep-ops-idle": {
       id: "ep-ops-idle",
       title: "Operations · Longest idle times",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -4455,7 +4455,7 @@ window.CONVERSATIONS = {
             "budget meeting — fuel burned and dollars, for zero miles moved.",
         },
         dataAgent({
-          database: "demo_fh_vegas9",
+          database: "demo_vegas",
           prompt: "Last 7 days: total engine idle hours fleet-wide and by driver (top 5), with estimated fuel wasted in gallons, dollars, and CO2." + AGENT_NOTRACK,
           summary: "118 idle-hours fleet \u00b7 \u224859 gal \u00b7 \u2248$210/wk ($10.9k/yr) \u00b7 top 5 = 40%",
           sql: "WITH t_fleet AS (\n    SELECT SUM(IdleDuration_Seconds) AS IdleSeconds\n         , SUM(IdleFuel_Litres) AS IdleFuelLitres\n      FROM `VehicleKPI_Daily`\n     WHERE Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)\n       AND Local_Date < CURRENT_DATE()\n)\n, t_driver AS (\n    SELECT DriverId\n         , SUM(IdleDuration_Seconds) AS IdleSeconds\n      FROM `DriverKPI_Daily`\n     WHERE Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)\n       AND Local_Date < CURRENT_DATE()\n     GROUP BY DriverId\n)\n, t_top AS (\n    SELECT DriverId, IdleSeconds\n      FROM t_driver\n     WHERE IdleSeconds > 0\n     ORDER BY IdleSeconds DESC\n     LIMIT 5\n)\n, t_rate AS (\n    SELECT SAFE_DIVIDE(IdleFuelLitres, IdleSeconds / 3600) AS LitresPerIdleHour\n      FROM t_fleet\n)\n, t_rows AS (\n    SELECT 'Fleet total' AS Scope\n         , CAST(ROUND(f.IdleSeconds) AS INT64) AS Idle_time\n         , f.IdleFuelLitres * 0.264172 AS Fuel_Gallons\n      FROM t_fleet f\n    UNION ALL\n    SELECT COALESCE(dm.FullName, t.DriverId) AS Scope\n         , CAST(ROUND(t.IdleSeconds) AS INT64) AS Idle_time\n         , (t.IdleSeconds / 3600) * r.LitresPerIdleHour * 0.264172 AS Fuel_Gallons\n      FROM t_top t\n      CROSS JOIN t_rate r\n      LEFT JOIN `DriverMetadata` dm\n        ON dm.DriverId = t.DriverId\n       AND dm.UTC_ActiveTo >= TIMESTAMP(DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY))\n       AND dm.UTC_ActiveFrom < TIMESTAMP(CURRENT_DATE())\n)\nSELECT Scope\n     , Idle_time\n     , ROUND(Fuel_Gallons, 2) AS Estimated_fuel_wasted_gallons\n     , ROUND(Fuel_Gallons * 3.50, 2) AS Estimated_cost_dollars\n     , ROUND(Fuel_Gallons * 8.89, 2) AS Estimated_CO2_kg\n  FROM t_rows\n ORDER BY (Scope = 'Fleet total') DESC, Idle_time DESC",
@@ -4499,7 +4499,7 @@ window.CONVERSATIONS = {
     "ep-ops-idle-alert": {
       id: "ep-ops-idle-alert",
       title: "Operations · Create idling alert",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -4509,7 +4509,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh_vegas9", typeName: "Rule", entity: { name: "Idling > 10 min" } },
+          args: { database: "demo_vegas", typeName: "Rule", entity: { name: "Idling > 10 min" } },
           summary: "Idling rule created",
           write: true,
           result: '{ "result": "Ruleb…idling-10" }',
@@ -4522,7 +4522,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Add",
-          args: { database: "demo_fh_vegas9", typeName: "Notification", entity: { recipient: "one fleet manager (by name)" } },
+          args: { database: "demo_vegas", typeName: "Notification", entity: { recipient: "one fleet manager (by name)" } },
           summary: "Idling alerts routed to 1 manager",
           write: true,
           result: '{ "result": "Notificationb…" }',
@@ -4536,7 +4536,7 @@ window.CONVERSATIONS = {
         {
           type: "confirm",
           changes: [
-            "Rule \"Idling > 10 min\" created and active on demo_fh_vegas9",
+            "Rule \"Idling > 10 min\" created and active on demo_vegas",
             "Notification routed to 1 fleet manager",
           ],
         },
@@ -4553,7 +4553,7 @@ window.CONVERSATIONS = {
     "ep-agentic-safety": {
       id: "ep-agentic-safety",
       title: "Agentic · Top 3 safety risks + fixes",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "assistant",
@@ -4566,7 +4566,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "GetCountOf",
-          args: { database: "demo_fh_vegas9", typeName: "ExceptionEvent", search: { fromDate: "…7 days ago", toDate: "now" } },
+          args: { database: "demo_vegas", typeName: "ExceptionEvent", search: { fromDate: "…7 days ago", toDate: "now" } },
           summary: "4,811 exception events this week (≈20,600 / 30 days)",
           result: '{ "result": 4811 }',
         },
@@ -4575,7 +4575,7 @@ window.CONVERSATIONS = {
           text: "Nearly 5,000 this week. Now the shape of it — scoring drivers and checking where the severe events land.",
         },
         dataAgent({
-          database: "demo_fh_vegas9",
+          database: "demo_vegas",
           prompt: "Fleet safety this week: the share of events by type (speeding, harsh braking, harsh acceleration, seatbelt), the fleet weighted safety score this week and last week, and the drivers with three or more different event types." + AGENT_NOTRACK,
           summary: "score 78 (\u25bc6%) \u00b7 90% speeding \u00b7 3 multi-factor drivers",
           sql: "WITH ev AS (\n  SELECT\n    COUNTIF(LOWER(e.RuleName) LIKE '%speeding%') AS speeding,\n    COUNTIF(LOWER(e.RuleName) LIKE '%harsh%brak%') AS braking,\n    COUNTIF(LOWER(e.RuleName) LIKE '%harsh%accel%') AS accel,\n    COUNTIF(LOWER(e.RuleName) LIKE '%seat%belt%') AS seatbelt\n  FROM `Events` e\n  WHERE e.Event_ActiveFrom >= DATETIME(DATE_TRUNC(CURRENT_DATE(), WEEK))\n    AND e.Event_ActiveFrom < DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK))\n    AND (LOWER(e.RuleName) LIKE '%speeding%'\n      OR LOWER(e.RuleName) LIKE '%harsh%brak%'\n      OR LOWER(e.RuleName) LIKE '%harsh%accel%'\n      OR LOWER(e.RuleName) LIKE '%seat%belt%')\n),\ndist AS (\n  SELECT DeviceId, Local_Date, SUM(Distance_Km) AS Distance_Km\n  FROM `VehicleKPI_Daily`\n  WHERE Local_Date >= DATE_SUB(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK)\n    AND Local_Date < DATE_ADD(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK)\n  GROUP BY DeviceId, Local_Date\n),\nscore AS (\n  SELECT\n    SAFE_DIVIDE(SUM(IF(s.UTC_Date >= DATE_TRUNC(CURRENT_DATE(), WEEK), s.Safety_Rank * d.Distance_Km, NULL)),\n                SUM(IF(s.UTC_Date >= DATE_TRUNC(CURRENT_DATE(), WEEK), d.Distance_Km, NULL))) AS this_week_score,\n    SAFE_DIVIDE(SUM(IF(s.UTC_Date < DATE_TRUNC(CURRENT_DATE(), WEEK), s.Safety_Rank * d.Distance_Km, NULL)),\n                SUM(IF(s.UTC_Date < DATE_TRUNC(CURRENT_DATE(), WEEK), d.Distance_Km, NULL))) AS last_week_score\n  FROM `VehicleSafety_Daily` s\n  JOIN dist d ON d.DeviceId = s.DeviceId AND d.Local_Date = s.UTC_Date\n  WHERE s.UTC_Date >= DATE_SUB(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK)\n    AND s.UTC_Date < DATE_ADD(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK)\n    AND s.Safety_Rank IS NOT NULL AND d.Distance_Km > 0\n),\ndrv AS (\n  SELECT de.DriverId,\n         COUNT(DISTINCT CASE\n           WHEN LOWER(de.RuleName) LIKE '%speeding%' THEN 'speeding'\n           WHEN LOWER(de.RuleName) LIKE '%harsh%brak%' THEN 'braking'\n           WHEN LOWER(de.RuleName) LIKE '%harsh%accel%' THEN 'accel'\n           WHEN LOWER(de.RuleName) LIKE '%seat%belt%' THEN 'seatbelt' END) AS types\n  FROM `DriverEvents_Daily` de\n  WHERE de.Local_Date >= DATE_TRUNC(CURRENT_DATE(), WEEK)\n    AND de.Local_Date < DATE_ADD(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK)\n  GROUP BY de.DriverId\n),\nmulti AS (\n  SELECT d.DriverId, COALESCE(dm.FullName, dm.DisplayName, d.DriverId) AS Name\n  FROM drv d\n  LEFT JOIN `DriverMetadata` dm\n    ON dm.DriverId = d.DriverId\n   AND CURRENT_TIMESTAMP() BETWEEN dm.UTC_ActiveFrom AND dm.UTC_ActiveTo\n  WHERE d.types >= 3\n)\nSELECT\n  ROUND(SAFE_DIVIDE(ev.speeding, ev.speeding+ev.braking+ev.accel+ev.seatbelt)*100, 1) AS Speeding_share_pct,\n  ROUND(SAFE_DIVIDE(ev.braking, ev.speeding+ev.braking+ev.accel+ev.seatbelt)*100, 1) AS Harsh_braking_share_pct,\n  ROUND(SAFE_DIVIDE(ev.accel, ev.speeding+ev.braking+ev.accel+ev.seatbelt)*100, 1) AS Harsh_acceleration_share_pct,\n  ROUND(SAFE_DIVIDE(ev.seatbelt, ev.speeding+ev.braking+ev.accel+ev.seatbelt)*100, 1) AS Seatbelt_share_pct,\n  ROUND(score.this_week_score, 2) AS Weighted_safety_score_this_week,\n  ROUND(score.last_week_score, 2) AS Weighted_safety_score_last_week,\n  (SELECT COUNT(*) FROM multi) AS Drivers_with_3plus_event_types,\n  (SELECT STRING_AGG(Name, ', ' ORDER BY Name) FROM multi) AS Driver_names_3plus_event_types\nFROM ev CROSS JOIN score",
@@ -4587,7 +4587,7 @@ window.CONVERSATIONS = {
           ],
         }),
         dataAgent({
-          database: "demo_fh_vegas9",
+          database: "demo_vegas",
           prompt: "This month, speeding events on road segments with a posted speed limit of 20 mph or lower, by driver: the street name, the posted limit, the worst speed and the local time of the worst one." + AGENT_NOTRACK,
           summary: "7 events on \u226420 mph school streets \u00b7 3 drivers",
           sql: "WITH t_events AS (\n    SELECT EventId\n         , DeviceId\n         , UTC_ActiveFrom\n         , UTC_ActiveTo\n      FROM `Events`\n     WHERE Event_ActiveFrom >= DATETIME(DATE_TRUNC(CURRENT_DATE(), MONTH))\n       AND Event_ActiveFrom <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND LOWER(RuleName) LIKE '%speeding%'\n)\n, t_edges AS (\n    SELECT t_e.EventId\n         , t_e.DeviceId\n         , t_s.RoadName\n         , t_s.SpeedLimit\n         , t_s.MaxSpeed\n         , t_s.UTC_EdgeTimestampFrom\n         , t_s.EdgeFrom_TimeZoneId\n         , t_s.DeviceTimeZoneId\n         , t_s.EdgeTraversal_DateTimeFrom\n      FROM t_events t_e\n      JOIN `Snapped` t_s\n        ON t_s.DeviceId = t_e.DeviceId\n       AND t_s.TripStartDateTime >= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n       AND t_s.TripStartDateTime <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND t_s.UTC_EdgeTimestampFrom <= t_e.UTC_ActiveTo\n       AND t_s.UTC_EdgeTimestampTo   >= t_e.UTC_ActiveFrom\n     WHERE t_s.SpeedLimit <= 32.1869\n       AND t_s.SpeedLimit > 0\n       AND t_s.MaxSpeed > t_s.SpeedLimit\n)\n, t_driver_edges AS (\n    SELECT t_d.DriverId\n         , t_d.DeviceId\n         , t_d.RoadName\n         , t_d.SpeedLimit\n         , t_d.MaxSpeed\n         , t_d.EdgeTraversal_DateTimeFrom\n         , t_d.EventId\n      FROM (\n        SELECT t_x.*\n             , t_t.DriverId\n          FROM t_edges t_x\n          JOIN `Trip` t_t\n            ON t_t.DeviceId = t_x.DeviceId\n           AND t_t.TripStartDateTime >= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n           AND t_t.TripStartDateTime <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n           AND t_x.UTC_EdgeTimestampFrom BETWEEN t_t.UTC_TripStartTimestamp AND t_t.UTC_TripEndTimestamp\n      ) t_d\n     WHERE t_d.DriverId IS NOT NULL\n       AND t_d.DriverId != 'UnknownDriverId'\n)\n, t_ranked AS (\n    SELECT DriverId\n         , RoadName\n         , SpeedLimit\n         , MaxSpeed\n         , EdgeTraversal_DateTimeFrom\n         , COUNT(DISTINCT EventId) OVER (PARTITION BY DriverId) AS Speeding_events\n         , ROW_NUMBER() OVER (PARTITION BY DriverId ORDER BY MaxSpeed DESC, EdgeTraversal_DateTimeFrom) AS rn\n      FROM t_driver_edges\n)\nSELECT COALESCE(t_dm.FullName, t_dm.DisplayName, t_r.DriverId) AS Driver\n     , COALESCE(t_r.RoadName, 'Unnamed road') AS Street_name\n     , ROUND(t_r.SpeedLimit * 0.621371, 0) AS Posted_limit_mph\n     , ROUND(t_r.MaxSpeed * 0.621371, 1) AS Worst_speed_mph\n     , t_r.EdgeTraversal_DateTimeFrom AS Worst_speed_local_time\n     , t_r.Speeding_events\n  FROM t_ranked t_r\n  LEFT JOIN `DriverMetadata` t_dm\n    ON t_r.DriverId = t_dm.DriverId\n   AND t_r.EdgeTraversal_DateTimeFrom BETWEEN t_dm.Driver_ActiveFrom AND t_dm.Driver_ActiveTo\n WHERE t_r.rn = 1\n ORDER BY Worst_speed_mph DESC, Driver",
@@ -4652,7 +4652,7 @@ window.CONVERSATIONS = {
     "ep-agentic-coaching": {
       id: "ep-agentic-coaching",
       title: "Agentic · Draft coaching summary",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         { type: "system", text: "This flow spans two connectors: Geotab + Gmail." },
         {
@@ -4663,7 +4663,7 @@ window.CONVERSATIONS = {
             "the one concrete thing each driver should hear.",
         },
         dataAgent({
-          database: "demo_fh_vegas9",
+          database: "demo_vegas",
           prompt: "For the three drivers with the lowest weighted safety score this week, give the score, their event counts by type this week, and their harsh brakes in the last 30 days with the place and hour where those cluster." + AGENT_NOTRACK,
           summary: "3 lowest scores \u00b7 the specific facts behind each",
           sql: "WITH wk AS (\n  SELECT DATE_TRUNC(CURRENT_DATE(), WEEK) AS wk_start\n),\nscores AS (\n  SELECT ds.DriverId,\n         AVG(0.30 * ds.Speeding_Rank\n           + 0.25 * ds.HarshBraking_Rank\n           + 0.15 * ds.HarshAcceleration_Rank\n           + 0.15 * ds.HarshCornering_Rank\n           + 0.15 * ds.Seatbelt_Rank) AS Weighted_safety_score\n  FROM `DriverSafety_Daily` ds, wk\n  WHERE ds.UTC_Date >= wk.wk_start\n    AND ds.UTC_Date < DATE_ADD(wk.wk_start, INTERVAL 7 DAY)\n    AND ds.Speeding_Rank IS NOT NULL\n    AND ds.HarshBraking_Rank IS NOT NULL\n    AND ds.HarshAcceleration_Rank IS NOT NULL\n    AND ds.HarshCornering_Rank IS NOT NULL\n    AND ds.Seatbelt_Rank IS NOT NULL\n  GROUP BY ds.DriverId\n),\nworst AS (\n  SELECT DriverId, Weighted_safety_score\n  FROM scores\n  ORDER BY Weighted_safety_score ASC\n  LIMIT 3\n),\nevent_counts AS (\n  SELECT de.DriverId,\n         STRING_AGG(CONCAT(de.RuleName, ': ', CAST(de.cnt AS STRING)), '; ' ORDER BY de.cnt DESC) AS Event_counts_by_type_this_week,\n         SUM(de.cnt) AS Total_events_this_week\n  FROM (\n    SELECT d.DriverId, d.RuleName, SUM(d.EventCount) AS cnt\n    FROM `DriverEvents_Daily` d, wk\n    WHERE d.Local_Date >= wk.wk_start\n      AND d.Local_Date < DATE_ADD(wk.wk_start, INTERVAL 7 DAY)\n      AND d.DriverId IN (SELECT DriverId FROM worst)\n    GROUP BY d.DriverId, d.RuleName\n  ) de\n  GROUP BY de.DriverId\n),\ntrips AS (\n  SELECT t.DriverId, t.DeviceId, t.UTC_TripStartTimestamp, t.UTC_TripEndTimestamp\n  FROM `Trip` t\n  WHERE t.TripStartDateTime >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 31 DAY)\n    AND t.DriverId IN (SELECT DriverId FROM worst)\n),\nbrakes AS (\n  SELECT tr.DriverId, e.EventId, e.DeviceId, e.UTC_ActiveFrom, e.Event_ActiveFrom\n  FROM `Events` e\n  JOIN trips tr\n    ON e.DeviceId = tr.DeviceId\n   AND e.UTC_ActiveFrom >= tr.UTC_TripStartTimestamp\n   AND e.UTC_ActiveFrom < tr.UTC_TripEndTimestamp\n  WHERE e.Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 30 DAY)\n    AND LOWER(e.RuleName) LIKE '%harsh%brak%'\n),\nbrake_loc AS (\n  SELECT b.DriverId, b.EventId, EXTRACT(HOUR FROM b.Event_ActiveFrom) AS Hour_of_day,\n         g.GeoPoint\n  FROM brakes b\n  JOIN `GpsLogs` g\n    ON g.DeviceId = b.DeviceId\n   AND g.GpsDateTime >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 31 DAY)\n   AND g.UTC_GpsTimestamp BETWEEN TIMESTAMP_SUB(b.UTC_ActiveFrom, INTERVAL 30 SECOND)\n                              AND TIMESTAMP_ADD(b.UTC_ActiveFrom, INTERVAL 30 SECOND)\n  QUALIFY ROW_NUMBER() OVER (PARTITION BY b.EventId\n                             ORDER BY ABS(TIMESTAMP_DIFF(g.UTC_GpsTimestamp, b.UTC_ActiveFrom, SECOND))) = 1\n),\nbrake_cluster AS (\n  SELECT DriverId, ST_GEOHASH(GeoPoint, 7) AS Cell, Hour_of_day, COUNT(*) AS n\n  FROM brake_loc\n  GROUP BY DriverId, Cell, Hour_of_day\n),\ntop_cluster AS (\n  SELECT DriverId, Cell, Hour_of_day, n\n  FROM brake_cluster\n  QUALIFY ROW_NUMBER() OVER (PARTITION BY DriverId ORDER BY n DESC, Hour_of_day) = 1\n),\nbrake_totals AS (\n  SELECT DriverId, COUNT(DISTINCT EventId) AS Harsh_brakes_last_30_days\n  FROM brakes\n  GROUP BY DriverId\n)\nSELECT w.DriverId,\n       COALESCE(dm.FullName, dm.DisplayName, w.DriverId) AS Driver_name,\n       ROUND(w.Weighted_safety_score, 2) AS Weighted_safety_score,\n       ec.Event_counts_by_type_this_week,\n       ec.Total_events_this_week,\n       bt.Harsh_brakes_last_30_days,\n       tc.Cell AS Top_brake_cluster_geohash7,\n       rg.CityName AS Top_cluster_city,\n       tc.Hour_of_day AS Top_cluster_hour,\n       tc.n AS Top_cluster_brake_count\nFROM worst w\nLEFT JOIN `DriverMetadata` dm\n  ON dm.DriverId = w.DriverId\n AND CURRENT_TIMESTAMP() BETWEEN dm.UTC_ActiveFrom AND dm.UTC_ActiveTo\nLEFT JOIN event_counts ec ON ec.DriverId = w.DriverId\nLEFT JOIN brake_totals bt ON bt.DriverId = w.DriverId\nLEFT JOIN top_cluster tc ON tc.DriverId = w.DriverId\nLEFT JOIN `ReverseGeocoding_Geohash7` rg ON rg.Geohash = tc.Cell\nORDER BY w.Weighted_safety_score ASC",
@@ -4675,7 +4675,7 @@ window.CONVERSATIONS = {
           ],
         }),
         dataAgent({
-          database: "demo_fh_vegas9",
+          database: "demo_vegas",
           prompt: "This month, speeding events on road segments with a posted speed limit of 20 mph or lower, for Marcus Bell, Tina Alvarez and Sam Whitfield: the count, the street name, the posted limit and the worst speed." + AGENT_NOTRACK,
           summary: "school-zone streets this month \u00b7 Marcus Bell 4, the others 0",
           sql: "WITH t_events AS (\n    SELECT EventId\n         , DeviceId\n         , UTC_ActiveFrom\n         , UTC_ActiveTo\n      FROM `Events`\n     WHERE Event_ActiveFrom >= DATETIME(DATE_TRUNC(CURRENT_DATE(), MONTH))\n       AND Event_ActiveFrom <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND LOWER(RuleName) LIKE '%speeding%'\n)\n, t_edges AS (\n    SELECT t_e.EventId\n         , t_e.DeviceId\n         , t_s.RoadName\n         , t_s.SpeedLimit\n         , t_s.MaxSpeed\n         , t_s.UTC_EdgeTimestampFrom\n         , t_s.EdgeFrom_TimeZoneId\n         , t_s.DeviceTimeZoneId\n         , t_s.EdgeTraversal_DateTimeFrom\n      FROM t_events t_e\n      JOIN `Snapped` t_s\n        ON t_s.DeviceId = t_e.DeviceId\n       AND t_s.TripStartDateTime >= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n       AND t_s.TripStartDateTime <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND t_s.UTC_EdgeTimestampFrom <= t_e.UTC_ActiveTo\n       AND t_s.UTC_EdgeTimestampTo   >= t_e.UTC_ActiveFrom\n     WHERE t_s.SpeedLimit <= 32.1869\n       AND t_s.SpeedLimit > 0\n       AND t_s.MaxSpeed > t_s.SpeedLimit\n)\n, t_driver_edges AS (\n    SELECT t_d.DriverId\n         , t_d.DeviceId\n         , t_d.RoadName\n         , t_d.SpeedLimit\n         , t_d.MaxSpeed\n         , t_d.EdgeTraversal_DateTimeFrom\n         , t_d.EventId\n      FROM (\n        SELECT t_x.*\n             , t_t.DriverId\n          FROM t_edges t_x\n          JOIN `Trip` t_t\n            ON t_t.DeviceId = t_x.DeviceId\n           AND t_t.TripStartDateTime >= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n           AND t_t.TripStartDateTime <  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n           AND t_x.UTC_EdgeTimestampFrom BETWEEN t_t.UTC_TripStartTimestamp AND t_t.UTC_TripEndTimestamp\n      ) t_d\n     WHERE t_d.DriverId IN (SELECT DriverId FROM `DriverMetadata` WHERE FullName IN ('Marcus Bell', 'Tina Alvarez', 'Sam Whitfield'))\n       AND t_d.DriverId != 'UnknownDriverId'\n)\n, t_ranked AS (\n    SELECT DriverId\n         , RoadName\n         , SpeedLimit\n         , MaxSpeed\n         , EdgeTraversal_DateTimeFrom\n         , COUNT(DISTINCT EventId) OVER (PARTITION BY DriverId) AS Speeding_events\n         , ROW_NUMBER() OVER (PARTITION BY DriverId ORDER BY MaxSpeed DESC, EdgeTraversal_DateTimeFrom) AS rn\n      FROM t_driver_edges\n)\nSELECT COALESCE(t_dm.FullName, t_dm.DisplayName, t_r.DriverId) AS Driver\n     , COALESCE(t_r.RoadName, 'Unnamed road') AS Street_name\n     , ROUND(t_r.SpeedLimit * 0.621371, 0) AS Posted_limit_mph\n     , ROUND(t_r.MaxSpeed * 0.621371, 1) AS Worst_speed_mph\n     , t_r.EdgeTraversal_DateTimeFrom AS Worst_speed_local_time\n     , t_r.Speeding_events\n  FROM t_ranked t_r\n  LEFT JOIN `DriverMetadata` t_dm\n    ON t_r.DriverId = t_dm.DriverId\n   AND t_r.EdgeTraversal_DateTimeFrom BETWEEN t_dm.Driver_ActiveFrom AND t_dm.Driver_ActiveTo\n WHERE t_r.rn = 1\n ORDER BY Worst_speed_mph DESC, Driver",
@@ -4740,7 +4740,7 @@ window.CONVERSATIONS = {
     "ep-coaching-send": {
       id: "ep-coaching-send",
       title: "Agentic · Send coaching summary",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "tool",
@@ -4864,7 +4864,7 @@ window.CONVERSATIONS = {
             "I'll ask the Geotab data agent for raw GPS rows with exact columns. No dashboard, no summary — and I'll tell it not to filter on `IsTracked` or `GpsValid`, because left to its defaults it trims the fleet. The response is small: the SQL it ran, a 20-row preview, the row count, and a signed CSV URL that MotherDuck can read directly.",
         },
         dataAgent({
-          database: "demo_fh9",
+          database: "demo_spain",
           bulk: true,
           prompt: "List every GPS position log recorded after 2026-06-26 01:42:40 UTC, across all devices. Return these exact columns: DeviceId, DeviceName, DeviceTimeZoneId, Latitude, Longitude, GpsDateTime, Speed. Use UTC. Do not summarize or aggregate — return the raw position rows. Include every device; do not filter on IsTracked, GpsValid, speed, or ignition.",
           summary: "signed CSV URL returned · 157,419 GPS rows",
@@ -4916,15 +4916,15 @@ window.CONVERSATIONS = {
           server: "motherduck",
           name: "query_rw",
           write: true,
-          args: { sql: "CREATE DATABASE IF NOT EXISTS geotab_demo_fh9; CREATE OR REPLACE TABLE geotab_demo_fh9.gps_points AS SELECT * FROM read_csv_auto('<data_uri>', all_varchar=true);" },
+          args: { sql: "CREATE DATABASE IF NOT EXISTS geotab_demo_spain; CREATE OR REPLACE TABLE geotab_demo_spain.gps_points AS SELECT * FROM read_csv_auto('<data_uri>', all_varchar=true);" },
           summary: "gps_points created from the data agent's CSV",
-          result: "157,419 rows loaded into geotab_demo_fh9.gps_points (matches the agent's row_count)",
+          result: "157,419 rows loaded into geotab_demo_spain.gps_points (matches the agent's row_count)",
         },
         {
           type: "tool",
           server: "motherduck",
           name: "query",
-          args: { sql: "SELECT DeviceName, Latitude, Longitude, GpsDateTime, Speed FROM geotab_demo_fh9.gps_points LIMIT 5;" },
+          args: { sql: "SELECT DeviceName, Latitude, Longitude, GpsDateTime, Speed FROM geotab_demo_spain.gps_points LIMIT 5;" },
           summary: "table is queryable",
           result: "5 sample GPS rows returned · columns are still strings because this is the simple first pass",
         },
@@ -4972,7 +4972,7 @@ window.CONVERSATIONS = {
           server: "motherduck",
           name: "query_rw",
           write: true,
-          args: { sql: "CREATE SCHEMA IF NOT EXISTS bronze; CREATE SCHEMA IF NOT EXISTS silver; CREATE SCHEMA IF NOT EXISTS gold; CREATE OR REPLACE TABLE bronze.gps_raw AS SELECT *, 'bootstrap' AS _batch_id, now() AS _loaded_at, 'agent_csv' AS _source_channel, 'gs://…/query-results/<uuid>/turn_0.csv' AS _source_uri FROM geotab_demo_fh9.gps_points; CREATE OR REPLACE TABLE silver.planet_gps_pings AS SELECT DISTINCT DeviceId, DeviceName, DeviceTimeZoneId, try_cast(Latitude AS DOUBLE) AS latitude, try_cast(Longitude AS DOUBLE) AS longitude, try_cast(GpsDateTime AS TIMESTAMP) AS gps_datetime_utc, try_cast(Speed AS DOUBLE) AS speed_kmh FROM bronze.gps_raw WHERE DeviceId IS NOT NULL AND GpsDateTime IS NOT NULL;" },
+          args: { sql: "CREATE SCHEMA IF NOT EXISTS bronze; CREATE SCHEMA IF NOT EXISTS silver; CREATE SCHEMA IF NOT EXISTS gold; CREATE OR REPLACE TABLE bronze.gps_raw AS SELECT *, 'bootstrap' AS _batch_id, now() AS _loaded_at, 'agent_csv' AS _source_channel, 'gs://…/query-results/<uuid>/turn_0.csv' AS _source_uri FROM geotab_demo_spain.gps_points; CREATE OR REPLACE TABLE silver.planet_gps_pings AS SELECT DISTINCT DeviceId, DeviceName, DeviceTimeZoneId, try_cast(Latitude AS DOUBLE) AS latitude, try_cast(Longitude AS DOUBLE) AS longitude, try_cast(GpsDateTime AS TIMESTAMP) AS gps_datetime_utc, try_cast(Speed AS DOUBLE) AS speed_kmh FROM bronze.gps_raw WHERE DeviceId IS NOT NULL AND GpsDateTime IS NOT NULL;" },
           summary: "simple table refactored into bronze + silver",
           result: "bronze.gps_raw keeps 157,419 raw rows · silver.planet_gps_pings keeps typed/deduped rows",
         },
@@ -5021,7 +5021,7 @@ window.CONVERSATIONS = {
           result: "2026-06-29 23:58:12.614 UTC",
         },
         dataAgent({
-          database: "demo_fh9",
+          database: "demo_spain",
           bulk: true,
           prompt: "List every GPS position log recorded after 2026-06-29 23:58:12 UTC, across all devices. Return these exact columns: DeviceId, DeviceName, DeviceTimeZoneId, Latitude, Longitude, GpsDateTime, Speed. Use UTC. Do not summarize or aggregate — return the raw position rows. Include every device; do not filter on IsTracked, GpsValid, speed, or ignition.",
           summary: "incremental CSV returned",
@@ -5087,12 +5087,12 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "ListEntities",
-          args: { database: "demo_fh9" },
+          args: { database: "demo_spain" },
           summary: "52 entity types available",
           result: "LogRecord, Trip, DriverChange, StatusData, ExceptionEvent, FaultData, Device, User, Zone, Group, Diagnostic, Rule, FuelTransaction, FillUp, ...",
         },
         dataAgent({
-          database: "demo_fh9",
+          database: "demo_spain",
           bulk: true,
           prompt: "List individual trips that started after 2026-06-26 01:42:40 UTC. Return these exact columns: DeviceId, TripId, trip_start_utc, trip_end_utc, DriverId, TripDistance_Km, TripDuration, IdlingDuration. Use UTC. Raw rows, no aggregation, no unit conversion, no derived columns. Include every device; do not filter on IsTracked.",
           summary: "trips CSV · 8,412 rows",
@@ -5104,7 +5104,7 @@ window.CONVERSATIONS = {
           ],
         }),
         dataAgent({
-          database: "demo_fh9",
+          database: "demo_spain",
           bulk: true,
           prompt: "From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-27 08:00:00 UTC and 2026-06-28 08:00:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.",
           summary: "status_data CSV · day 1 of 3 · 641,302 rows",
@@ -5116,7 +5116,7 @@ window.CONVERSATIONS = {
           ],
         }),
         dataAgent({
-          database: "demo_fh9",
+          database: "demo_spain",
           bulk: true,
           prompt: "From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-28 08:00:00 UTC and 2026-06-29 08:00:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.",
           summary: "status_data CSV · day 2 of 3 · 637,915 rows",
@@ -5128,7 +5128,7 @@ window.CONVERSATIONS = {
           ],
         }),
         dataAgent({
-          database: "demo_fh9",
+          database: "demo_spain",
           bulk: true,
           prompt: "From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-29 08:00:00 UTC and 2026-06-30 08:00:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.",
           summary: "status_data CSV · day 3 of 3 · 620,783 rows",
@@ -5140,7 +5140,7 @@ window.CONVERSATIONS = {
           ],
         }),
         dataAgent({
-          database: "demo_fh9",
+          database: "demo_spain",
           bulk: true,
           prompt: "From the Events table (exception events), list events whose active period started after 2026-06-26 01:42:40 UTC. Return exactly: DeviceId, EventId, RuleId, ActiveFrom, ActiveTo. Use UTC. Raw rows. Include every device; do not filter on IsTracked.",
           summary: "exception_events CSV · 42,806 rows",
@@ -5152,7 +5152,7 @@ window.CONVERSATIONS = {
           ],
         }),
         dataAgent({
-          database: "demo_fh9",
+          database: "demo_spain",
           bulk: true,
           prompt: "From the FaultData table, list fault records after 2026-06-26 01:42:40 UTC. Return exactly: DeviceId, FaultId, DiagnosticId, FailureModeId, FaultState, UTC_FaultDateTime. Use UTC. Raw rows. Include every device; do not filter on IsTracked.",
           summary: "fault_data CSV · 4,918 rows",
@@ -5168,7 +5168,7 @@ window.CONVERSATIONS = {
           server: "geotab",
           name: "ExecuteMultiCall",
           args: {
-            database: "demo_fh9",
+            database: "demo_spain",
             calls: [
               { method: "Get", params: { typeName: "Device", propertySelector: { fields: ["id", "name", "vehicleIdentificationNumber", "groups"] }, resultsLimit: 1000 } },
               { method: "Get", params: { typeName: "User", search: { isDriver: true }, propertySelector: { fields: ["id", "name", "firstName", "lastName", "activeFrom", "activeTo", "isDriver"] }, resultsLimit: 1000 } },
@@ -5234,7 +5234,7 @@ window.CONVERSATIONS = {
           type: "tool",
           server: "geotab",
           name: "Get",
-          args: { database: "demo_fh9", typeName: "Trip", search: { id: "b10FEE52" }, propertySelector: { fields: ["id", "device", "start", "stop", "distance", "driver"] } },
+          args: { database: "demo_spain", typeName: "Trip", search: { id: "b10FEE52" }, propertySelector: { fields: ["id", "device", "start", "stop", "distance", "driver"] } },
           summary: "the trip we loaded this morning is gone",
           result: "[] — id b10FEE52 no longer exists. The 23:18 drive was b10FEE52 (23:18→23:28) at bootstrap; the source now has b11011A1 (23:18→23:42) for the same drive.",
         },
@@ -5253,7 +5253,7 @@ window.CONVERSATIONS = {
             "The fix is a **trip re-split reconcile** — run right after each forward trips load. Re-pull from `watermark − L`, where `L` ≥ your longest expected trip (a few hours for urban fleets, ≥24–36h for long-haul). The same lookback also catches long trips that *completed* after a shorter trip advanced the watermark.",
         },
         dataAgent({
-          database: "demo_fh9",
+          database: "demo_spain",
           bulk: true,
           prompt: "List individual trips that started after 2026-06-29 21:28:52 UTC (watermark minus a 2h lookback). Return these exact columns: DeviceId, TripId, trip_start_utc, trip_end_utc, DriverId, TripDistance_Km, TripDuration, IdlingDuration. Use UTC. Raw rows, no aggregation, no unit conversion, no derived columns. Include every device; do not filter on IsTracked.",
           summary: "re-pull the settling window into bronze",
@@ -5516,7 +5516,7 @@ window.CONVERSATIONS = {
             "**A window is done only when its newest returned timestamp reaches the end you asked for. A timeout, an error, or `row_count: 0` on a busy window means you're still behind — never 'nothing new'.** Keep StatusData windows to a day or less per call, retry a timeout once, then halve the window. No guessing, no fixed sleeps.",
         },
         dataAgent({
-          database: "demo_fh9",
+          database: "demo_spain",
           bulk: true,
           prompt: "From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-30 04:12:00 UTC and 2026-06-30 07:26:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.",
           summary: "3.2 h window in one call · max timestamp reaches the asked bound",
@@ -5700,7 +5700,7 @@ window.CONVERSATIONS = {
     "ep-roi": {
       id: "ep-roi",
       title: "ROI · Where the fleet leaks money",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "system",
@@ -5714,7 +5714,7 @@ window.CONVERSATIONS = {
             "I'm using the low end of every range.",
         },
         dataAgent({
-          database: "demo_fh_vegas9",
+          database: "demo_vegas",
           prompt: "One row for the last 12 months: number of vehicles, estimated fuel spend at $3.50 a gallon, fleet average mpg, speeding events, harsh braking and harsh acceleration events, collisions, weekday vehicle-days with no driving while the rest of the fleet drove, and engine idle hours." + AGENT_NOTRACK,
           summary: "12-month inputs for the savings model \u00b7 \u2248$498k fuel \u00b7 17.3 mpg",
           sql: "WITH t_kpi AS (\n    SELECT COUNT(DISTINCT DeviceId) AS Vehicles\n         , ROUND(SUM(0.264 * TotalFuel_Litres) * 3.50, 2) AS Est_fuel_spend_USD\n         , ROUND(SAFE_DIVIDE(SUM(0.621 * FuelEnergyDistance_Km), SUM(0.264 * TotalFuel_Litres)), 2) AS Fleet_average_mpg\n         , ROUND(SUM(IdleDuration_Seconds) / 3600, 2) AS Engine_idle_hours\n      FROM `VehicleKPI_Daily`\n     WHERE Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 12 MONTH)\n       AND Local_Date <= CURRENT_DATE()\n)\n, t_events AS (\n    SELECT COUNTIF(LOWER(RuleName) LIKE '%speeding%') AS Speeding_events\n         , COUNTIF(LOWER(RuleName) LIKE '%harsh brak%') AS Harsh_braking_events\n         , COUNTIF(LOWER(RuleName) LIKE '%harsh accel%') AS Harsh_acceleration_events\n      FROM `Events`\n     WHERE Event_ActiveFrom >= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 12 MONTH)\n       AND Event_ActiveFrom <= CURRENT_DATETIME()\n)\n, t_collisions AS (\n    SELECT SUM(TotalCollisionCount_Daily) AS Collisions\n      FROM `FleetSafety_Daily`\n     WHERE UTC_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 12 MONTH)\n       AND UTC_Date <= CURRENT_DATE()\n)\n, t_active AS (\n    SELECT Local_Date\n      FROM `VehicleKPI_Daily`\n     WHERE Local_Date >= DATE_SUB(CURRENT_DATE(), INTERVAL 12 MONTH)\n     GROUP BY Local_Date\n    HAVING COUNTIF(Distance_Km > 0) > 0\n)\n, t_down AS (\n    SELECT COUNT(*) AS Idle_vehicle_days\n      FROM `VehicleKPI_Daily` k\n      JOIN t_active a ON a.Local_Date = k.Local_Date\n     WHERE COALESCE(k.Distance_Km, 0) = 0\n       AND EXTRACT(DAYOFWEEK FROM k.Local_Date) BETWEEN 2 AND 6\n)\nSELECT t_kpi.Vehicles\n     , t_kpi.Est_fuel_spend_USD\n     , t_kpi.Fleet_average_mpg\n     , t_events.Speeding_events\n     , t_events.Harsh_braking_events\n     , t_events.Harsh_acceleration_events\n     , t_collisions.Collisions\n     , t_down.Idle_vehicle_days\n     , t_kpi.Engine_idle_hours\n  FROM t_kpi, t_events, t_collisions, t_down",
@@ -5762,7 +5762,7 @@ window.CONVERSATIONS = {
     "ep-roi-onepager": {
       id: "ep-roi-onepager",
       title: "ROI · Draft the business case",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         { type: "system", text: "This flow spans two connectors: Geotab + Gmail." },
         {
@@ -5821,7 +5821,7 @@ window.CONVERSATIONS = {
     "ep-roi-send": {
       id: "ep-roi-send",
       title: "ROI · Send the business case",
-      db: "demo_fh_vegas9",
+      db: "demo_vegas",
       events: [
         {
           type: "tool",
@@ -6337,7 +6337,7 @@ window.CONVERSATIONS = {
 
     // TODO(carto): add a map of where the trips end (the hubs plus the sixth place) on the
     // shared framing. Needs the real stop points: one `Get Trip` (stopPoint) pull on
-    // demo_fh_vegas8, stored in D.carto.explore.trips. Not invented here on purpose.
+    // the Las Vegas demo database, stored in D.carto.explore.trips. Not invented here on purpose.
     "carto-trips": {
       id: "carto-trips",
       title: "CARTO · Use my own trips as the goal",

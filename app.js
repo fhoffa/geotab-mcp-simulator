@@ -196,7 +196,7 @@
   // timing profiles (ms). xfast preserves the current demo pace; realistic uses
   // measured connector timings. API read timing comes from adjusted connector
   // round-trip estimates. Data agent (AskDataAgent) timing was measured live on
-  // demo_fh9 / demo_fh_vegas9 in Dec 2026 by bracketing calls with clock
+  // Geotab demo databases in Dec 2026 by bracketing calls with clock
   // readings and cross-checking the signed URL's X-Goog-Date: a single-table
   // question or small raw pull (top-5 speeding, trips, events) took ≈ 10–12 s;
   // a multi-join one (`heavy: true`: safety score, fuel by type, the 12-month

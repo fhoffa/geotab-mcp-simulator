@@ -138,31 +138,31 @@ flowchart TD
 | `connect` | Connect the connector | — | `authorize` |
 | `authorize` | Authorize | — | `hub` (auto) |
 | `hub` | Pick a question (hub) | — | `ep1-answer`, `ep-agentic-safety`, `warehouse-intro`, `ep-roi`, `ep-safety-risk`, `ep-safety-harsh`, `ep-safety-schoolzone`, `ep2-answer`, `ep10-postedspeed`, `ep7-ace`, `ep8-maintenance`, `ep-maint-overdue`, `ep-maint-severity`, `ep-maint-downtime`, `ep12-investigate`, `ep5-answer`, `ep-ops-fuel`, `ep-ops-idle`, `ep9-ev-vegas`, `ep9-fleet-hub`, `ep3-answer`, `ep-zonelife-answer`, `ep1-skill-first`, `ep4-answer`, `ep-agentic-coaching`, `carto-explore`, `ep-dispatch`, `ep-field-service-open`, `ep13-salesforce`, `ep-exec` |
-| `ep1-answer` | Ep1 · Weekly review | demo_fh_vegas9 | `ep1-shape-viz`, `ep7-ace`, `hub` |
-| `ep1-shape-viz` | Ep1 · Shape it: chart the speeding | demo_fh_vegas9 | `ep1-shape-brief`, `hub` |
+| `ep1-answer` | Ep1 · Weekly review | demo_vegas | `ep1-shape-viz`, `ep7-ace`, `hub` |
+| `ep1-shape-viz` | Ep1 · Shape it: chart the speeding | demo_vegas | `ep1-shape-brief`, `hub` |
 | `ep1-shape-brief` | Ep1 · Shape it: the reshaped brief | — | `ep1-skill`, `hub` |
 | `ep1-skill-first` | Ep1 · Run it once before packaging | — | `ep1-answer` (auto) |
 | `ep1-skill` | Ep1 · Package as a skill | — | `ep9-fleet`, `hub`, restart |
 | `ep-safety-skill` | Skill · Package the safety scorecard | — | `ep-safety-risk`, `ep-agentic-coaching`, `hub`, restart |
 | `ep-maint-skill` | Skill · Package the maintenance triage | — | `ep8-maintenance`, `ep-maint-overdue`, `hub`, restart |
 | `ep-roi-skill` | Skill · Package the quarterly ROI case | — | `ep-roi-onepager`, `ep-roi`, `hub`, restart |
-| `ep2-answer` | Ep2 · Ask why | demo_fh_vegas9 | `ep2-action`, `ep10-postedspeed`, `hub` |
-| `ep2-action` | Ep2 · Create alert | demo_fh_vegas9 | `ep8-maintenance`, `hub`, restart |
-| `ep3-answer` | Ep3 · Zone from the news | demo_fh9 | `ep3-prefs`, `ep9-fleet-23-31`, `hub` |
-| `ep3-prefs` | Ep3 · Alert preferences | demo_fh9 | `ep3-action`, `ep3-action-wide` |
-| `ep3-action` | Ep3 · Create zone + rule | demo_fh9 | `ep3-map`, `hub`, restart |
-| `ep3-action-wide` | Ep3 · Create zone + rule (entry+exit, group) | demo_fh9 | `ep3-map`, `hub`, restart |
+| `ep2-answer` | Ep2 · Ask why | demo_vegas | `ep2-action`, `ep10-postedspeed`, `hub` |
+| `ep2-action` | Ep2 · Create alert | demo_vegas | `ep8-maintenance`, `hub`, restart |
+| `ep3-answer` | Ep3 · Zone from the news | demo_spain | `ep3-prefs`, `ep9-fleet-23-31`, `hub` |
+| `ep3-prefs` | Ep3 · Alert preferences | demo_spain | `ep3-action`, `ep3-action-wide` |
+| `ep3-action` | Ep3 · Create zone + rule | demo_spain | `ep3-map`, `hub`, restart |
+| `ep3-action-wide` | Ep3 · Create zone + rule (entry+exit, group) | demo_spain | `ep3-map`, `hub`, restart |
 | `ep3-map` | Ep3 · ZBE zone on a map | — | `ep9-fleet-23-31`, `hub`, restart |
-| `ep-zonelife-answer` | Ops · Zone & rule lifecycle test | demo_fh_vegas9 | `ep-zonelife-create`, `hub` |
-| `ep-zonelife-create` | Ops · Create test zone + rule | demo_fh_vegas9 | `ep-zonelife-delete` |
-| `ep-zonelife-delete` | Ops · Delete + verify zone/rule | demo_fh_vegas9 | `ep-zonelife-safety`, `ep-zonelife-cascade`, `hub`, restart |
-| `ep-zonelife-safety` | Ops · What deleting a rule clears (and how to check first) | demo_fh_vegas9 | `ep-zonelife-skill`, `ep-zonelife-cascade`, `hub`, restart |
-| `ep-zonelife-skill` | Skill · Package the pre-delete safety check | demo_fh_vegas9 | `hub`, restart |
-| `ep-zonelife-cascade` | Ops · Delete order — zone before rule | demo_fh_vegas9 | `hub`, restart |
-| `ep4-answer` | Ep4 · Five actions | demo_fh9 | `ep8-maintenance`, `ep9-fleet-23-31`, `hub`, restart |
-| `ep5-answer` | Ep5 · Geotab + Gmail + Calendar | demo_fh9 | `ep5-send`, `ep5-hold` |
-| `ep5-send` | Ep5 · Send the draft | demo_fh9 | `ep9-fleet-06`, `hub`, restart |
-| `ep5-hold` | Ep5 · Hold the email, keep the slot | demo_fh9 | `ep9-fleet-06`, `hub`, restart |
+| `ep-zonelife-answer` | Ops · Zone & rule lifecycle test | demo_vegas | `ep-zonelife-create`, `hub` |
+| `ep-zonelife-create` | Ops · Create test zone + rule | demo_vegas | `ep-zonelife-delete` |
+| `ep-zonelife-delete` | Ops · Delete + verify zone/rule | demo_vegas | `ep-zonelife-safety`, `ep-zonelife-cascade`, `hub`, restart |
+| `ep-zonelife-safety` | Ops · What deleting a rule clears (and how to check first) | demo_vegas | `ep-zonelife-skill`, `ep-zonelife-cascade`, `hub`, restart |
+| `ep-zonelife-skill` | Skill · Package the pre-delete safety check | demo_vegas | `hub`, restart |
+| `ep-zonelife-cascade` | Ops · Delete order — zone before rule | demo_vegas | `hub`, restart |
+| `ep4-answer` | Ep4 · Five actions | demo_spain | `ep8-maintenance`, `ep9-fleet-23-31`, `hub`, restart |
+| `ep5-answer` | Ep5 · Geotab + Gmail + Calendar | demo_spain | `ep5-send`, `ep5-hold` |
+| `ep5-send` | Ep5 · Send the draft | demo_spain | `ep9-fleet-06`, `hub`, restart |
+| `ep5-hold` | Ep5 · Hold the email, keep the slot | demo_spain | `ep9-fleet-06`, `hub`, restart |
 | `ep-field-service-open` | Field service · Seven systems, one conversation | — | `ep-field-service-discover`, `hub` |
 | `ep-field-service-discover` | Field service · Discover the open handoff | — | `ep-field-service-check`, `hub` |
 | `ep-field-service-check` | Field service · Reconcile Unit 42 | — | `ep-field-service-drafts`, `hub` |
@@ -174,50 +174,50 @@ flowchart TD
 | `ep-field-service-revised-slack` | Field service · Send revised Slack note | — | `hub`, restart |
 | `ep-field-service-revised-hold` | Field service · Keep revised drafts unsent | — | `ep-field-service-revised`, `hub` |
 | `ep-field-service-revised-send` | Field service · Send revised follow-ups | — | `hub`, restart |
-| `ep13-salesforce` | Ep13 · Geotab + Salesforce | demo_fh9 | `ep13-close`, `ep13-leaveopen` |
-| `ep13-close` | Ep13 · Close the case | demo_fh9 | `ep9-fleet-12`, `hub`, restart |
-| `ep13-leaveopen` | Ep13 · Leave the case open | demo_fh9 | `ep9-fleet-12`, `hub`, restart |
-| `ep7-ace` | Ep7 · Ask the Geotab data agent | demo_fh_vegas9 | `ep7-reasoning`, `ep2-action`, `hub` |
-| `ep7-reasoning` | Ep7 · The SQL behind the answer | demo_fh_vegas9 | `ep8-maintenance`, `ep1-answer`, `hub`, restart |
-| `ep8-maintenance` | Ep8 · Triage the worklist | demo_fh9 | `ep-maint-skill`, `ep9-fleet-08`, `ep12-investigate`, `ep5-answer`, `hub` |
-| `ep9-fleet-08` | Ep9 · What is Demo - 08 | demo_fh9 | `ep12-investigate`, `ep5-answer`, `ep9-fleet`, `hub` |
-| `ep9-fleet-06` | Ep9 · What is Demo - 06 | demo_fh9 | `ep9-fleet`, `hub`, restart |
-| `ep9-fleet-12` | Ep9 · What is Demo - 12 | demo_fh9 | `ep9-fleet`, `hub`, restart |
-| `ep9-fleet-23-31` | Ep9 · What are Demo - 23 & Demo - 31 | demo_fh9 | `ep9-fleet`, `hub`, restart |
-| `ep9-fleet-01-vegas` | Ep9 · What is Demo - 01 (Vegas) | demo_fh_vegas9 | `ep9-fleet-vegas`, `hub`, restart |
-| `ep9-fleet-vegas` | Ep9 · What's in the Vegas fleet | demo_fh_vegas9 | `ep9-ev-vegas`, `ep2-answer`, `hub`, restart |
-| `ep9-fleet-hub` | Ep9 · Fleet mix + EV candidates | demo_fh9 | `ep9-fleet-chart`, `ep3-answer`, `ep9-ev`, `hub`, restart |
-| `ep9-fleet` | Ep9 · What's in the fleet | demo_fh9 | `ep9-fleet-chart`, `ep3-answer`, `ep9-ev`, `hub`, restart |
+| `ep13-salesforce` | Ep13 · Geotab + Salesforce | demo_spain | `ep13-close`, `ep13-leaveopen` |
+| `ep13-close` | Ep13 · Close the case | demo_spain | `ep9-fleet-12`, `hub`, restart |
+| `ep13-leaveopen` | Ep13 · Leave the case open | demo_spain | `ep9-fleet-12`, `hub`, restart |
+| `ep7-ace` | Ep7 · Ask the Geotab data agent | demo_vegas | `ep7-reasoning`, `ep2-action`, `hub` |
+| `ep7-reasoning` | Ep7 · The SQL behind the answer | demo_vegas | `ep8-maintenance`, `ep1-answer`, `hub`, restart |
+| `ep8-maintenance` | Ep8 · Triage the worklist | demo_spain | `ep-maint-skill`, `ep9-fleet-08`, `ep12-investigate`, `ep5-answer`, `hub` |
+| `ep9-fleet-08` | Ep9 · What is Demo - 08 | demo_spain | `ep12-investigate`, `ep5-answer`, `ep9-fleet`, `hub` |
+| `ep9-fleet-06` | Ep9 · What is Demo - 06 | demo_spain | `ep9-fleet`, `hub`, restart |
+| `ep9-fleet-12` | Ep9 · What is Demo - 12 | demo_spain | `ep9-fleet`, `hub`, restart |
+| `ep9-fleet-23-31` | Ep9 · What are Demo - 23 & Demo - 31 | demo_spain | `ep9-fleet`, `hub`, restart |
+| `ep9-fleet-01-vegas` | Ep9 · What is Demo - 01 (Vegas) | demo_vegas | `ep9-fleet-vegas`, `hub`, restart |
+| `ep9-fleet-vegas` | Ep9 · What's in the Vegas fleet | demo_vegas | `ep9-ev-vegas`, `ep2-answer`, `hub`, restart |
+| `ep9-fleet-hub` | Ep9 · Fleet mix + EV candidates | demo_spain | `ep9-fleet-chart`, `ep3-answer`, `ep9-ev`, `hub`, restart |
+| `ep9-fleet` | Ep9 · What's in the fleet | demo_spain | `ep9-fleet-chart`, `ep3-answer`, `ep9-ev`, `hub`, restart |
 | `ep9-fleet-chart` | Ep9 · Fleet composition chart | — | `ep3-answer`, `ep9-ev`, `hub`, restart |
-| `ep9-ev` | Ep9 · EV-conversion case (Sprinters) | demo_fh9 | `ep3-answer`, `hub`, restart |
-| `ep9-ev-vegas` | Ep9 · EV-conversion case (Vegas) | demo_fh_vegas9 | `ep2-answer`, `hub`, restart |
-| `ep10-postedspeed` | Ep10 · Posted-speed truth-check | demo_fh_vegas9 | `ep2-action`, `ep-dashcam`, `ep9-fleet-01-vegas`, `hub` |
-| `ep12-investigate` | Ep12 · Investigation loop | demo_fh9 | `ep5-answer`, `ep8-maintenance`, `hub`, restart |
-| `ep-dispatch` | Ep-Dispatch · Closest available vehicle | demo_fh_vegas9 | `ep-dispatch-chart`, `ep-dispatch-map`, `ep-dispatch-send-45`, `ep-dispatch-send-50`, `hub`, restart |
-| `ep-dispatch-send-45` | Ep-Dispatch · Dispatch Demo - 45 | demo_fh_vegas9 | `hub`, restart |
-| `ep-dispatch-send-50` | Ep-Dispatch · Dispatch Demo - 50 | demo_fh_vegas9 | `hub`, restart |
+| `ep9-ev` | Ep9 · EV-conversion case (Sprinters) | demo_spain | `ep3-answer`, `hub`, restart |
+| `ep9-ev-vegas` | Ep9 · EV-conversion case (Vegas) | demo_vegas | `ep2-answer`, `hub`, restart |
+| `ep10-postedspeed` | Ep10 · Posted-speed truth-check | demo_vegas | `ep2-action`, `ep-dashcam`, `ep9-fleet-01-vegas`, `hub` |
+| `ep12-investigate` | Ep12 · Investigation loop | demo_spain | `ep5-answer`, `ep8-maintenance`, `hub`, restart |
+| `ep-dispatch` | Ep-Dispatch · Closest available vehicle | demo_vegas | `ep-dispatch-chart`, `ep-dispatch-map`, `ep-dispatch-send-45`, `ep-dispatch-send-50`, `hub`, restart |
+| `ep-dispatch-send-45` | Ep-Dispatch · Dispatch Demo - 45 | demo_vegas | `hub`, restart |
+| `ep-dispatch-send-50` | Ep-Dispatch · Dispatch Demo - 50 | demo_vegas | `hub`, restart |
 | `ep-dispatch-map` | Ep-Dispatch · Live positions map | — | `ep-dispatch-send-45`, `hub`, restart |
 | `ep-dispatch-chart` | Ep-Dispatch · Distance chart | — | `ep-dispatch-send-50`, `hub`, restart |
 | `ep-exec` | Ep-Exec · Board snapshot, both fleets | — | `ep-roi`, `ep-exec-chart`, `ep2-answer`, `ep8-maintenance`, `hub`, restart |
 | `ep-exec-chart` | Ep-Exec · Utilization & exceptions charts | — | `ep2-answer`, `ep8-maintenance`, `hub`, restart |
-| `ep-dashcam` | Ep-Dashcam · Pull the clip (illustrative) | demo_fh_vegas9 | `ep2-action`, `hub`, restart |
-| `ep-safety-risk` | Safety · Riskiest drivers this week | demo_fh_vegas9 | `ep-safety-skill`, `ep-agentic-coaching`, `ep-safety-harsh`, `ep2-action`, `hub` |
-| `ep-safety-harsh` | Safety · Harsh braking by driver | demo_fh_vegas9 | `ep-safety-harsh-spain`, `ep-agentic-coaching`, `ep-safety-risk`, `hub` |
-| `ep-safety-harsh-spain` | Safety · Harsh-braking hotspot | demo_fh_vegas9 | `ep-agentic-coaching`, `ep-safety-risk`, `hub`, restart |
-| `ep-safety-schoolzone` | Safety · Speeding in school zones | demo_fh_vegas9 | `ep-safety-schoolzone-create`, `ep-agentic-coaching`, `ep-safety-postedspeed-08`, `hub` |
-| `ep-safety-schoolzone-create` | Safety · Create school-zone alert | demo_fh_vegas9 | `ep-agentic-coaching`, `ep-safety-risk`, `hub`, restart |
-| `ep-safety-postedspeed-08` | Safety · Posted-speed truth-check (Demo - 08) | demo_fh_vegas9 | `ep-agentic-coaching`, `ep-safety-schoolzone-create`, `hub` |
-| `ep-maint-overdue` | Maintenance · Overdue for service | demo_fh9 | `ep-maint-overdue-book`, `ep-maint-severity`, `ep-maint-downtime`, `hub` |
-| `ep-maint-severity` | Maintenance · Fault codes + severity | demo_fh9 | `ep-maint-severity-book`, `ep12-investigate`, `ep-maint-downtime`, `hub` |
-| `ep-maint-overdue-book` | Maintenance · Book the overdue brake service (Demo - 25) | demo_fh9 | `ep-maint-severity`, `ep-maint-downtime`, `hub`, restart |
-| `ep-maint-severity-book` | Maintenance · Book the 3 red-lamp units | demo_fh9 | `ep12-investigate`, `ep-maint-overdue`, `hub`, restart |
-| `ep-maint-downtime` | Maintenance · Unplanned downtime | demo_fh9 | `ep12-investigate`, `ep-maint-severity`, `ep-maint-overdue`, `hub` |
-| `ep-ops-fuel` | Operations · Fuel economy by type | demo_fh_vegas9 | `ep9-ev-vegas`, `ep-ops-idle`, `ep2-action`, `ep-roi`, `hub` |
-| `ep-ops-idle` | Operations · Longest idle times | demo_fh_vegas9 | `ep-ops-idle-alert`, `ep-ops-fuel`, `hub` |
-| `ep-ops-idle-alert` | Operations · Create idling alert | demo_fh_vegas9 | `ep-ops-fuel`, `hub`, restart |
-| `ep-agentic-safety` | Agentic · Top 3 safety risks + fixes | demo_fh_vegas9 | `ep2-action`, `ep-agentic-coaching`, `ep-safety-schoolzone-create`, `ep-roi`, `ep-safety-risk`, `hub` |
-| `ep-agentic-coaching` | Agentic · Draft coaching summary | demo_fh_vegas9 | `ep-coaching-send`, `ep-agentic-safety`, `ep2-action`, `hub` |
-| `ep-coaching-send` | Agentic · Send coaching summary | demo_fh_vegas9 | `ep2-action`, `hub`, restart |
+| `ep-dashcam` | Ep-Dashcam · Pull the clip (illustrative) | demo_vegas | `ep2-action`, `hub`, restart |
+| `ep-safety-risk` | Safety · Riskiest drivers this week | demo_vegas | `ep-safety-skill`, `ep-agentic-coaching`, `ep-safety-harsh`, `ep2-action`, `hub` |
+| `ep-safety-harsh` | Safety · Harsh braking by driver | demo_vegas | `ep-safety-harsh-spain`, `ep-agentic-coaching`, `ep-safety-risk`, `hub` |
+| `ep-safety-harsh-spain` | Safety · Harsh-braking hotspot | demo_vegas | `ep-agentic-coaching`, `ep-safety-risk`, `hub`, restart |
+| `ep-safety-schoolzone` | Safety · Speeding in school zones | demo_vegas | `ep-safety-schoolzone-create`, `ep-agentic-coaching`, `ep-safety-postedspeed-08`, `hub` |
+| `ep-safety-schoolzone-create` | Safety · Create school-zone alert | demo_vegas | `ep-agentic-coaching`, `ep-safety-risk`, `hub`, restart |
+| `ep-safety-postedspeed-08` | Safety · Posted-speed truth-check (Demo - 08) | demo_vegas | `ep-agentic-coaching`, `ep-safety-schoolzone-create`, `hub` |
+| `ep-maint-overdue` | Maintenance · Overdue for service | demo_spain | `ep-maint-overdue-book`, `ep-maint-severity`, `ep-maint-downtime`, `hub` |
+| `ep-maint-severity` | Maintenance · Fault codes + severity | demo_spain | `ep-maint-severity-book`, `ep12-investigate`, `ep-maint-downtime`, `hub` |
+| `ep-maint-overdue-book` | Maintenance · Book the overdue brake service (Demo - 25) | demo_spain | `ep-maint-severity`, `ep-maint-downtime`, `hub`, restart |
+| `ep-maint-severity-book` | Maintenance · Book the 3 red-lamp units | demo_spain | `ep12-investigate`, `ep-maint-overdue`, `hub`, restart |
+| `ep-maint-downtime` | Maintenance · Unplanned downtime | demo_spain | `ep12-investigate`, `ep-maint-severity`, `ep-maint-overdue`, `hub` |
+| `ep-ops-fuel` | Operations · Fuel economy by type | demo_vegas | `ep9-ev-vegas`, `ep-ops-idle`, `ep2-action`, `ep-roi`, `hub` |
+| `ep-ops-idle` | Operations · Longest idle times | demo_vegas | `ep-ops-idle-alert`, `ep-ops-fuel`, `hub` |
+| `ep-ops-idle-alert` | Operations · Create idling alert | demo_vegas | `ep-ops-fuel`, `hub`, restart |
+| `ep-agentic-safety` | Agentic · Top 3 safety risks + fixes | demo_vegas | `ep2-action`, `ep-agentic-coaching`, `ep-safety-schoolzone-create`, `ep-roi`, `ep-safety-risk`, `hub` |
+| `ep-agentic-coaching` | Agentic · Draft coaching summary | demo_vegas | `ep-coaching-send`, `ep-agentic-safety`, `ep2-action`, `hub` |
+| `ep-coaching-send` | Agentic · Send coaching summary | demo_vegas | `ep2-action`, `hub`, restart |
 | `warehouse-intro` | Warehouse · simplest path | — | `warehouse-setup`, `warehouse-geotab-recommendation`, `warehouse-what-is`, `hub` |
 | `warehouse-geotab-recommendation` | Warehouse · Geotab recommendation? | — | `warehouse-setup`, `warehouse-freshness`, `warehouse-what-is`, `warehouse-intro` |
 | `warehouse-what-is` | Warehouse · what is MotherDuck | — | `warehouse-setup`, `warehouse-intro`, `hub` |
@@ -235,22 +235,22 @@ flowchart TD
 | `warehouse-enrichment` | Warehouse · faults get coordinates | — | `warehouse-answers`, `warehouse-quality`, `warehouse-operational`, `hub` |
 | `warehouse-deletions` | Warehouse · deletions & mutability | — | `warehouse-restated`, `warehouse-quality`, `warehouse-operational`, `hub` |
 | `warehouse-downsample` | Warehouse · downsample, never at ingest | — | `warehouse-answers`, `warehouse-costs`, `hub` |
-| `ep-roi` | ROI · Where the fleet leaks money | demo_fh_vegas9 | `ep-roi-onepager`, `ep-roi-skill`, `ep2-action`, `ep-agentic-coaching`, `hub` |
-| `ep-roi-onepager` | ROI · Draft the business case | demo_fh_vegas9 | `ep-roi-send`, `ep2-action`, `hub` |
-| `ep-roi-send` | ROI · Send the business case | demo_fh_vegas9 | `ep2-action`, `hub`, restart |
-| `carto-fleet` | CARTO · Where is my fleet right now? | demo_fh_vegas8 | `carto-hubs`, `carto-what-is`, `hub` |
+| `ep-roi` | ROI · Where the fleet leaks money | demo_vegas | `ep-roi-onepager`, `ep-roi-skill`, `ep2-action`, `ep-agentic-coaching`, `hub` |
+| `ep-roi-onepager` | ROI · Draft the business case | demo_vegas | `ep-roi-send`, `ep2-action`, `hub` |
+| `ep-roi-send` | ROI · Send the business case | demo_vegas | `ep2-action`, `hub`, restart |
+| `carto-fleet` | CARTO · Where is my fleet right now? | demo_vegas | `carto-hubs`, `carto-what-is`, `hub` |
 | `carto-what-is` | CARTO · What is CARTO? | — | `carto-hubs`, `hub` |
-| `carto-hubs` | CARTO · Group parked vehicles into hubs | demo_fh_vegas8 | `carto-context`, `carto-trips`, `carto-what-is` |
+| `carto-hubs` | CARTO · Group parked vehicles into hubs | demo_vegas | `carto-context`, `carto-trips`, `carto-what-is` |
 | `carto-context` | CARTO · What's around each hub? | — | `carto-reach` |
 | `carto-reach` | CARTO · 15-minute reach per hub | — | `carto-site` |
 | `carto-site` | CARTO · Where would a sixth hub add the most reach? | — | `carto-map`, `carto-data`, `carto-trips`, `carto-caveats` |
-| `carto-explore` | CARTO · What can I do with my fleet? | demo_fh_vegas8 | `carto-fleet`, `hub` |
-| `carto-trips` | CARTO · Use my own trips as the goal | demo_fh_vegas8 | `carto-customers`, `hub` |
-| `carto-customers` | CARTO · Use my Salesforce customers as the goal | demo_fh_vegas8 | `carto-potential`, `carto-caveats`, `hub` |
-| `carto-potential` | CARTO · Where could I sell more? | demo_fh_vegas8 | `carto-map-sites`, `carto-caveats`, `hub` |
+| `carto-explore` | CARTO · What can I do with my fleet? | demo_vegas | `carto-fleet`, `hub` |
+| `carto-trips` | CARTO · Use my own trips as the goal | demo_vegas | `carto-customers`, `hub` |
+| `carto-customers` | CARTO · Use my Salesforce customers as the goal | demo_vegas | `carto-potential`, `carto-caveats`, `hub` |
+| `carto-potential` | CARTO · Where could I sell more? | demo_vegas | `carto-map-sites`, `carto-caveats`, `hub` |
 | `carto-data` | CARTO · Finding data to weight by | — | `carto-data-free`, `hub` |
 | `carto-data-free` | CARTO · Free income data from the Census | — | `carto-objective`, `hub` |
-| `carto-objective` | CARTO · Optimize for something other than residents | demo_fh_vegas8 | `carto-objective-pick`, `carto-map-goals`, `carto-trips`, `carto-caveats` |
+| `carto-objective` | CARTO · Optimize for something other than residents | demo_vegas | `carto-objective-pick`, `carto-map-goals`, `carto-trips`, `carto-caveats` |
 | `carto-objective-pick` | CARTO · Which goal should I pick? | — | `carto-map-goals`, `carto-trips`, `carto-caveats`, `hub` |
 | `carto-map` | CARTO · Put it on a map I can share | — | `carto-caveats`, `hub`, restart |
 | `carto-map-goals` | CARTO · Put the three picks on a map I can share | — | `carto-caveats`, `hub`, restart |
@@ -261,8 +261,8 @@ Episodes **cross-link** as well as branch to their own action node — e.g.
 maintenance → fleet composition → Valencia exposure, or speeding → posted-speed
 → live alert → dashcam — so the same entry points open many distinct paths.
 `ep-dispatch` and `ep-exec` are grounded entirely from live MCP calls. The
-`carto-*` path replays a real two-server session (Geotab MCP on
-`demo_fh_vegas8` + CARTO MCP): its numbers live in `SAMPLE_DATA.carto` and its
+`carto-*` path replays a real two-server session (Geotab MCP on the
+Las Vegas demo database + CARTO MCP): its numbers live in `SAMPLE_DATA.carto` and its
 maps are the assistant's renders of that session's results; tool and argument
 names follow the real schemas, while SQL and values are simplified. Every
 CARTO branch starts from the same spine (fleet → hubs), so later steps can
@@ -273,7 +273,7 @@ results from steps every route into it has already shown.
 
 CARTO TODOs:
 - Map of trip end points for `carto-trips`. It needs a real `Get Trip` stopPoint
-  pull on `demo_fh_vegas8`; the 8 Oct coordinates weren't kept.
+  pull on the Las Vegas demo database; the 8 Oct coordinates weren't kept.
 - Keep the map render scripts and the cell-level query results in the repo (or
   in a companion repo), so the `assets/carto-*.webp` files can be rebuilt.
   Markers are placed with a lat/lon → pixel fit for the shared framing.

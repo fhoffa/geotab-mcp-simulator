@@ -161,10 +161,10 @@ All content lives in `data/conversations.js`. To add a new branch:
    "ep2-coach": {
      id: "ep2-coach",
      title: "Ep2 · Draft a coaching note",
-     db: "demo_fh_vegas9",
+     db: "demo_vegas",
      events: [
        { type: "tool", server: "geotab", name: "Get",
-         args: { database: "demo_fh_vegas9", typeName: "Device", search: { id: "b1" } },
+         args: { database: "demo_vegas", typeName: "Device", search: { id: "b1" } },
          summary: "Demo - 01", result: '{ "name": "Demo - 01" }' },
        { type: "assistant", text: "Here's a short, fact-based coaching note for **Demo - 01**…" },
        { type: "endcard", lines: ["Geotab MCP Connector", "From insight to action."] }
@@ -222,19 +222,20 @@ translation goes stale. Update the translation, then run
 
 ## Grounding & data notes
 
-Answers were validated against the Geotab MCP demo databases `demo_fh_vegas4`
-(Las Vegas, 50 vehicles) and `demo_fh4` (Spain, Galicia + Valencia). Those were
-retired, so the simulator now names their successors `demo_fh_vegas9` and
-`demo_fh9` (also 50 vehicles each, same regions). In Dec 2026 every data-agent
-question in the simulator was re-run live on the `*9` databases: the SQL shown is
+The simulator shows two generic demo databases, `demo_vegas` (Las Vegas, 50
+vehicles) and `demo_spain` (Spain, Galicia + Valencia, 50 vehicles). The names are
+deliberately not real Geotab databases: users don't need them, and it leaves the
+simulator free to show data and insights more realistic than a sparse demo
+account can. What stays faithful to the platform is the *calls*. In Dec 2026
+every data-agent question in the simulator was re-run live on Geotab's demo
+databases: the SQL shown is
 what the agent wrote (or follows its tables and patterns), the timings are
 measured, and scenarios were reworked where the platform can't do what they
 showed. Maintenance now reads the engines' own service counters, because
 configured reminders aren't reachable. Braking severity is asked separately,
 after a combined question timed out. Rated mpg and fuel price are supplied by
 the assistant and labelled as such. The scenario *numbers* are illustrative and
-were not re-captured; on `demo_fh9` today, for example, the week's faults
-cluster on Demo - 41 to 45 rather than Demo - 08. A few real quirks
+are illustrative and are not kept in sync with any live database. A few real quirks
 are baked in faithfully: trip activity is summarized rather than counted (the raw
 counter is an all-time total), HOS is treated as a per-driver spot-check, and a
 "clean week" with zero faults is presented as a finding, not padded out.
