@@ -42,13 +42,14 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "hub": {
-    h: "50abab94",
+    h: "346ddf4f",
     choices: [
       { say: "Dame mi revisión semanal de la flota de los últimos 7 días: averías, ralentí y conducción brusca, infracciones de HOS, pendientes de DVIR y actividad de viajes. Que sea un resumen corto sobre el que pueda actuar." },
       null,
       null,
       { say: "¿Por dónde pierde dinero mi flota? Suma los ahorros recuperables y prepara el caso de ROI." },
       { label: "🚦 ¿Quiénes son mis conductores con más riesgo?", say: "¿Quiénes son mis diez conductores con más riesgo esta semana y cuáles fueron sus principales eventos?" },
+      null,
       null,
       null,
       null,
@@ -514,6 +515,45 @@ window.SIM_I18N["es-ES"] = {
     choices: [
       { say: "Configura una alerta por exceder el límite señalizado en toda la flota y envíala a un responsable de flota." },
       { label: "📹 Sacar el vídeo de la dashcam de ese momento" },
+    ],
+  },
+  "ep-roadlog": {
+    h: "f6a55e24",
+    events: [
+      null,
+      { summary: "1 viaje · 16:43:45 → 17:07:31 hora local · 14,5 km · solo el punto final" },
+      { text: "Un viaje: de 16:43:45 a 17:07:31 hora local, 14,5 km (9,0 mi), 23 min 46 s de conducción, velocidad máxima de 88 km/h (55 mph).\n\nEl registro guarda **solo el punto de parada**. No tiene inicio ni recorrido, y por eso el Historial de viajes muestra los dos extremos y nada en medio. La parte calle por calle sale del registro GPS." },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      { text: "Este es el viaje tramo por tramo, en hora local del jueves 10 de dic. Cada parada y cada giro salen directo del registro; los nombres de calles son mi lectura de las coordenadas, así que revisa la nota después de la lista.\n\n1. **16:43:45–16:47** · Sale de un aparcamiento justo al oeste de N Decatur Blvd, al norte de Ann Rd (`36.2726, -115.2091`), y avanza despacio dentro de él durante tres minutos.\n2. **16:47–16:54** · Hacia el sur por N Decatur Blvd, límite señalizado de 45 mph. Se detiene 64 s en Ann Rd (16:48) y luego va a hasta 87 km/h (54 mph) pasando Craig Rd y Cheyenne Ave.\n3. **16:54–16:55:34** · Detenido 95 s en un semáforo donde la ruta deja Decatur (`36.2135, -115.2081`).\n4. **16:55:35–16:59:44** · Hacia el sureste, rumbo al centro, por lo que parece ser Rancho Dr. Aquí está la velocidad máxima del viaje: 88 km/h (55 mph) a las 16:56:35. Paradas cortas a las 16:57:00 (24 s) y 16:57:51.\n5. **16:59:44–17:01:58** · El límite señalizado baja a 35 mph. Ventanas de exceso de velocidad por GPS a las 16:59:44 y 17:00:33, y la **única excepción por límite señalizado del viaje, 17:00:56–17:01:23**: 77–79 km/h (48–49 mph) entre `36.1761, -115.1748` y `36.1713, -115.1727`.\n6. **17:01:58–17:05:40** · Detenido 53 s y luego hacia el este, al centro, por una calle de 25 mph: tres paradas en semáforos (8 s, 17 s, 29 s) y dos ventanas cortas de exceso de velocidad por GPS a las 17:03:35 y 17:04:27 (59–70 km/h, 37–43 mph).\n7. **17:05:40–17:07:31** · Gira y entra despacio a un aparcamiento; el viaje termina en el centro, en `36.1659, -115.1584`.\n\nNinguna regla de colisión se disparó para este vehículo, ni en ninguna otra parte de la flota, en los últimos 30 días, así que nada en los datos marca un impacto en este viaje. El viaje tampoco tiene conductor (`UnknownDriverId`): muestra adónde fue el vehículo, no quién lo conducía.\n\n**Sobre los nombres de calles:** el registro GPS son solo coordenadas. Los nombres de arriba son mi lectura de esas coordenadas contra la cuadrícula de calles, no el resultado de un geocodificador, así que verifica cada uno antes de que esto llegue a un investigador." },
+    ],
+  },
+  "ep-roadlog-map": {
+    h: "2ca9a03a",
+    events: [
+      null,
+      { text: "La línea azul une 86 de los puntos registrados, tal como se grabaron (se omiten las repeticiones mientras estaba aparcado). El norte de Las Vegas está arriba y el centro abajo a la derecha. El tramo naranja son los 27 segundos de la excepción por límite señalizado.\n\nDos advertencias para quien lo lea como evidencia. La línea une los puntos con segmentos rectos, así que entre dos puntos muestra dónde pudo haber estado el vehículo, no dónde estuvo. Y la cuadrícula y los nombres de calles están dibujados para orientarse; el registro son las coordenadas." },
+    ],
+  },
+  "ep-roadlog-addresses": {
+    h: "b632a719",
+    events: [
+      { text: "MyGeotab tiene un geocodificador inverso justo para esto, `GetAddresses`. Le voy a enviar en un solo lote los 20 puntos que marcan cada parada, giro y cambio de límite." },
+      null,
+      null,
+      null,
+      { text: "Se agotó el tiempo a los 60 s, dos veces. Así que no te voy a dar direcciones que no puedo respaldar. Esto sí funciona:\n\n1. **Un enlace al mapa en cada punto.** Cada fila del paquete lleva un enlace como `https://www.google.com/maps?q=36.1761,-115.1748`. Cualquiera puede abrir el punto exacto en Google Maps, o en cualquier otro mapa, y leer la calle ahí. Ese es el paso que buscabas, sin nada adivinado en medio.\n2. **MyGeotab mismo.** El mapa del Historial de viajes dibuja este mismo viaje, y el informe Log Data exporta los mismos puntos. Para una solicitud formal, esa exportación es el registro oficial.\n3. **Pedir la búsqueda de direcciones en el conector.** `GetAddresses` existe en la API de MyGeotab. Cuando el conector la ofrezca, esta misma conversación devolverá una dirección por punto en un solo lote.\n\nMientras tanto, los nombres de calles de mi resumen siguen marcados como una lectura, no como una búsqueda." },
+    ],
+  },
+  "ep-roadlog-packet": {
+    h: "fac21019",
+    events: [
+      null,
+      { text: "Aquí tienes un resumen para adjuntar a tu respuesta. La tabla completa, punto por punto, va con él como CSV.\n\n**Registro del viaje del vehículo: Demo - 40, jueves 10 de dic. de 2026**\n\n- **Fuente:** base de datos de MyGeotab demo_vegas, dispositivo b28, leída con el conector MCP de Geotab el 12 de dic. de 2026.\n- **Viaje:** 16:43:45–17:07:31 PST (00:43:45–01:07:31 UTC del 11 de dic.), 14,5 km (9,0 mi), velocidad máxima de 88 km/h (55 mph).\n- **Ruta:** 152 puntos GPS. El CSV tiene una fila por punto: hora en UTC y local, latitud, longitud, velocidad, el límite señalizado en ese lugar y un enlace al mapa.\n- **Reglas de velocidad:** una excepción por límite señalizado, 17:00:56–17:01:23, a 48–49 mph donde el límite es 35, y cuatro ventanas cortas de exceso de velocidad por GPS. Las máximas de 54–55 mph en los tramos de 45 mph no dispararon la regla de límite señalizado.\n- **Detección de colisiones:** no se disparó ninguna regla de accidente ni de colisión.\n- **Límites de estos datos:** GPS sin procesar, sin ajustar a las calles. Hay de 1 a 70 s entre puntos, así que las posiciones intermedias son interpoladas. El viaje no identifica al conductor. Los nombres de calles del resumen son una lectura de las coordenadas; los enlaces al mapa son la forma de verificarlos.\n\nAntes de enviarlo, exporta también la misma ventana desde el informe Log Data de MyGeotab. Esa exportación es el registro oficial; este resumen es su versión legible." },
     ],
   },
   "ep12-investigate": {
