@@ -89,6 +89,13 @@ function mixN(mix, label) {
  *            events; asked for one, the agent drops it, invents a constant, or
  *            answers from the wrong table, so prompts here ask only for what
  *            the warehouse holds and state any assumption (fuel price).
+ *   roads    seen live (Dec 2026): the warehouse has a road base map
+ *            (BaseMap: RoadName, Highway, City; indexed by Edge_S2_13), so
+ *            "reverse geocode this point to a street name" works. It has no
+ *            address table: asking for an "address" times out. Per-point
+ *            road matching fits the 60 s limit for 3-8 minutes of GPS, not a
+ *            24-minute trip. The map-matched `Snapped` table exists but is
+ *            empty on the demo fleets.
  * The agent adds default filters on its own (IsTracked = TRUE on fleet-wide
  * asks), so whole-fleet prompts say "do not filter on IsTracked".
  * o: { database, prompt, summary, sql, preview:[rows], rowCount?, freshness?,
@@ -3290,8 +3297,9 @@ window.CONVERSATIONS = {
      * road-by-road history of a trip; Trips History shows only its start and
      * end. Every call below was run live on the Las Vegas demo fleet on
      * 12 Dec 2026 (values in D.roadLog). GetAddresses, MyGeotab's reverse
-     * geocoder, was refused by the connector, and two data-agent attempts
-     * timed out; the story shows both rather than inventing addresses. */
+     * geocoder, is refused by the connector, and asking the data agent for an
+     * "address" times out; asking it for the nearest named road per GPS point
+     * (BaseMap) works in slices of a few minutes (run 14 Dec 2026). */
     "ep-roadlog": {
       id: "ep-roadlog",
       title: "Road log · Rebuild a trip road by road",
@@ -3429,12 +3437,12 @@ window.CONVERSATIONS = {
             "No collision rule fired for this vehicle, or anywhere in the fleet, in the last 30 days, so nothing in the data marks an impact on this trip. " +
             "The trip has no driver either (`UnknownDriverId`): it shows where the vehicle went, not who was driving.\n\n" +
             "**About the street names:** the GPS log is coordinates only. The names above are my reading of them against the street grid, " +
-            "not a geocoder result, so verify each one before this goes to an investigator.",
+            "not a lookup. Next I can match every point to a named road in Geotab's own road map.",
         },
       ],
       choices: [
         { label: "🗺️ Show me the route on a map", say: "Show me the route on a map.", next: "ep-roadlog-map" },
-        { label: "📍 Get real street addresses for each point", say: "Can you look up the actual street address for each point instead of reading the coordinates?", next: "ep-roadlog-addresses" },
+        { label: "📍 Match every point to a real road", say: "Can you look up the actual street for each point instead of reading the coordinates?", next: "ep-roadlog-addresses" },
         { label: "📄 Package it for the investigator", say: "Package this up so I can send it to the investigator.", next: "ep-roadlog-packet" },
         { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
         { label: "↻ Restart", action: "restart" },
@@ -3453,11 +3461,11 @@ window.CONVERSATIONS = {
             "The blue line joins 86 of the logged points, exactly as recorded (repeats while parked are left out). North Las Vegas is at the top and downtown at the bottom right. " +
             "The orange stretch is the 27 seconds of the posted-speed exception.\n\n" +
             "Two cautions for anyone reading this as evidence. The line joins points with straight segments, so between two points it shows " +
-            "where the vehicle could have been, not where it was. And the grid and street names here are drawn for orientation; the coordinates are the record.",
+            "where the vehicle could have been, not where it was. And the grid behind the line is drawn for orientation; the coordinates are the record.",
         },
       ],
       choices: [
-        { label: "📍 Get real street addresses for each point", say: "Can you look up the actual street address for each point instead of reading the coordinates?", next: "ep-roadlog-addresses" },
+        { label: "📍 Match every point to a real road", say: "Can you look up the actual street for each point instead of reading the coordinates?", next: "ep-roadlog-addresses" },
         { label: "📄 Package it for the investigator", say: "Package this up so I can send it to the investigator.", next: "ep-roadlog-packet" },
         { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
         { label: "↻ Restart", action: "restart" },
@@ -3466,7 +3474,7 @@ window.CONVERSATIONS = {
 
     "ep-roadlog-addresses": {
       id: "ep-roadlog-addresses",
-      title: "Road log · Address lookup (refused)",
+      title: "Road log · Match each point to a road",
       db: "demo_vegas",
       events: [
         {
@@ -3500,29 +3508,129 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "Refused. The connector only runs the methods it registers, and the address lookup isn't one of them today. " +
-            "The Geotab data agent was the other route to street addresses, so I asked it for the trip's start and stop addresses.",
+            "Refused: the connector only runs the methods it registers, and the address lookup isn't one of them today. " +
+            "The Geotab data agent is the other route, so I'll ask it.",
         },
         dataAgentTimeout({
           database: "demo_vegas",
-          prompt: "Show the trips of device b28 that started between 2026-12-11 00:40 and 00:50 UTC, with start time, stop time and any start or stop address columns available." + AGENT_NOTRACK,
+          prompt: "What is the street address of the stop point of trip b7EA1E of vehicle Demo - 40?" + AGENT_NOTRACK,
           summary: "timed out at 60 s · outcome unknown",
         }),
         {
           type: "assistant",
           text:
-            "It timed out at 60 s, twice. So I won't hand you addresses I can't back up. Three things work:\n\n" +
-            "1. **A map link on every point.** Each row of the packet gets a link such as `https://www.google.com/maps?q=36.1761,-115.1748`. " +
-            "Anyone can open the exact spot on Google Maps, or any other map, and read the street there. That's the hand-off you were after, with nothing guessed in between.\n" +
-            "2. **MyGeotab itself.** The Trips History map draws this same trip, and the Log Data report exports the same points. " +
-            "For a formal request, that export is the system of record.\n" +
-            "3. **Ask for the address lookup on the connector.** `GetAddresses` exists in the MyGeotab API. Once the connector offers it, this same conversation " +
-            "returns a street address per point in a single batch.\n\n" +
-            "Until then, the street names in my summary stay labelled as a reading, not a lookup.",
+            "That timed out. The warehouse behind the agent has no address table, so asking for an \"address\" sends it hunting for one. " +
+            "What it does have is a road map, so I'll ask for the nearest named road for each logged point instead.\n\n" +
+            "The whole 24-minute trip in one call is too much for the 60-second limit, so I'll go a few minutes at a time.",
+        },
+        dataAgent({
+          database: "demo_vegas", heavy: true,
+          prompt: "For each GPS log record of vehicle Demo - 40 between 2026-12-11 00:43:45 and 00:52:00 UTC, reverse geocode the point to the nearest street name, and return the UTC timestamp, speed, street name and distance to the street in meters, ordered by time." + AGENT_NOTRACK,
+          summary: "49 points · a parking lot, then N Decatur Blvd",
+          sql:
+            "WITH t_device AS (\n    SELECT DeviceId, ANY_VALUE(DeviceName) AS DeviceName\n      FROM `LatestVehicleMetadata`\n     WHERE DeviceName = 'Demo - 40'\n     GROUP BY DeviceId\n)\n" +
+            ", t_gps AS (\n    SELECT t_g.DeviceId, t_d.DeviceName, t_g.Id, t_g.UTC_GpsTimestamp, t_g.Speed, t_g.GeoPoint\n      FROM `GpsLogs` t_g\n      JOIN t_device t_d ON t_g.DeviceId = t_d.DeviceId\n" +
+            "     WHERE t_g.GpsDateTime >= DATETIME('2026-12-10 00:00:00') AND t_g.GpsDateTime < DATETIME('2026-12-13 00:00:00')\n" +
+            "       AND t_g.UTC_GpsTimestamp >= TIMESTAMP('2026-12-11 00:43:45') AND t_g.UTC_GpsTimestamp <= TIMESTAMP('2026-12-11 00:52:00')\n)\n" +
+            ", t_nearest AS (\n    SELECT t_g.DeviceId, t_g.Id, t_bm.RoadName, ST_DISTANCE(t_g.GeoPoint, t_bm.Geography) AS Distance_to_street_m\n      FROM t_gps t_g\n" +
+            "      JOIN `BaseMap` t_bm ON ST_DWITHIN(t_g.GeoPoint, t_bm.Geography, 100)\n     WHERE t_bm.RoadName IS NOT NULL\n" +
+            "    QUALIFY ROW_NUMBER() OVER (PARTITION BY t_g.DeviceId, t_g.Id ORDER BY ST_DISTANCE(t_g.GeoPoint, t_bm.Geography)) = 1\n)\n" +
+            "SELECT t_g.DeviceName, t_g.UTC_GpsTimestamp AS UTC_timestamp, t_g.Speed, t_n.RoadName AS Street_name\n     , ROUND(t_n.Distance_to_street_m, 1) AS Distance_to_street_m\n" +
+            "  FROM t_gps t_g\n  LEFT JOIN t_nearest t_n ON t_g.DeviceId = t_n.DeviceId AND t_g.Id = t_n.Id\n ORDER BY t_g.UTC_GpsTimestamp",
+          rowCount: 49,
+          columns: [{ name: "DeviceName", kind: "text" }, { name: "UTC_TIMESTAMP", kind: "instant" }, { name: "Speed", kind: "number" }, { name: "Street_name", kind: "text" }, { name: "Distance_to_street_m", kind: "number" }],
+          preview: [
+            { DeviceName: "Demo - 40", UTC_TIMESTAMP: "2026-12-11T00:43:45.060000+00:00", Speed: 0, Street_name: null, Distance_to_street_m: null },
+            { DeviceName: "Demo - 40", UTC_TIMESTAMP: "2026-12-11T00:45:17.060000+00:00", Speed: 22, Street_name: "Drifting Creek Avenue", Distance_to_street_m: 78.0 },
+            { DeviceName: "Demo - 40", UTC_TIMESTAMP: "2026-12-11T00:45:53.060000+00:00", Speed: 18, Street_name: "North Decatur Boulevard", Distance_to_street_m: 87.1 },
+            { DeviceName: "Demo - 40", UTC_TIMESTAMP: "2026-12-11T00:47:22.060000+00:00", Speed: 37, Street_name: "North Decatur Boulevard", Distance_to_street_m: 1.5 },
+            { DeviceName: "Demo - 40", UTC_TIMESTAMP: "2026-12-11T00:51:48.060000+00:00", Speed: 76, Street_name: "North Decatur Boulevard", Distance_to_street_m: 0.3 },
+          ],
+        }),
+        dataAgent({
+          database: "demo_vegas", heavy: true,
+          prompt: "Using the road base map (not the snapped table), for each GPS log record of vehicle Demo - 40 between 2026-12-11 00:52:00 and 00:59:00 UTC, find the nearest named road within 100 meters and return the UTC timestamp, speed, road name and distance to the road in meters, ordered by time." + AGENT_NOTRACK,
+          summary: "37 points · N Decatur Blvd, then N Rancho Dr from 16:55:44",
+          sql:
+            "WITH t_device AS (\n    SELECT DISTINCT DeviceId\n      FROM `LatestVehicleMetadata`\n     WHERE DeviceName = 'Demo - 40'\n)\n" +
+            ", t_gps AS (\n    SELECT g.DeviceId, g.Id AS GpsId, g.UTC_GpsTimestamp, g.Speed, g.GeoPoint\n      FROM `GpsLogs` g\n      JOIN t_device d ON g.DeviceId = d.DeviceId\n" +
+            "     WHERE g.GpsDateTime >= DATETIME('2026-12-10 00:00:00') AND g.GpsDateTime < DATETIME('2026-12-12 23:59:59')\n" +
+            "       AND g.UTC_GpsTimestamp >= TIMESTAMP('2026-12-11 00:52:00') AND g.UTC_GpsTimestamp <= TIMESTAMP('2026-12-11 00:59:00')\n       AND g.GeoPoint IS NOT NULL\n)\n" +
+            "SELECT t_g.UTC_GpsTimestamp AS UTC_timestamp, t_g.Speed AS Speed, t_bm.RoadName AS Road_name\n     , ROUND(ST_DISTANCE(t_g.GeoPoint, t_bm.Geography), 1) AS Distance_to_road_meters\n" +
+            "  FROM t_gps t_g\n  JOIN `BaseMap` t_bm ON ST_DWITHIN(t_g.GeoPoint, t_bm.Geography, 100)\n WHERE t_bm.RoadName IS NOT NULL AND t_bm.RoadName != ''\n" +
+            "QUALIFY ROW_NUMBER() OVER (PARTITION BY t_g.DeviceId, t_g.GpsId, t_g.UTC_GpsTimestamp ORDER BY ST_DISTANCE(t_g.GeoPoint, t_bm.Geography), t_bm.EdgeId) = 1\n ORDER BY UTC_timestamp",
+          rowCount: 37,
+          columns: [{ name: "UTC_TIMESTAMP", kind: "instant" }, { name: "Speed", kind: "number" }, { name: "Road_name", kind: "text" }, { name: "Distance_to_road_meters", kind: "number" }],
+          preview: [
+            { UTC_TIMESTAMP: "2026-12-11T00:52:06.060000+00:00", Speed: 63, Road_name: "North Decatur Boulevard", Distance_to_road_meters: 8.3 },
+            { UTC_TIMESTAMP: "2026-12-11T00:55:34.060000+00:00", Speed: 0, Road_name: "North Decatur Boulevard", Distance_to_road_meters: 1.5 },
+            { UTC_TIMESTAMP: "2026-12-11T00:55:44.060000+00:00", Speed: 29, Road_name: "North Rancho Drive", Distance_to_road_meters: 7.3 },
+            { UTC_TIMESTAMP: "2026-12-11T00:56:03.060000+00:00", Speed: 65, Road_name: "North Rancho Drive", Distance_to_road_meters: 8.1 },
+            { UTC_TIMESTAMP: "2026-12-11T00:58:21.060000+00:00", Speed: 76, Road_name: "North Rancho Drive", Distance_to_road_meters: 4.2 },
+          ],
+        }),
+        dataAgent({
+          database: "demo_vegas", heavy: true,
+          prompt: "For each GPS log record of vehicle Demo - 40 between 2026-12-11 00:59:00 and 01:02:00 UTC, reverse geocode the point to the nearest street name, and return the UTC timestamp, speed, street name and distance to the street in meters, ordered by time." + AGENT_NOTRACK,
+          summary: "18 points · N Rancho Dr, S Rancho Dr from 17:01:16",
+          sql:
+            "WITH t_device AS (\n    SELECT DISTINCT DeviceId, DeviceName\n      FROM `LatestVehicleMetadata`\n     WHERE DeviceName = 'Demo - 40'\n)\n" +
+            ", t_gps AS (\n    SELECT g.DeviceId, d.DeviceName, g.Id AS GpsId, g.UTC_GpsTimestamp, g.Speed, g.GeoPoint\n      FROM `GpsLogs` g\n      JOIN t_device d ON g.DeviceId = d.DeviceId\n" +
+            "     WHERE g.GpsDateTime >= DATETIME('2026-12-10 00:00:00') AND g.GpsDateTime < DATETIME('2026-12-13 00:00:00')\n" +
+            "       AND g.UTC_GpsTimestamp >= TIMESTAMP('2026-12-11 00:59:00 UTC') AND g.UTC_GpsTimestamp <= TIMESTAMP('2026-12-11 01:02:00 UTC')\n       AND g.GeoPoint IS NOT NULL\n)\n" +
+            ", t_candidates AS (\n    SELECT t_g.DeviceId, t_g.DeviceName, t_g.GpsId, t_g.UTC_GpsTimestamp, t_g.Speed, t_bm.RoadName\n         , ST_DISTANCE(t_g.GeoPoint, t_bm.Geography) AS Distance_to_street_m\n" +
+            "      FROM t_gps t_g\n      JOIN `BaseMap` t_bm ON ST_DWITHIN(t_g.GeoPoint, t_bm.Geography, 500)\n     WHERE t_bm.RoadName IS NOT NULL\n)\n" +
+            "SELECT DeviceName, UTC_GpsTimestamp AS UTC_timestamp, Speed, RoadName AS Street_name, ROUND(Distance_to_street_m, 1) AS Distance_to_street_m\n  FROM t_candidates\n" +
+            "QUALIFY ROW_NUMBER() OVER (PARTITION BY DeviceId, GpsId ORDER BY Distance_to_street_m ASC, RoadName) = 1\n ORDER BY UTC_timestamp",
+          rowCount: 18,
+          columns: [{ name: "DeviceName", kind: "text" }, { name: "UTC_TIMESTAMP", kind: "instant" }, { name: "Speed", kind: "number" }, { name: "Street_name", kind: "text" }, { name: "Distance_to_street_m", kind: "number" }],
+          preview: [
+            { DeviceName: "Demo - 40", UTC_TIMESTAMP: "2026-12-11T00:59:31.060000+00:00", Speed: 72, Street_name: "North Rancho Drive", Distance_to_street_m: 4.3 },
+            { DeviceName: "Demo - 40", UTC_TIMESTAMP: "2026-12-11T01:00:58.060000+00:00", Speed: 77, Street_name: "North Rancho Drive", Distance_to_street_m: 2.3 },
+            { DeviceName: "Demo - 40", UTC_TIMESTAMP: "2026-12-11T01:01:10.060000+00:00", Speed: 79, Street_name: "North Rancho Drive", Distance_to_street_m: 3.2 },
+            { DeviceName: "Demo - 40", UTC_TIMESTAMP: "2026-12-11T01:01:16.060000+00:00", Speed: 79, Street_name: "South Rancho Drive", Distance_to_street_m: 3.7 },
+            { DeviceName: "Demo - 40", UTC_TIMESTAMP: "2026-12-11T01:01:58.060000+00:00", Speed: 0, Street_name: "South Rancho Drive", Distance_to_street_m: 8.3 },
+          ],
+        }),
+        dataAgent({
+          database: "demo_vegas", heavy: true,
+          prompt: "Using the road base map (not the snapped table), for each GPS log record of vehicle Demo - 40 between 2026-12-11 01:02:00 and 01:07:32 UTC, find the nearest named road within 100 meters and return the UTC timestamp, speed, road name and distance to the road in meters, ordered by time." + AGENT_NOTRACK,
+          summary: "46 points · Alta Dr, W Bonneville Ave, Las Vegas Premium Outlets Dr",
+          sql:
+            "WITH t_device AS (\n    SELECT DISTINCT DeviceId\n      FROM `LatestVehicleMetadata`\n     WHERE DeviceName = 'Demo - 40'\n)\n" +
+            ", t_gps AS (\n    SELECT g.Id, g.DeviceId, g.UTC_GpsTimestamp, g.Speed, g.GeoPoint\n      FROM `GpsLogs` g\n      JOIN t_device d ON g.DeviceId = d.DeviceId\n" +
+            "     WHERE g.GpsDateTime >= DATETIME('2026-12-10 00:00:00') AND g.GpsDateTime < DATETIME('2026-12-13 00:00:00')\n" +
+            "       AND g.UTC_GpsTimestamp >= TIMESTAMP('2026-12-11 01:02:00') AND g.UTC_GpsTimestamp <= TIMESTAMP('2026-12-11 01:07:32')\n       AND g.GeoPoint IS NOT NULL\n)\n" +
+            "SELECT t_g.UTC_GpsTimestamp AS UTC_timestamp, t_g.Speed AS Speed, t_bm.RoadName AS Road_name\n     , ROUND(ST_DISTANCE(t_g.GeoPoint, t_bm.Geography), 1) AS Distance_to_road_meters\n" +
+            "  FROM t_gps t_g\n  JOIN `BaseMap` t_bm ON ST_DWITHIN(t_bm.Geography, t_g.GeoPoint, 100)\n WHERE t_bm.RoadName IS NOT NULL\n" +
+            "QUALIFY ROW_NUMBER() OVER (PARTITION BY t_g.Id, t_g.DeviceId, t_g.UTC_GpsTimestamp ORDER BY ST_DISTANCE(t_g.GeoPoint, t_bm.Geography), t_bm.EdgeId) = 1\n ORDER BY UTC_timestamp",
+          rowCount: 46,
+          columns: [{ name: "UTC_TIMESTAMP", kind: "instant" }, { name: "Speed", kind: "number" }, { name: "Road_name", kind: "text" }, { name: "Distance_to_road_meters", kind: "number" }],
+          preview: [
+            { UTC_TIMESTAMP: "2026-12-11T01:02:50.060000+00:00", Speed: 0, Road_name: "South Rancho Drive", Distance_to_road_meters: 8.3 },
+            { UTC_TIMESTAMP: "2026-12-11T01:02:57.060000+00:00", Speed: 39, Road_name: "Alta Drive", Distance_to_road_meters: 2.9 },
+            { UTC_TIMESTAMP: "2026-12-11T01:04:36.060000+00:00", Speed: 70, Road_name: "Alta Drive", Distance_to_road_meters: 3.5 },
+            { UTC_TIMESTAMP: "2026-12-11T01:05:26.060000+00:00", Speed: 52, Road_name: "West Bonneville Avenue", Distance_to_road_meters: 0.2 },
+            { UTC_TIMESTAMP: "2026-12-11T01:05:54.060000+00:00", Speed: 15, Road_name: "Las Vegas Premium Outlets Drive", Distance_to_road_meters: 6.1 },
+            { UTC_TIMESTAMP: "2026-12-11T01:07:31.060000+00:00", Speed: 0, Road_name: "West Bonneville Avenue", Distance_to_road_meters: 31.3 },
+          ],
+        }),
+        {
+          type: "assistant",
+          text:
+            "The four calls cover all 150 points the warehouse holds for the trip. Grouping consecutive points on the same road gives the trip road by road, in local time:\n\n" +
+            RL.roads.map(function (r, i) {
+              return (i + 1) + ". **" + r.from + "–" + r.to + "** · " + r.road + " · " + r.points + " points, up to " + r.maxKmh + " km/h · " + r.distM + " from the road";
+            }).join("\n") + "\n\n" +
+            "That confirms N Decatur Blvd and Rancho Dr, puts the posted-speed exception on North Rancho Drive, and names the last leg: " +
+            "east on Alta Dr and W Bonneville Ave, ending in the lot off Las Vegas Premium Outlets Drive.\n\n" +
+            "Read it as **the nearest named road, not proof of the road driven**. The distance is the confidence: points under about 10 m from a road are solid; " +
+            "points in a parking lot match a street 60–90 m away. Two single points on cross streets (Smoke Ranch Rd at 16:57:30, the I-15 express lanes at 17:05:30) " +
+            "are crossings, not turns, and I folded them into the road on either side.",
         },
       ],
       choices: [
-        { label: "📄 Package it with map links", say: "Package this up for the investigator, with a map link on every point.", next: "ep-roadlog-packet" },
+        { label: "📄 Package it for the investigator", say: "Package this up for the investigator, with the roads and a map link on every key point.", next: "ep-roadlog-packet" },
         { label: "🗺️ Show me the route on a map", say: "Show me the route on a map.", next: "ep-roadlog-map" },
         { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
         { label: "↻ Restart", action: "restart" },
@@ -3551,7 +3659,7 @@ window.CONVERSATIONS = {
             "Top speeds of 54–55 mph on the 45 mph stretches didn't trigger the posted-speed rule.\n" +
             "- **Collision detection:** no accident or collision rule fired.\n" +
             "- **Limits of this data:** raw GPS, not snapped to roads. Points are 1 to 70 s apart, so positions between them are interpolated. " +
-            "No driver is identified on the trip. Street names in the summary are a reading of the coordinates; the map links are how to verify them.\n\n" +
+            "No driver is identified on the trip. Each point's street is the nearest named road in Geotab's road map, with its distance as the confidence (points in parking lots sit 60–90 m from a road); the map links let anyone check it.\n\n" +
             "Before you send it, also export the same window from MyGeotab's Log Data report. That export is the official record; this summary is the readable version of it.",
         },
         {
@@ -3559,15 +3667,15 @@ window.CONVERSATIONS = {
           text:
             "**Key points** (local time · logged speed · coordinates, each a map link)\n\n" +
             roadLogKeyPoints([
-              "start, pulling out of a lot west of Decatur",
-              "stopped 64 s at Ann Rd",
-              "stopped 95 s where the route leaves Decatur",
-              "trip top speed, 55 mph in a 45",
-              "posted limit drops to 35 mph",
-              "inside the posted-speed exception (17:00:56–17:01:23)",
-              "end of the exception stretch",
-              "stopped 53 s, turning east into downtown",
-              "trip ends",
+              "start, in a lot west of N Decatur Blvd",
+              "stopped 64 s on N Decatur Blvd at Ann Rd",
+              "stopped 95 s on N Decatur Blvd, then onto N Rancho Dr",
+              "N Rancho Dr, trip top speed, 55 mph in a 45",
+              "N Rancho Dr, posted limit drops to 35 mph",
+              "N Rancho Dr, inside the posted-speed exception (17:00:56–17:01:23)",
+              "S Rancho Dr, end of the exception stretch",
+              "stopped 53 s on S Rancho Dr, then east on Alta Dr",
+              "trip ends in the lot off Las Vegas Premium Outlets Dr",
             ]),
         },
         { type: "endcard", lines: ["Geotab MCP Connector", "Trips History shows the two ends. The GPS log has the road between them."] },

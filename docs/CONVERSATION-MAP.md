@@ -26,7 +26,7 @@ flowchart TD
     hub -->|"🛣️ Was that road that fast?"| ep10["Ep10 · Posted-speed check"]
     hub -->|"🚔 Road-by-road trip history"| epRL["Road log · Rebuild a trip road by road"]
     epRL -->|"map"| epRLm["Road log · Route map"]
-    epRL -->|"street addresses"| epRLa["Road log · Address lookup (refused)"]
+    epRL -->|"match to roads"| epRLa["Road log · Match each point to a road"]
     epRL -->|"package it"| epRLp["Road log · Investigator packet"]
     epRLm --> epRLa
     epRLa --> epRLp
@@ -201,7 +201,7 @@ flowchart TD
 | `ep10-postedspeed` | Ep10 · Posted-speed truth-check | demo_vegas | `ep2-action`, `ep-dashcam`, `ep9-fleet-01-vegas`, `hub` |
 | `ep-roadlog` | Road log · Rebuild a trip road by road | demo_vegas | `ep-roadlog-map`, `ep-roadlog-addresses`, `ep-roadlog-packet`, `hub`, restart |
 | `ep-roadlog-map` | Road log · Route map | demo_vegas | `ep-roadlog-addresses`, `ep-roadlog-packet`, `hub`, restart |
-| `ep-roadlog-addresses` | Road log · Address lookup (refused) | demo_vegas | `ep-roadlog-packet`, `ep-roadlog-map`, `hub`, restart |
+| `ep-roadlog-addresses` | Road log · Match each point to a road | demo_vegas | `ep-roadlog-packet`, `ep-roadlog-map`, `hub`, restart |
 | `ep-roadlog-packet` | Road log · Investigator packet | demo_vegas | `ep-roadlog-map`, `ep10-postedspeed`, `hub`, restart |
 | `ep12-investigate` | Ep12 · Investigation loop | demo_spain | `ep5-answer`, `ep8-maintenance`, `hub`, restart |
 | `ep-dispatch` | Ep-Dispatch · Closest available vehicle | demo_vegas | `ep-dispatch-chart`, `ep-dispatch-map`, `ep-dispatch-send-45`, `ep-dispatch-send-50`, `hub`, restart |

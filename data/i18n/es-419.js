@@ -1229,7 +1229,7 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-roadlog": {
-    h: "f6a55e24",
+    h: "8635217e",
     events: [
       /*0 assistant*/ { text: "El Historial de viajes guarda un resumen de cada viaje, no su recorrido. El recorrido está en el registro GPS, así que voy en tres pasos: encontrar el viaje, traer cada punto GPS dentro de él y comparar cada tramo con el límite señalizado.\n" +
         "\n" +
@@ -1248,23 +1248,23 @@ window.SIM_I18N["es-419"] = {
       /*8 tool*/ { summary: "0 colisiones detectadas en toda la flota en los últimos 30 días" },
       /*9 assistant*/ { text: "Este es el viaje tramo por tramo, en hora local del jueves 10 de dic. Cada parada y cada giro salen directo del registro; los nombres de calles son mi lectura de las coordenadas, así que revisa la nota después de la lista.\n" +
         "\n" +
-        "1. **16:43:45–16:47** · Sale de un lote justo al oeste de N Decatur Blvd, al norte de Ann Rd (`36.2726, -115.2091`), y avanza despacio dentro de él durante tres minutos.\n" +
+        "1. **16:43:45–16:47** · Sale de un estacionamiento justo al oeste de N Decatur Blvd, al norte de Ann Rd (`36.2726, -115.2091`), y avanza despacio dentro de él durante tres minutos.\n" +
         "2. **16:47–16:54** · Hacia el sur por N Decatur Blvd, límite señalizado de 45 mph. Se detiene 64 s en Ann Rd (16:48) y luego va a hasta 87 km/h (54 mph) pasando Craig Rd y Cheyenne Ave.\n" +
         "3. **16:54–16:55:34** · Detenido 95 s en un semáforo donde la ruta deja Decatur (`36.2135, -115.2081`).\n" +
         "4. **16:55:35–16:59:44** · Hacia el sureste, rumbo al centro, por lo que parece ser Rancho Dr. Aquí está la velocidad máxima del viaje: 88 km/h (55 mph) a las 16:56:35. Paradas cortas a las 16:57:00 (24 s) y 16:57:51.\n" +
         "5. **16:59:44–17:01:58** · El límite señalizado baja a 35 mph. Ventanas de exceso de velocidad por GPS a las 16:59:44 y 17:00:33, y la **única excepción por límite señalizado del viaje, 17:00:56–17:01:23**: 77–79 km/h (48–49 mph) entre `36.1761, -115.1748` y `36.1713, -115.1727`.\n" +
         "6. **17:01:58–17:05:40** · Detenido 53 s y luego hacia el este, al centro, por una calle de 25 mph: tres paradas en semáforos (8 s, 17 s, 29 s) y dos ventanas cortas de exceso de velocidad por GPS a las 17:03:35 y 17:04:27 (59–70 km/h, 37–43 mph).\n" +
-        "7. **17:05:40–17:07:31** · Gira y entra despacio a un lote; el viaje termina en el centro, en `36.1659, -115.1584`.\n" +
+        "7. **17:05:40–17:07:31** · Gira y entra despacio a un estacionamiento; el viaje termina en el centro, en `36.1659, -115.1584`.\n" +
         "\n" +
         "Ninguna regla de colisión se disparó para este vehículo, ni en ninguna otra parte de la flota, en los últimos 30 días, así que nada en los datos marca un impacto en este viaje. El viaje tampoco tiene conductor (`UnknownDriverId`): muestra adónde fue el vehículo, no quién lo manejaba.\n" +
         "\n" +
-        "**Sobre los nombres de calles:** el registro GPS son solo coordenadas. Los nombres de arriba son mi lectura de esas coordenadas contra la cuadrícula de calles, no el resultado de un geocodificador, así que verifica cada uno antes de que esto llegue a un investigador." },
+        "**Sobre los nombres de calles:** el registro GPS son solo coordenadas. Los nombres de arriba son mi lectura de esas coordenadas contra la cuadrícula de calles, no una búsqueda. Como siguiente paso, puedo asociar cada punto a una calle con nombre en el propio mapa de calles de Geotab." },
     ],
     choices: [
       { label: "🗺️ Muéstrame la ruta en un mapa",
         say: "Muéstrame la ruta en un mapa." },
-      { label: "📍 Obtener la dirección real de cada punto",
-        say: "¿Puedes buscar la dirección real de cada punto en lugar de leer las coordenadas?" },
+      { label: "📍 Asociar cada punto a una calle real",
+        say: "¿Puedes buscar la calle real de cada punto en lugar de leer las coordenadas?" },
       { label: "📄 Prepararlo para el investigador",
         say: "Prepara esto para que pueda enviárselo al investigador." },
       { label: "↩︎ Preguntar otra cosa",
@@ -1273,7 +1273,7 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-roadlog-map": {
-    h: "2ca9a03a",
+    h: "d30e45b8",
     events: [
       /*0 map*/ { title: "Demo - 40 · jue 10 dic, 16:43–17:07 · la ruta registrada",
         summary: "86 puntos registrados desde el norte de Las Vegas hasta el centro; la única excepción por límite señalizado está justo antes del último giro",
@@ -1282,11 +1282,11 @@ window.SIM_I18N["es-419"] = {
         pins: ["Inicio 16:43", "48–49 mph (límite 35)", "Fin 17:07"] },
       /*1 assistant*/ { text: "La línea azul une 86 de los puntos registrados, tal como se grabaron (se omiten las repeticiones mientras estaba estacionado). El norte de Las Vegas está arriba y el centro abajo a la derecha. El tramo naranja son los 27 segundos de la excepción por límite señalizado.\n" +
         "\n" +
-        "Dos advertencias para quien lo lea como evidencia. La línea une los puntos con segmentos rectos, así que entre dos puntos muestra dónde pudo haber estado el vehículo, no dónde estuvo. Y la cuadrícula y los nombres de calles están dibujados para orientarse; el registro son las coordenadas." },
+        "Dos advertencias para quien lo lea como evidencia. La línea une los puntos con segmentos rectos, así que entre dos puntos muestra dónde pudo haber estado el vehículo, no dónde estuvo. Y la cuadrícula detrás de la línea está dibujada para orientarse; el registro son las coordenadas." },
     ],
     choices: [
-      { label: "📍 Obtener la dirección real de cada punto",
-        say: "¿Puedes buscar la dirección real de cada punto en lugar de leer las coordenadas?" },
+      { label: "📍 Asociar cada punto a una calle real",
+        say: "¿Puedes buscar la calle real de cada punto en lugar de leer las coordenadas?" },
       { label: "📄 Prepararlo para el investigador",
         say: "Prepara esto para que pueda enviárselo al investigador." },
       { label: "↩︎ Preguntar otra cosa",
@@ -1295,23 +1295,31 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-roadlog-addresses": {
-    h: "b632a719",
+    h: "f87ed5e1",
     events: [
       /*0 assistant*/ { text: "MyGeotab tiene un geocodificador inverso justo para esto, `GetAddresses`. Le voy a mandar en un solo lote los 20 puntos que marcan cada parada, giro y cambio de límite." },
       /*1 tool*/ { summary: "rechazada · GetAddresses no es una herramienta de este conector" },
-      /*2 assistant*/ { text: "Rechazada. El conector solo ejecuta los métodos que registra, y la búsqueda de direcciones hoy no es uno de ellos. El agente de datos de Geotab era el otro camino hacia las direcciones, así que le pedí las direcciones de inicio y fin del viaje." },
+      /*2 assistant*/ { text: "Rechazada: el conector solo ejecuta los métodos que registra, y la búsqueda de direcciones hoy no es uno de ellos. El agente de datos de Geotab es el otro camino, así que le voy a preguntar a él." },
       /*3 tool*/ { summary: "se agotó el tiempo a los 60 s · resultado desconocido" },
-      /*4 assistant*/ { text: "Se agotó el tiempo a los 60 s, dos veces. Así que no te voy a dar direcciones que no puedo respaldar. Esto sí funciona:\n" +
+      /*4 assistant*/ { text: "Se agotó el tiempo. El almacén de datos detrás del agente no tiene una tabla de direcciones, así que pedirle una \"dirección\" lo pone a buscar una. Lo que sí tiene es un mapa de calles, así que le voy a pedir la calle con nombre más cercana a cada punto registrado.\n" +
         "\n" +
-        "1. **Un enlace al mapa en cada punto.** Cada fila del paquete lleva un enlace como `https://www.google.com/maps?q=36.1761,-115.1748`. Cualquiera puede abrir el punto exacto en Google Maps, o en cualquier otro mapa, y leer la calle ahí. Ese es el paso que buscabas, sin nada adivinado en medio.\n" +
-        "2. **MyGeotab mismo.** El mapa del Historial de viajes dibuja este mismo viaje, y el reporte Log Data exporta los mismos puntos. Para una solicitud formal, esa exportación es el registro oficial.\n" +
-        "3. **Pedir la búsqueda de direcciones en el conector.** `GetAddresses` existe en la API de MyGeotab. Cuando el conector la ofrezca, esta misma conversación devolverá una dirección por punto en un solo lote.\n" +
+        "El viaje completo de 24 minutos en una sola llamada es demasiado para el límite de 60 segundos, así que voy de a unos minutos por vez." },
+      /*5 tool*/ { summary: "49 puntos · un estacionamiento, luego N Decatur Blvd" },
+      /*6 tool*/ { summary: "37 puntos · N Decatur Blvd, luego N Rancho Dr desde las 16:55:44" },
+      /*7 tool*/ { summary: "18 puntos · N Rancho Dr, S Rancho Dr desde las 17:01:16" },
+      /*8 tool*/ { summary: "46 puntos · Alta Dr, W Bonneville Ave, Las Vegas Premium Outlets Dr" },
+      /*9 assistant*/ { text: "Las cuatro llamadas cubren los 150 puntos que el almacén tiene del viaje. Agrupando los puntos seguidos sobre la misma calle queda el viaje calle por calle, en hora local:\n\n" +
+        window.SAMPLE_DATA.roadLog.roads.map(function (r, i) {
+          var road = i === 0 ? "(en un estacionamiento: ninguna calle con nombre a menos de 100 m, luego Drifting Creek Ave)" : r.road;
+          return (i + 1) + ". **" + r.from + "–" + r.to + "** · " + road + " · " + r.points + " puntos, hasta " + r.maxKmh + " km/h · a " + r.distM + " de la calle";
+        }).join("\n") + "\n\n" +
+        "Eso confirma N Decatur Blvd y Rancho Dr, ubica la excepción por límite señalizado en North Rancho Drive y nombra el último tramo: hacia el este por Alta Dr y W Bonneville Ave, hasta terminar en el estacionamiento junto a Las Vegas Premium Outlets Drive.\n" +
         "\n" +
-        "Mientras tanto, los nombres de calles de mi resumen siguen marcados como una lectura, no como una búsqueda." },
+        "Léelo como **la calle con nombre más cercana, no como prueba de la calle recorrida**. La distancia es la confianza: los puntos a menos de unos 10 m de una calle son sólidos; los puntos en un estacionamiento se asocian a una calle a 60–90 m. Dos puntos sueltos en calles transversales (Smoke Ranch Rd a las 16:57:30 y los carriles exprés de la I-15 a las 17:05:30) son cruces, no giros, y los sumé a la calle de cada lado." },
     ],
     choices: [
-      { label: "📄 Prepararlo con enlaces al mapa",
-        say: "Prepara esto para el investigador, con un enlace al mapa en cada punto." },
+      { label: "📄 Prepararlo para el investigador",
+        say: "Prepara esto para el investigador, con las calles y un enlace al mapa en cada punto clave." },
       { label: "🗺️ Muéstrame la ruta en un mapa",
         say: "Muéstrame la ruta en un mapa." },
       { label: "↩︎ Preguntar otra cosa",
@@ -1320,7 +1328,7 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-roadlog-packet": {
-    h: "ae044a42",
+    h: "e6966c97",
     events: [
       /*0 chart*/ { title: "Velocidad máxima en cada tramo · mph (límite señalizado entre paréntesis)",
         bars: ["Decatur Blvd (45)", "Rancho Dr (45)", "Rancho Dr (35)", "Centro (25)"] },
@@ -1333,19 +1341,19 @@ window.SIM_I18N["es-419"] = {
         "- **Ruta:** 152 puntos GPS en el registro. Los puntos clave están abajo; puedo escribir los 152 en un CSV con las mismas columnas (hora en UTC y local, latitud, longitud, velocidad, límite señalizado, enlace al mapa).\n" +
         "- **Reglas de velocidad:** una excepción por límite señalizado, 17:00:56–17:01:23, a 48–49 mph donde el límite es 35, y cuatro ventanas cortas de exceso de velocidad por GPS. Las máximas de 54–55 mph en los tramos de 45 mph no dispararon la regla de límite señalizado.\n" +
         "- **Detección de colisiones:** no se disparó ninguna regla de accidente ni de colisión.\n" +
-        "- **Límites de estos datos:** GPS sin procesar, sin ajustar a las calles. Hay de 1 a 70 s entre puntos, así que las posiciones intermedias son interpoladas. El viaje no identifica al conductor. Los nombres de calles del resumen son una lectura de las coordenadas; los enlaces al mapa son la forma de verificarlos.\n" +
+        "- **Límites de estos datos:** GPS sin procesar, sin ajustar a las calles. Hay de 1 a 70 s entre puntos, así que las posiciones intermedias son interpoladas. El viaje no identifica al conductor. La calle de cada punto es la calle con nombre más cercana en el mapa de calles de Geotab, con su distancia como medida de confianza (los puntos en estacionamientos quedan a 60–90 m de una calle); con los enlaces al mapa, cualquiera puede verificarla.\n" +
         "\n" +
         "Antes de enviarlo, exporta también la misma ventana desde el reporte Log Data de MyGeotab. Esa exportación es el registro oficial; este resumen es su versión legible." },
       /*2 assistant*/ { text: "**Puntos clave** (hora local · velocidad registrada · coordenadas, cada una con enlace al mapa)\n\n" + window.roadLogKeyPoints([
-        "inicio, saliendo de un lote al oeste de Decatur",
-        "detenido 64 s en Ann Rd",
-        "detenido 95 s donde la ruta deja Decatur",
-        "velocidad máxima del viaje, 55 mph con límite de 45",
-        "el límite señalizado baja a 35 mph",
-        "dentro de la excepción por límite señalizado (17:00:56–17:01:23)",
-        "fin del tramo de la excepción",
-        "detenido 53 s, girando hacia el este, al centro",
-        "fin del viaje",
+        "inicio, en un estacionamiento al oeste de N Decatur Blvd",
+        "detenido 64 s en N Decatur Blvd, en Ann Rd",
+        "detenido 95 s en N Decatur Blvd, luego a N Rancho Dr",
+        "N Rancho Dr, velocidad máxima del viaje, 55 mph con límite de 45",
+        "N Rancho Dr, el límite señalizado baja a 35 mph",
+        "N Rancho Dr, dentro de la excepción por límite señalizado (17:00:56–17:01:23)",
+        "S Rancho Dr, fin del tramo de la excepción",
+        "detenido 53 s en S Rancho Dr, luego hacia el este por Alta Dr",
+        "el viaje termina en el estacionamiento junto a Las Vegas Premium Outlets Dr",
       ]) },
       /*3 endcard*/ { lines: ["Conector MCP de Geotab", "El Historial de viajes muestra los dos extremos. El registro GPS tiene la calle entre ellos."] },
     ],

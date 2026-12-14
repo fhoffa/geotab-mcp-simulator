@@ -649,6 +649,20 @@ window.SAMPLE_DATA = {
       { label: "Rancho Dr (35)", mph: 49 },
       { label: "Downtown (25)", mph: 43 },
     ],
+    // AskDataAgent, 14 Dec 2026: every logged point matched to the nearest named
+    // road in the warehouse's road base map (BaseMap), asked in four slices of
+    // the trip (one 24-minute ask timed out). Consecutive points on the same
+    // road are grouped here; distM is the point-to-road distance range, the
+    // confidence of the match (parking-lot points sit 60-90 m off a road).
+    roads: [
+      { from: "16:43:45", to: "16:45:47", road: "(in a lot: no named road within 100 m, then Drifting Creek Ave)", points: 15, maxKmh: 31, distM: "60–89 m" },
+      { from: "16:45:53", to: "16:55:41", road: "North Decatur Boulevard", points: 51, maxKmh: 87, distM: "0.2–87 m" },
+      { from: "16:55:44", to: "17:01:10", road: "North Rancho Drive", points: 31, maxKmh: 88, distM: "0.8–8 m" },
+      { from: "17:01:16", to: "17:02:54", road: "South Rancho Drive", points: 10, maxKmh: 79, distM: "3–8 m" },
+      { from: "17:02:57", to: "17:05:18", road: "Alta Drive", points: 22, maxKmh: 70, distM: "0.3–7 m" },
+      { from: "17:05:26", to: "17:05:43", road: "West Bonneville Avenue", points: 4, maxKmh: 57, distM: "0.2–9 m" },
+      { from: "17:05:46", to: "17:07:31", road: "Las Vegas Premium Outlets Drive", points: 17, maxKmh: 24, distM: "3–31 m" },
+    ],
     points: [
       ["00:43:45", 36.2725906, -115.209114, 0], ["00:44:52", 36.2725639, -115.209137, 4], ["00:45:10", 36.2725105, -115.209244, 14],
       ["00:45:17", 36.2721291, -115.209267, 22], ["00:45:31", 36.2718964, -115.209091, 18], ["00:45:40", 36.2718964, -115.208679, 31],
