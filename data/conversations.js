@@ -332,7 +332,10 @@ function roadLogMap() {
     rlStreet("arterial", [36.2183, W], [36.2183, E], "Cheyenne Ave", 4, 50.1),
     rlStreet("arterial", [36.1960, W], [36.1960, E], "Lake Mead Blvd", 76, 68.6),
     rlStreet("arterial", [N, -115.2075], [S, -115.2075], "N Decatur Blvd", 32.6, 66, 90),
-    rlStreet("arterial", [36.2330, -115.2270], [36.2135, -115.2081], "Rancho Dr", 13.5, 38, 45),
+    // Rancho Dr runs on past the turn to the northwest; southeast of it, it
+    // follows the logged route (00:55:44–01:01:58, N then S Rancho Dr)
+    { kind: "arterial", points: [rlXY(36.2330, -115.2270)].concat(rlPath("00:55:44", "01:01:58")),
+      label: "Rancho Dr", labelX: 13.5, labelY: 38, labelRotate: 45 },
     // the trip itself: the real logged points, the flagged stretch drawn over it
     { kind: "route", points: rlPath("00:43:45", "01:07:31") },
     { kind: "flagged", points: rlPath("01:00:58", "01:01:24") },
@@ -514,7 +517,7 @@ window.CONVERSATIONS = {
           label: "🚔 Police want a road-by-road trip history",
           say:
             "Police investigating an incident asked us for a road-by-road history of Demo - 40's trip on " +
-            "Thursday 10 Dec, roughly 4:40–5:10 pm. Trips History only shows where it started and ended. " +
+            "Thursday 10 Dec, roughly 4:40–5:10 pm. Trips History draws the route on a map, but its list only gives where it started and ended. " +
             "Can you rebuild the route, street by street?",
           next: "ep-roadlog",
         },
@@ -3308,7 +3311,8 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "Trips History keeps a summary of each trip, not its path. The path lives in the GPS log, so I'll work in " +
+            "A trip record is a summary, not a path: Trips History draws the route on its map from the GPS log, but lists only the two ends. " +
+            "For a road-by-road account I'll go to the GPS log directly, in " +
             "three passes: find the trip, pull every GPS point inside it, then lay each stretch against the posted limit.\n\n" +
             "The API speaks UTC. Las Vegas is UTC−8, so 4:40 pm on the 10th is 00:40 UTC on the 11th.",
         },
@@ -3337,7 +3341,7 @@ window.CONVERSATIONS = {
           type: "assistant",
           text:
             "One trip: 16:43:45 to 17:07:31 local, 14.5 km (9.0 mi), 23 min 46 s of driving, top speed 88 km/h (55 mph).\n\n" +
-            "The record holds **only the stop point**. It has no start and no path, which is why Trips History shows the two " +
+            "The record holds **only the stop point**. It has no start and no path, which is why the Trips History list gives the two " +
             "ends and nothing between. The road-by-road part comes from the log.",
         },
         {
@@ -3618,15 +3622,18 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "The four calls cover all 150 points the warehouse holds for the trip. Grouping consecutive points on the same road gives the trip road by road, in local time:\n\n" +
+            "The four calls returned 150 rows. That isn't a check against the 152 points from `LogRecord`: the warehouse is a separate copy of the log, " +
+            "and three of the calls keep only points with a named road nearby (within 100 m; 500 m in the third). " +
+            "Grouping consecutive points on the same road gives the trip road by road, in local time:\n\n" +
             RL.roads.map(function (r, i) {
-              return (i + 1) + ". **" + r.from + "–" + r.to + "** · " + r.road + " · " + r.points + " points, up to " + r.maxKmh + " km/h · " + r.distM + " from the road";
+              return (i + 1) + ". **" + r.from + "–" + r.to + "** · " + r.road + " · " + r.points + " points, up to " + r.maxKmh + " km/h · " + r.distM + " from the road" +
+                (r.crossing ? " · includes 1 point at " + r.crossing.at + " nearest " + r.crossing.road + " (a crossing)" : "");
             }).join("\n") + "\n\n" +
-            "That confirms N Decatur Blvd and Rancho Dr, puts the posted-speed exception on North Rancho Drive, and names the last leg: " +
-            "east on Alta Dr and W Bonneville Ave, ending in the lot off Las Vegas Premium Outlets Drive.\n\n" +
-            "Read it as **the nearest named road, not proof of the road driven**. The distance is the confidence: points under about 10 m from a road are solid; " +
-            "points in a parking lot match a street 60–90 m away. Two single points on cross streets (Smoke Ranch Rd at 16:57:30, the I-15 express lanes at 17:05:30) " +
-            "are crossings, not turns, and I folded them into the road on either side.",
+            "That fits the N Decatur Blvd and Rancho Dr reading and names the last leg: east on Alta Dr and W Bonneville Ave, ending in the lot off Las Vegas Premium Outlets Drive. " +
+            "The posted-speed exception (17:00:56–17:01:23) is on Rancho Dr where its name changes: its first points are nearest North Rancho Drive, its last (from 17:01:16) nearest South Rancho Drive.\n\n" +
+            "Read it as **the nearest named road, not proof of the road driven**. The distance is proximity, not confidence: it says how close the point is to that road, " +
+            "not that the vehicle was on it. Points in a parking lot match a street 60–90 m away, and at a junction or a name change two roads can be a few meters apart. " +
+            "The two crossings in the list are single points nearest a cross street; I kept them in the stretch they sit in, and they don't mark a turn.",
         },
       ],
       choices: [
@@ -3654,12 +3661,12 @@ window.CONVERSATIONS = {
             "**Vehicle trip record: Demo - 40, Thursday 10 Dec 2026**\n\n" +
             "- **Source:** MyGeotab database demo_vegas, device b28, read through the Geotab MCP connector on 12 Dec 2026.\n" +
             "- **Trip:** 16:43:45–17:07:31 PST (00:43:45–01:07:31 UTC on 11 Dec), 14.5 km (9.0 mi), top speed 88 km/h (55 mph).\n" +
-            "- **Route:** 152 GPS points in the log. The key points are listed below; I can write all 152 out as a CSV with the same columns (time in UTC and local, latitude, longitude, speed, posted limit, map link).\n" +
+            "- **Route:** 152 GPS points in the log. The key points are listed below; all 152 are in MyGeotab's Log Data export for the same window (see the last line).\n" +
             "- **Speed rules:** one posted-speed exception, 17:00:56–17:01:23, 48–49 mph where 35 is posted, and four short GPS-speeding windows. " +
             "Top speeds of 54–55 mph on the 45 mph stretches didn't trigger the posted-speed rule.\n" +
             "- **Collision detection:** no accident or collision rule fired.\n" +
             "- **Limits of this data:** raw GPS, not snapped to roads. Points are 1 to 70 s apart, so positions between them are interpolated. " +
-            "No driver is identified on the trip. Each point's street is the nearest named road in Geotab's road map, with its distance as the confidence (points in parking lots sit 60–90 m from a road); the map links let anyone check it.\n\n" +
+            "No driver is identified on the trip. Each point's street is the nearest named road in Geotab's road map, with its distance to that road. That's proximity, not proof of the road driven (points in parking lots sit 60–90 m from a road); the map links let anyone check it.\n\n" +
             "Before you send it, also export the same window from MyGeotab's Log Data report. That export is the official record; this summary is the readable version of it.",
         },
         {
@@ -3678,7 +3685,7 @@ window.CONVERSATIONS = {
               "trip ends in the lot off Las Vegas Premium Outlets Dr",
             ]),
         },
-        { type: "endcard", lines: ["Geotab MCP Connector", "Trips History shows the two ends. The GPS log has the road between them."] },
+        { type: "endcard", lines: ["Geotab MCP Connector", "Trips History lists the two ends. The GPS log has the roads between them."] },
       ],
       choices: [
         { label: "🗺️ Show me the route on a map", say: "Show me the route on a map.", next: "ep-roadlog-map" },

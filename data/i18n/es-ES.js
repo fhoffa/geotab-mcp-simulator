@@ -42,7 +42,7 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "hub": {
-    h: "346ddf4f",
+    h: "4892c89b",
     choices: [
       { say: "Dame mi revisión semanal de la flota de los últimos 7 días: averías, ralentí y conducción brusca, infracciones de HOS, pendientes de DVIR y actividad de viajes. Que sea un resumen corto sobre el que pueda actuar." },
       null,
@@ -518,11 +518,11 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-roadlog": {
-    h: "8635217e",
+    h: "f57f9612",
     events: [
       null,
       { summary: "1 viaje · 16:43:45 → 17:07:31 hora local · 14,5 km · solo el punto final" },
-      { text: "Un viaje: de 16:43:45 a 17:07:31 hora local, 14,5 km (9,0 mi), 23 min 46 s de conducción, velocidad máxima de 88 km/h (55 mph).\n\nEl registro guarda **solo el punto de parada**. No tiene inicio ni recorrido, y por eso el Historial de viajes muestra los dos extremos y nada en medio. La parte calle por calle sale del registro GPS." },
+      { text: "Un viaje: de 16:43:45 a 17:07:31 hora local, 14,5 km (9,0 mi), 23 min 46 s de conducción, velocidad máxima de 88 km/h (55 mph).\n\nEl registro guarda **solo el punto de parada**. No tiene inicio ni recorrido, y por eso la lista del Historial de viajes da los dos extremos y nada en medio. La parte calle por calle sale del registro GPS." },
       null,
       null,
       null,
@@ -540,7 +540,7 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-roadlog-addresses": {
-    h: "f87ed5e1",
+    h: "e283c7ec",
     events: [
       { text: "MyGeotab tiene un geocodificador inverso justo para esto, `GetAddresses`. Le voy a enviar en un solo lote los 20 puntos que marcan cada parada, giro y cambio de límite." },
       null,
@@ -551,14 +551,14 @@ window.SIM_I18N["es-ES"] = {
       null,
       null,
       null,
-      { text: "Las cuatro llamadas cubren los 150 puntos que el almacén tiene del viaje. Agrupando los puntos seguidos sobre la misma calle queda el viaje calle por calle, en hora local:\n\n1. **16:43:45–16:45:47** · (en un aparcamiento: ninguna calle con nombre a menos de 100 m, luego Drifting Creek Ave) · 15 puntos, hasta 31 km/h · a 60–89 m de la calle\n2. **16:45:53–16:55:41** · North Decatur Boulevard · 51 puntos, hasta 87 km/h · a 0.2–87 m de la calle\n3. **16:55:44–17:01:10** · North Rancho Drive · 31 puntos, hasta 88 km/h · a 0.8–8 m de la calle\n4. **17:01:16–17:02:54** · South Rancho Drive · 10 puntos, hasta 79 km/h · a 3–8 m de la calle\n5. **17:02:57–17:05:18** · Alta Drive · 22 puntos, hasta 70 km/h · a 0.3–7 m de la calle\n6. **17:05:26–17:05:43** · West Bonneville Avenue · 4 puntos, hasta 57 km/h · a 0.2–9 m de la calle\n7. **17:05:46–17:07:31** · Las Vegas Premium Outlets Drive · 17 puntos, hasta 24 km/h · a 3–31 m de la calle\n\nEso confirma N Decatur Blvd y Rancho Dr, ubica la excepción por límite señalizado en North Rancho Drive y nombra el último tramo: hacia el este por Alta Dr y W Bonneville Ave, hasta terminar en el aparcamiento junto a Las Vegas Premium Outlets Drive.\n\nLéelo como **la calle con nombre más cercana, no como prueba de la calle recorrida**. La distancia es la confianza: los puntos a menos de unos 10 m de una calle son sólidos; los puntos en un aparcamiento se asocian a una calle a 60–90 m. Dos puntos sueltos en calles transversales (Smoke Ranch Rd a las 16:57:30 y los carriles exprés de la I-15 a las 17:05:30) son cruces, no giros, y los sumé a la calle de cada lado." },
+      { text: "Las cuatro llamadas devolvieron 150 filas. Eso no es una verificación contra los 152 puntos de `LogRecord`: el almacén es una copia aparte del registro, y tres de las llamadas solo conservan los puntos con una calle con nombre cerca (a menos de 100 m; 500 m en la tercera). Agrupando los puntos seguidos sobre la misma calle queda el viaje calle por calle, en hora local:\n\n1. **16:43:45–16:45:47** · (en un aparcamiento: ninguna calle con nombre a menos de 100 m, luego Drifting Creek Ave) · 15 puntos, hasta 31 km/h · a 60–89 m de la calle\n2. **16:45:53–16:55:41** · North Decatur Boulevard · 51 puntos, hasta 87 km/h · a 0,2–87 m de la calle\n3. **16:55:44–17:01:10** · North Rancho Drive · 31 puntos, hasta 88 km/h · a 0,8–8 m de la calle · incluye 1 punto a las 16:57:30 más cercano a Smoke Ranch Road (un cruce)\n4. **17:01:16–17:02:54** · South Rancho Drive · 10 puntos, hasta 79 km/h · a 3–8 m de la calle\n5. **17:02:57–17:05:18** · Alta Drive · 22 puntos, hasta 70 km/h · a 0,3–7 m de la calle\n6. **17:05:26–17:05:43** · West Bonneville Avenue · 4 puntos, hasta 57 km/h · a 0,2–9 m de la calle · incluye 1 punto a las 17:05:30 más cercano a los carriles exprés de la I-15 (un cruce)\n7. **17:05:46–17:07:31** · Las Vegas Premium Outlets Drive · 17 puntos, hasta 24 km/h · a 3–31 m de la calle\n\nEso coincide con la lectura de N Decatur Blvd y Rancho Dr y nombra el último tramo: hacia el este por Alta Dr y W Bonneville Ave, hasta terminar en el aparcamiento junto a Las Vegas Premium Outlets Drive. La excepción por límite señalizado (17:00:56–17:01:23) está en Rancho Dr, donde cambia de nombre: sus primeros puntos están más cerca de North Rancho Drive y los últimos (desde las 17:01:16), de South Rancho Drive.\n\nLéelo como **la calle con nombre más cercana, no como prueba de la calle recorrida**. La distancia es cercanía, no confianza: dice qué tan cerca está el punto de esa calle, no que el vehículo iba por ella. Los puntos en un aparcamiento se asocian a una calle a 60–90 m, y en un cruce o un cambio de nombre dos calles pueden estar a pocos metros. Los dos cruces de la lista son puntos sueltos más cercanos a una calle transversal; los dejé en el tramo donde están, y no marcan un giro." },
     ],
   },
   "ep-roadlog-packet": {
-    h: "e6966c97",
+    h: "571ab72b",
     events: [
       null,
-      { text: "Aquí tienes un resumen para adjuntar a tu respuesta, seguido de los puntos clave con un enlace al mapa en cada uno.\n\n**Registro del viaje del vehículo: Demo - 40, jueves 10 de dic. de 2026**\n\n- **Fuente:** base de datos de MyGeotab demo_vegas, dispositivo b28, leída con el conector MCP de Geotab el 12 de dic. de 2026.\n- **Viaje:** 16:43:45–17:07:31 PST (00:43:45–01:07:31 UTC del 11 de dic.), 14,5 km (9,0 mi), velocidad máxima de 88 km/h (55 mph).\n- **Ruta:** 152 puntos GPS en el registro. Los puntos clave están abajo; puedo escribir los 152 en un CSV con las mismas columnas (hora en UTC y local, latitud, longitud, velocidad, límite señalizado, enlace al mapa).\n- **Reglas de velocidad:** una excepción por límite señalizado, 17:00:56–17:01:23, a 48–49 mph donde el límite es 35, y cuatro ventanas cortas de exceso de velocidad por GPS. Las máximas de 54–55 mph en los tramos de 45 mph no dispararon la regla de límite señalizado.\n- **Detección de colisiones:** no se disparó ninguna regla de accidente ni de colisión.\n- **Límites de estos datos:** GPS sin procesar, sin ajustar a las calles. Hay de 1 a 70 s entre puntos, así que las posiciones intermedias son interpoladas. El viaje no identifica al conductor. La calle de cada punto es la calle con nombre más cercana en el mapa de calles de Geotab, con su distancia como medida de confianza (los puntos en aparcamientos quedan a 60–90 m de una calle); con los enlaces al mapa, cualquiera puede verificarla.\n\nAntes de enviarlo, exporta también la misma ventana desde el informe Log Data de MyGeotab. Esa exportación es el registro oficial; este resumen es su versión legible." },
+      { text: "Aquí tienes un resumen para adjuntar a tu respuesta, seguido de los puntos clave con un enlace al mapa en cada uno.\n\n**Registro del viaje del vehículo: Demo - 40, jueves 10 de dic. de 2026**\n\n- **Fuente:** base de datos de MyGeotab demo_vegas, dispositivo b28, leída con el conector MCP de Geotab el 12 de dic. de 2026.\n- **Viaje:** 16:43:45–17:07:31 PST (00:43:45–01:07:31 UTC del 11 de dic.), 14,5 km (9,0 mi), velocidad máxima de 88 km/h (55 mph).\n- **Ruta:** 152 puntos GPS en el registro. Los puntos clave están abajo; los 152 están en la exportación del informe Log Data de MyGeotab para la misma ventana (ver la última línea).\n- **Reglas de velocidad:** una excepción por límite señalizado, 17:00:56–17:01:23, a 48–49 mph donde el límite es 35, y cuatro ventanas cortas de exceso de velocidad por GPS. Las máximas de 54–55 mph en los tramos de 45 mph no dispararon la regla de límite señalizado.\n- **Detección de colisiones:** no se disparó ninguna regla de accidente ni de colisión.\n- **Límites de estos datos:** GPS sin procesar, sin ajustar a las calles. Hay de 1 a 70 s entre puntos, así que las posiciones intermedias son interpoladas. El viaje no identifica al conductor. La calle de cada punto es la calle con nombre más cercana en el mapa de calles de Geotab, con su distancia a esa calle. Eso es cercanía, no prueba de la calle recorrida (los puntos en aparcamientos quedan a 60–90 m de una calle); con los enlaces al mapa, cualquiera puede verificarla.\n\nAntes de enviarlo, exporta también la misma ventana desde el informe Log Data de MyGeotab. Esa exportación es el registro oficial; este resumen es su versión legible." },
       { text: "**Puntos clave** (hora local · velocidad registrada · coordenadas, cada una con enlace al mapa)\n\n" + window.roadLogKeyPoints([
         "inicio, en un aparcamiento al oeste de N Decatur Blvd",
         "detenido 64 s en N Decatur Blvd, en Ann Rd",

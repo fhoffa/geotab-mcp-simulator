@@ -657,10 +657,10 @@ window.SAMPLE_DATA = {
     roads: [
       { from: "16:43:45", to: "16:45:47", road: "(in a lot: no named road within 100 m, then Drifting Creek Ave)", points: 15, maxKmh: 31, distM: "60–89 m" },
       { from: "16:45:53", to: "16:55:41", road: "North Decatur Boulevard", points: 51, maxKmh: 87, distM: "0.2–87 m" },
-      { from: "16:55:44", to: "17:01:10", road: "North Rancho Drive", points: 31, maxKmh: 88, distM: "0.8–8 m" },
+      { from: "16:55:44", to: "17:01:10", road: "North Rancho Drive", points: 31, maxKmh: 88, distM: "0.8–8 m", crossing: { at: "16:57:30", road: "Smoke Ranch Road" } },
       { from: "17:01:16", to: "17:02:54", road: "South Rancho Drive", points: 10, maxKmh: 79, distM: "3–8 m" },
       { from: "17:02:57", to: "17:05:18", road: "Alta Drive", points: 22, maxKmh: 70, distM: "0.3–7 m" },
-      { from: "17:05:26", to: "17:05:43", road: "West Bonneville Avenue", points: 4, maxKmh: 57, distM: "0.2–9 m" },
+      { from: "17:05:26", to: "17:05:43", road: "West Bonneville Avenue", points: 4, maxKmh: 57, distM: "0.2–9 m", crossing: { at: "17:05:30", road: "the I-15 express lanes" } },
       { from: "17:05:46", to: "17:07:31", road: "Las Vegas Premium Outlets Drive", points: 17, maxKmh: 24, distM: "3–31 m" },
     ],
     points: [
