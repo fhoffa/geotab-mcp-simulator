@@ -1273,14 +1273,14 @@ window.SIM_I18N["es-419"] = {
     ],
   },
   "ep-roadlog-map": {
-    h: "d30e45b8",
+    h: "02677417",
     events: [
       /*0 map*/ { title: "Demo - 40 · jue 10 dic, 16:43–17:07 · la ruta registrada",
         summary: "86 puntos registrados desde el norte de Las Vegas hasta el centro; la única excepción por límite señalizado está justo antes del último giro",
         layerLabel: "Registro GPS · LogRecord",
         disclosure: "Ruta = puntos GPS reales registrados, sin ajustar a las calles · cuadrícula y nombres de calles ilustrativos, no son resultado de un geocodificador",
         pins: ["Inicio 16:43", "48–49 mph (límite 35)", "Fin 17:07"] },
-      /*1 assistant*/ { text: "La línea azul une 86 de los puntos registrados, tal como se grabaron (se omiten las repeticiones mientras estaba estacionado). El norte de Las Vegas está arriba y el centro abajo a la derecha. El tramo naranja son los 27 segundos de la excepción por límite señalizado.\n" +
+      /*1 assistant*/ { text: "La línea azul une 86 de los puntos registrados, tal como se grabaron (se omiten las repeticiones mientras estaba estacionado). El norte de Las Vegas está arriba y el centro abajo a la derecha. El tramo naranja marca de forma aproximada la excepción por límite señalizado (17:00:56–17:01:23): une los puntos registrados de 17:00:58 a 17:01:24, los más cercanos que tiene el registro.\n" +
         "\n" +
         "Dos advertencias para quien lo lea como evidencia. La línea une los puntos con segmentos rectos, así que entre dos puntos muestra dónde pudo haber estado el vehículo, no dónde estuvo. Y la cuadrícula detrás de la línea está dibujada para orientarse; el registro son las coordenadas." },
     ],

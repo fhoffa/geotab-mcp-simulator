@@ -3463,7 +3463,7 @@ window.CONVERSATIONS = {
           type: "assistant",
           text:
             "The blue line joins 86 of the logged points, exactly as recorded (repeats while parked are left out). North Las Vegas is at the top and downtown at the bottom right. " +
-            "The orange stretch is the 27 seconds of the posted-speed exception.\n\n" +
+            "The orange stretch roughly marks the posted-speed exception (17:00:56–17:01:23): it joins the logged points from 17:00:58 to 17:01:24, the nearest ones the log has.\n\n" +
             "Two cautions for anyone reading this as evidence. The line joins points with straight segments, so between two points it shows " +
             "where the vehicle could have been, not where it was. And the grid behind the line is drawn for orientation; the coordinates are the record.",
         },

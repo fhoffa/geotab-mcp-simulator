@@ -533,10 +533,10 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-roadlog-map": {
-    h: "d30e45b8",
+    h: "02677417",
     events: [
       null,
-      { text: "La línea azul une 86 de los puntos registrados, tal como se grabaron (se omiten las repeticiones mientras estaba aparcado). El norte de Las Vegas está arriba y el centro abajo a la derecha. El tramo naranja son los 27 segundos de la excepción por límite señalizado.\n\nDos advertencias para quien lo lea como evidencia. La línea une los puntos con segmentos rectos, así que entre dos puntos muestra dónde pudo haber estado el vehículo, no dónde estuvo. Y la cuadrícula detrás de la línea está dibujada para orientarse; el registro son las coordenadas." },
+      { text: "La línea azul une 86 de los puntos registrados, tal como se grabaron (se omiten las repeticiones mientras estaba aparcado). El norte de Las Vegas está arriba y el centro abajo a la derecha. El tramo naranja marca de forma aproximada la excepción por límite señalizado (17:00:56–17:01:23): une los puntos registrados de 17:00:58 a 17:01:24, los más cercanos que tiene el registro.\n\nDos advertencias para quien lo lea como evidencia. La línea une los puntos con segmentos rectos, así que entre dos puntos muestra dónde pudo haber estado el vehículo, no dónde estuvo. Y la cuadrícula detrás de la línea está dibujada para orientarse; el registro son las coordenadas." },
     ],
   },
   "ep-roadlog-addresses": {
