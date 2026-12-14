@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Before we start — what actually is MotherDuck? — Geotab MCP simulator</title>
+<meta name="description" content="MotherDuck is a serverless analytics warehouse built on DuckDB — the fast in-process SQL engine. You get DuckDB&#39;s speed with cloud storage, sharing and…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-what-is.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Before we start — what actually is MotherDuck? — Geotab MCP simulator">
+<meta property="og:description" content="MotherDuck is a serverless analytics warehouse built on DuckDB — the fast in-process SQL engine. You get DuckDB&#39;s speed with cloud storage, sharing and…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-what-is.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Before we start — what actually is MotherDuck?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-what-is.html","description":"MotherDuck is a serverless analytics warehouse built on DuckDB — the fast in-process SQL engine. You get DuckDB's speed with cloud storage, sharing and…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Before we start — what actually is MotherDuck?","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-what-is.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Before we start — what actually is MotherDuck?</h1>
+<p><a class="cta" href="../?n=warehouse-what-is">▶ Play this step in the simulator</a></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p><strong>MotherDuck</strong> is a serverless analytics warehouse built on <strong>DuckDB</strong> — the fast in-process SQL engine. You get DuckDB&#39;s speed with cloud storage, sharing and scale, plus a generous free tier, so a fleet warehouse like the one we&#39;re about to build can start at <strong>$0</strong>.</p>
+<p>Why it fits this Geotab workflow specifically:</p>
+<ul><li>It can read the <strong>signed CSV URLs</strong> the Geotab data agent returns <em>directly</em> — <code>read_csv_auto(&#39;https://…&#39;)</code>, no download and no separate ETL service.</li><li>It speaks standard <strong>DuckDB SQL</strong> (window functions, <code>DISTINCT ON</code>, <code>QUALIFY</code>, spatial + H3), so the bronze/silver/gold transforms are just SQL.</li><li>The <code>query</code> / <code>query_rw</code> tools the assistant calls here are the real MotherDuck MCP interface — what you see is what you&#39;d run.</li></ul>
+<p>Full docs, the free tier and pricing are on their site: <strong><a href="https://motherduck.com" rel="noopener">motherduck.com</a></strong>.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="warehouse-setup.html">Got it. Now build me a warehouse starting with GPS points.</a></li>
+<li><a href="warehouse-intro.html">Go back to the warehouse intro.</a></li>
+<li><a href="./">Take me back to the main simulator.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

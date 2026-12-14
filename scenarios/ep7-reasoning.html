@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Show me how the data agent got there. — Geotab MCP simulator</title>
+<meta name="description" content="The data agent shows its work as SQL, not just the answer. It read your question as &quot;the five vehicles with the most speeding events over the last 7 days,…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep7-reasoning.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Show me how the data agent got there. — Geotab MCP simulator">
+<meta property="og:description" content="The data agent shows its work as SQL, not just the answer. It read your question as &quot;the five vehicles with the most speeding events over the last 7 days,…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep7-reasoning.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Show me how the data agent got there.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep7-reasoning.html","description":"The data agent shows its work as SQL, not just the answer. It read your question as \"the five vehicles with the most speeding events over the last 7 days,…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Show me how the data agent got there.","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep7-reasoning.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Show me how the data agent got there.</h1>
+<p><a class="cta" href="../?n=ep7-reasoning">▶ Play this step in the simulator</a></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>The data agent shows its work as SQL, not just the answer. It read your question as &quot;the five vehicles with the most speeding events over the last 7 days, with a count for each&quot; and ran this: take the <code>Events</code> table (exception events), keep speeding rules from the last 7 days, join the vehicle names from <code>LatestVehicleMetadata</code>, count per vehicle, sort, keep five — Demo - 08 at 188, then 15, 01, 16, and 04 trailing down to 39.</p>
+<p>Two habits worth keeping. <strong>Read the SQL whenever a number looks off</strong> — that&#39;s where you&#39;d spot the wrong table or a filter you never asked for. And <strong>say &quot;include every device; do not filter on IsTracked&quot;</strong> on whole-fleet questions, as I did here: left to its defaults, the agent tends to add <code>IsTracked = TRUE</code>, which quietly drops untracked vehicles from the count.</p>
+</div>
+<div class="endcard"><p>Geotab MCP Connector</p><p>Ask in plain English. Read the SQL it ran.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep8-maintenance.html">Now ask the data agent which vehicles have the most faults this week.</a></li>
+<li><a href="ep1-answer.html">Now give me the full weekly fleet review.</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

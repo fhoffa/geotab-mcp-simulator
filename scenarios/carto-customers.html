@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My customers are in Salesforce. Can you pull them and use those? — Geotab MCP simulator</title>
+<meta name="description" content="Your customers live in Salesforce, so I&#39;ll pull each account&#39;s delivery address and how many orders it placed in the last 90 days.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-customers.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="My customers are in Salesforce. Can you pull them and use those? — Geotab MCP simulator">
+<meta property="og:description" content="Your customers live in Salesforce, so I&#39;ll pull each account&#39;s delivery address and how many orders it placed in the last 90 days.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-customers.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"My customers are in Salesforce. Can you pull them and use those?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-customers.html","description":"Your customers live in Salesforce, so I'll pull each account's delivery address and how many orders it placed in the last 90 days.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"My customers are in Salesforce. Can you pull them and use…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-customers.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>My customers are in Salesforce. Can you pull them and use those?</h1>
+<p><a class="cta" href="../?n=carto-customers">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>salesforce.query</code>, <code>carto.geocode</code>, <code>carto.execute_query</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Your customers live in Salesforce, so I&#39;ll pull each account&#39;s delivery address and how many orders it placed in the last 90 days.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>salesforce.query</code> — 12 accounts · 953 orders in 90 days</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;soql&quot;: &quot;SELECT Account.Name, Account.ShippingStreet, Account.ShippingCity, Account.ShippingState, COUNT(Id) orders\nFROM Order WHERE EffectiveDate = LAST_N_DAYS:90\nGROUP BY Account.Name, Account.ShippingStreet, Account.ShippingCity, Account.ShippingState ORDER BY COUNT(Id) DESC&quot;
+}</pre>
+<p>Result</p>
+<pre>Paseo Verde Pharmacy Supply · 2000 Paseo Verde Pkwy, Henderson, NV · 142
+Eastern Ave Fresh Market · 8905 S Eastern Ave, Las Vegas, NV · 131
+Green Valley Hardware Co. · 1301 N Green Valley Pkwy, Henderson, NV · 118
+Horizon Ridge Dental Group · 1500 W Horizon Ridge Pkwy, Henderson, NV · 96
+// … 8 more</pre>
+</details>
+<div class="system"><p>The Salesforce call and these customers are <strong>illustrative</strong>: made-up companies and order counts, standing in for your CRM. The geocoding and the site search below ran for real against CARTO.</p>
+</div>
+<div class="assistant">
+<p>Addresses are just text, so I&#39;ll turn them into coordinates in one call.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.geocode</code> — 12 of 12 matched · all at street level (confidence 1.0)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;operation&quot;: &quot;geocode&quot;,
+  &quot;addresses&quot;: [
+    &quot;2000 Paseo Verde Pkwy, Henderson, NV&quot;,
+    &quot;1500 W Horizon Ridge Pkwy, Henderson, NV&quot;,
+    &quot;1301 N Green Valley Pkwy, Henderson, NV&quot;,
+    &quot;4600 Boulder Hwy, Las Vegas, NV&quot;,
+    &quot;8905 S Eastern Ave, Las Vegas, NV&quot;,
+    &quot;2300 W Sahara Ave, Las Vegas, NV&quot;,
+    &quot;1980 Festival Plaza Dr, Las Vegas, NV&quot;,
+    &quot;9500 W Flamingo Rd, Las Vegas, NV&quot;,
+    &quot;7075 S Fort Apache Rd, Las Vegas, NV&quot;,
+    &quot;3200 N Tenaya Way, Las Vegas, NV&quot;,
+    &quot;300 S 4th St, Las Vegas, NV&quot;,
+    &quot;6600 N Decatur Blvd, Las Vegas, NV&quot;
+  ],
+  &quot;country&quot;: &quot;US&quot;,
+  &quot;limit&quot;: 1
+}</pre>
+<p>Result</p>
+<pre>2000 Paseo Verde Pkwy, Henderson, NV → 36.0181, -115.0720 · confidence 1
+1500 W Horizon Ridge Pkwy, Henderson, NV → 36.0194, -115.0532 · confidence 1
+1301 N Green Valley Pkwy, Henderson, NV → 36.0284, -115.0876 · confidence 1
+// … 9 more, all confidence 1</pre>
+</details>
+<div class="assistant">
+<p>Now the same site search with orders as the goal. I&#39;ll measure how far each order is from the nearest hub, then try every populated cell as a new hub and keep the one that shortens that distance the most.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.execute_query</code> — average distance 5.72 km → 3.16 km with the best new hub</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;connection_name&quot;: &quot;carto_dw&quot;,
+  &quot;sql&quot;: &quot;WITH hubs AS ( … ),   -- the five hubs from before\ncust AS (SELECT name, ST_GEOGPOINT(lon, lat) AS pt, orders FROM UNNEST([ … ]))   -- the geocoded accounts\n-- baseline: SUM(orders * distance_to_nearest_hub) / SUM(orders)\n-- for each candidate cell: the same, with LEAST(distance_to_nearest_hub, distance_to_candidate)\nSELECT … ORDER BY new_avg_km LIMIT 3&quot;
+}</pre>
+<p>Result</p>
+<pre>baseline · 5.72 km (order-weighted, 953 orders)
+best new hub · 8829868e8bfffff · 36.0219, -115.0845 · 3.16 km
+// straight-line distance, not drive time</pre>
+</details>
+<figure class="map">
+<img src="../assets/carto-customers.webp" alt="Your accounts and the nearest hub" loading="lazy">
+<figcaption>Your accounts and the nearest hub — Red = account more than 5 km from its nearest hub · green = within 5 km · dot size = orders · grey dashes = trip to the nearest hub today · navy lines = trip to the proposed hub</figcaption>
+<p class="note">Drawn by the assistant from this session&#39;s CARTO query results · customers are illustrative · straight-line distances</p>
+</figure>
+<div class="assistant">
+<p><strong>A new hub near Green Valley in Henderson (36.02°N, 115.08°W) cuts the average distance an order travels from 5.72 km to 3.16 km, about 45% less.</strong> The map shows why: your Henderson accounts are 37% of orders and sit 6 to 10 km from the nearest hub, while the downtown and Summerlin customers are already within about 2.5 km of one.</p>
+<p>This is where you already sell, though. To see where you could sell more, I&#39;d compare it with where higher-income residents live.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="carto-potential.html">That&#39;s where I sell today. Where could I sell more?</a></li>
+<li><a href="carto-caveats.html">What should I double-check before acting on this?</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

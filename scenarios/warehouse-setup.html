@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I already connected the Geotab MCP and created a free-tier MotherDuck… — Geotab MCP simulator</title>
+<meta name="description" content="I&#39;ll ask the Geotab data agent for raw GPS rows with exact columns. No dashboard, no summary — and I&#39;ll tell it not to filter on IsTracked or GpsValid,…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-setup.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="I already connected the Geotab MCP and created a free-tier MotherDuck… — Geotab MCP simulator">
+<meta property="og:description" content="I&#39;ll ask the Geotab data agent for raw GPS rows with exact columns. No dashboard, no summary — and I&#39;ll tell it not to filter on IsTracked or GpsValid,…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-setup.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"I already connected the Geotab MCP and created a free-tier MotherDuck account. Build me a warehouse starting with GPS points.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-setup.html","description":"I'll ask the Geotab data agent for raw GPS rows with exact columns. No dashboard, no summary — and I'll tell it not to filter on IsTracked or GpsValid,…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"I already connected the Geotab MCP and created a free-tier…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-setup.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>I already connected the Geotab MCP and created a free-tier MotherDuck account. Build me a warehouse starting with GPS points.</h1>
+<p class="also">Also asked as: “Understood. Continue with the experimental MCP path and start with GPS rows.” · “Got it. Now build me a warehouse starting with GPS points.” · “Good enough for analytics. Build the warehouse, starting with GPS points.”</p>
+<p><a class="cta" href="../?n=warehouse-setup">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.AskDataAgent</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>I&#39;ll ask the Geotab data agent for raw GPS rows with exact columns. No dashboard, no summary — and I&#39;ll tell it not to filter on <code>IsTracked</code> or <code>GpsValid</code>, because left to its defaults it trims the fleet. The response is small: the SQL it ran, a 20-row preview, the row count, and a signed CSV URL that MotherDuck can read directly.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — signed CSV URL returned · 157,419 GPS rows</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;prompt&quot;: &quot;List every GPS position log recorded after 2026-06-26 01:42:40 UTC, across all devices. Return these exact columns: DeviceId, DeviceName, DeviceTimeZoneId, Latitude, Longitude, GpsDateTime, Speed. Use UTC. Do not summarize or aggregate — return the raw position rows. Include every device; do not filter on IsTracked, GpsValid, speed, or ignition.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;SELECT g.DeviceId\n     , COALESCE(m.DeviceName, g.DeviceId) AS DeviceName\n     , g.DeviceTimeZoneId\n     , g.Latitude\n     , g.Longitude\n     , g.UTC_GpsTimestamp AS GpsDateTime\n     , g.Speed\n  FROM `GpsLogs` g\n  LEFT JOIN `LatestVehicleMetadata` m\n    ON g.DeviceId = m.DeviceId\n   AND g.UTC_GpsTimestamp BETWEEN m.UTC_ActiveFrom AND m.UTC_ActiveTo\n WHERE g.GpsDateTime &gt;= DATETIME &#39;2026-06-24 00:00:00&#39;\n   AND g.UTC_GpsTimestamp &gt; TIMESTAMP &#39;2026-06-26 01:42:40 UTC&#39;\n ORDER BY g.UTC_GpsTimestamp, g.DeviceId&quot;,
+  &quot;data_preview&quot;: [
+    {&quot;DeviceId&quot;:&quot;b2&quot;,&quot;DeviceName&quot;:&quot;Demo - 02&quot;,&quot;DeviceTimeZoneId&quot;:&quot;Etc/UTC&quot;,&quot;Latitude&quot;:39.4699,&quot;Longitude&quot;:-0.3763,&quot;GpsDateTime&quot;:&quot;2026-06-26T01:42:41.120000+00:00&quot;,&quot;Speed&quot;:48},
+    {&quot;DeviceId&quot;:&quot;bE&quot;,&quot;DeviceName&quot;:&quot;Demo - 14&quot;,&quot;DeviceTimeZoneId&quot;:&quot;Etc/UTC&quot;,&quot;Latitude&quot;:39.4731,&quot;Longitude&quot;:-0.3808,&quot;GpsDateTime&quot;:&quot;2026-06-26T01:42:42.003000+00:00&quot;,&quot;Speed&quot;:0},
+    {&quot;DeviceId&quot;:&quot;b1F&quot;,&quot;DeviceName&quot;:&quot;Demo - 31&quot;,&quot;DeviceTimeZoneId&quot;:&quot;Etc/UTC&quot;,&quot;Latitude&quot;:39.4564,&quot;Longitude&quot;:-0.3521,&quot;GpsDateTime&quot;:&quot;2026-06-26T01:42:43.517000+00:00&quot;,&quot;Speed&quot;:67},
+    … (17 more preview rows)
+  ],
+  &quot;row_count&quot;: 157419,
+  &quot;data_uri&quot;: &quot;https://storage.googleapis.com/ace-cli-sessions-prod-eu/query-results/9e99771e-c796-4114-a8ed-3735fe6de223/turn_0.csv?X-Goog-Algorithm=GOOG4-RSA-SHA256&amp;X-Goog-Expires=86400&amp;X-Goog-Signature=…&quot;,
+  &quot;turn_id&quot;: 0,
+  &quot;columns&quot;: [{&quot;name&quot;:&quot;DeviceId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;DeviceName&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;DeviceTimeZoneId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;Latitude&quot;,&quot;kind&quot;:&quot;number&quot;},{&quot;name&quot;:&quot;Longitude&quot;,&quot;kind&quot;:&quot;number&quot;},{&quot;name&quot;:&quot;GpsDateTime&quot;,&quot;kind&quot;:&quot;instant&quot;},{&quot;name&quot;:&quot;Speed&quot;,&quot;kind&quot;:&quot;number&quot;}],
+  &quot;freshness&quot;: {&quot;status&quot;:&quot;fresh&quot;,&quot;message&quot;:&quot;&quot;}
+}</pre>
+</details>
+<div class="assistant">
+<p>Got it — the agent reports <strong>157,419 rows</strong> in one signed CSV (the URL expires in ~24h). I checked the SQL it ran: <code>FROM GpsLogs</code>, the seven columns I asked for, no extra filters. Nothing is stored yet. Want me to load it straight into a MotherDuck table?</p>
+</div>
+<div class="warehouse"><p><strong>MotherDuck</strong> — We have not modeled anything yet — we just have a large result set ready for MotherDuck.</p>
+<dl><dt>Rows</dt><dd>157,419</dd><dt>Columns</dt><dd>7</dd><dt>Format</dt><dd>signed CSV</dd><dt>Expires</dt><dd>~24h</dd></dl>
+<p class="note">This is the simplest bridge: a large signed CSV result can be read directly into MotherDuck.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="warehouse-first-load.html">Now create one MotherDuck table and load that signed CSV URL into it.</a></li>
+<li><a href="./">Take me back to the main simulator.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

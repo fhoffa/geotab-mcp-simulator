@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Send the Slack note, but don&#39;t text the driver yet. — Geotab MCP simulator</title>
+<meta name="description" content="Posted to dispatch. The driver&#39;s text is still unsent, and I left the email thread open.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-field-service-slack.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Send the Slack note, but don&#39;t text the driver yet. — Geotab MCP simulator">
+<meta property="og:description" content="Posted to dispatch. The driver&#39;s text is still unsent, and I left the email thread open.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-field-service-slack.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Send the Slack note, but don't text the driver yet.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-field-service-slack.html","description":"Posted to dispatch. The driver's text is still unsent, and I left the email thread open.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Send the Slack note, but don't text the driver yet.","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-field-service-slack.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Send the Slack note, but don&#39;t text the driver yet.</h1>
+<p><a class="cta" href="../?n=ep-field-service-slack">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>slack.send_message</code></p>
+<h2>How the assistant answers</h2>
+<details class="tool" data-write="1">
+<summary>Action: <code>slack.send_message</code> — simulated receipt · sent to #dispatch</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;channel&quot;: &quot;dispatch&quot;,
+  &quot;text&quot;: &quot;Can you confirm the wrap-up time for Unit 42 / ST-1042 before closing the handoff? ServiceTitan shows the job marked complete at 2:10 PM, but Geotab still had the truck near the site at 2:36 PM. I also couldn&#39;t find a pre-trip inspection record before the 7:08 AM departure.&quot;,
+  &quot;evidence_refs&quot;: [
+    &quot;ST-1042&quot;,
+    &quot;DEV-42&quot;,
+    &quot;handoff-42&quot;
+  ]
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;simulated&quot;: true,
+  &quot;status&quot;: &quot;sent&quot;,
+  &quot;channel&quot;: &quot;#dispatch&quot;,
+  &quot;receipt&quot;: &quot;sim-slack-42&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>Posted to #dispatch. The driver&#39;s text is still unsent, and I left the email thread open.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

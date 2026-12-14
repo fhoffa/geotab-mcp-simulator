@@ -64,9 +64,15 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
+        "@type": "WebApplication",
         "name": "Geotab MCP — Experience Simulator",
         "url": "https://fhoffa.github.io/geotab-mcp-simulator/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any (web browser)",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "inLanguage": ["en", "es"],
+        "keywords": "Geotab MCP, MyGeotab MCP connector, Model Context Protocol, fleet management AI, Claude, ChatGPT, telematics",
         "description": "See what the Geotab MCP connector can do — a guided, no-setup simulator of an AI assistant working a real fleet through the Model Context Protocol, grounded in Geotab demo-fleet data.",
         "author": {
           "@type": "Person",
@@ -186,6 +192,7 @@
           </button>
         </div>
         <p class="hero-foot" data-i18n="landing.foot">Already comfortable with MCP? Jump straight in below.</p>
+        <p class="hero-foot" data-i18n="landing.browse">Prefer to read first? <a href="scenarios/">Browse every question and answer</a> as plain pages.</p>
       </div>
     </div>
 
@@ -423,7 +430,7 @@
 
     <script src="data/sample-data.js?v=e7e4eb8"></script>
     <script src="data/conversations.js?v=25ee7e6"></script>
-    <script id="i18nLoader" data-es-419-src="data/i18n/es-419.js?v=59213e1" data-es-es-src="data/i18n/es-ES.js?v=4d0c294">
+    <script id="i18nLoader" data-es-419-src="data/i18n/es-419.js?v=050f6b1" data-es-es-src="data/i18n/es-ES.js?v=4d0c294">
       // Spanish overlays load only for Spanish visitors. document.write keeps them
       // parser-blocking, so they run before app.js (an injected script wouldn't be
       // ordered). es-ES is a sparse layer on top of es-419.

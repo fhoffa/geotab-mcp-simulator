@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What happens if the warehouse falls behind — a paused schedule, a… — Geotab MCP simulator</title>
+<meta name="description" content="Two separate problems hide in that question: noticing you&#39;re behind and catching up safely. Most people only think about the second one. Noticing is a job…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-backfill.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="What happens if the warehouse falls behind — a paused schedule, a… — Geotab MCP simulator">
+<meta property="og:description" content="Two separate problems hide in that question: noticing you&#39;re behind and catching up safely. Most people only think about the second one. Noticing is a job…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-backfill.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"What happens if the warehouse falls behind — a paused schedule, a vacation, an outage? How would I even notice?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-backfill.html","description":"Two separate problems hide in that question: noticing you're behind and catching up safely. Most people only think about the second one. Noticing is a job…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"What happens if the warehouse falls behind — a paused…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-backfill.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>What happens if the warehouse falls behind — a paused schedule, a vacation, an outage? How would I even notice?</h1>
+<p class="also">Also asked as: “One thing is missing: how do I notice when a table quietly falls behind?” · “So if refreshes only run when an agent runs — what happens when the warehouse falls behind? How would I even notice?”</p>
+<p><a class="cta" href="../?n=warehouse-backfill">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>motherduck.query_rw</code>, <code>geotab.AskDataAgent</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Two separate problems hide in that question: <strong>noticing you&#39;re behind</strong> and <strong>catching up safely</strong>. Most people only think about the second one.</p>
+<p>Noticing is a job for the warehouse itself. The adapter tracks per-service cursors in a health table; ours is one view — per fact table, the newest event time, the lag against now, and the last load:</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>motherduck.query_rw</code> — one view answers &#39;is anything behind?&#39;</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;sql&quot;: &quot;CREATE OR REPLACE VIEW main.warehouse_health AS SELECT &#39;planet_gps_pings&#39; AS table_name, max(gps_datetime_utc) AS max_event_time, date_diff(&#39;minute&#39;, max(gps_datetime_utc), now()) AS lag_minutes, count(*) AS row_count FROM silver.planet_gps_pings UNION ALL SELECT &#39;trips&#39;, max(trip_end_utc), date_diff(&#39;minute&#39;, max(trip_end_utc), now()), count(*) FROM silver.trips UNION ALL SELECT &#39;status_data&#39;, max(status_datetime_utc), date_diff(&#39;minute&#39;, max(status_datetime_utc), now()), count(*) FROM silver.status_data UNION ALL SELECT &#39;exception_events&#39;, max(active_from_utc), date_diff(&#39;minute&#39;, max(active_from_utc), now()), count(*) FROM silver.exception_events UNION ALL SELECT &#39;fault_data&#39;, max(fault_datetime_utc), date_diff(&#39;minute&#39;, max(fault_datetime_utc), now()), count(*) FROM silver.fault_data; SELECT * FROM main.warehouse_health ORDER BY lag_minutes DESC;&quot;
+}</pre>
+<p>Result</p>
+<pre>status_data lag 194 min ⚠️ · fault_data 55 min · trips 41 min · exception_events 38 min · planet_gps_pings 2 min — one table is quietly 3+ hours behind</pre>
+</details>
+<div class="assistant">
+<p>There it is — <strong><code>status_data</code> is 3.2 hours behind</strong> and nothing errored. The last scheduled run asked the data agent for too wide a status window, the call hit the agent&#39;s ~60-second timeout, and the job logged the failure as &#39;no new rows&#39; and moved on. That&#39;s the trap the adapter&#39;s pacing heuristic exists for, rebuilt for this tool:</p>
+<p><strong>A window is done only when its newest returned timestamp reaches the end you asked for. A timeout, an error, or <code>row_count: 0</code> on a busy window means you&#39;re still behind — never &#39;nothing new&#39;.</strong> Keep StatusData windows to a day or less per call, retry a timeout once, then halve the window. No guessing, no fixed sleeps.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — 3.2 h window in one call · max timestamp reaches the asked bound</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;prompt&quot;: &quot;From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-30 04:12:00 UTC and 2026-06-30 07:26:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;SELECT DeviceId, DiagnosticId, Data, UTC_StatusTimestamp\n  FROM `StatusData`\n WHERE StatusDateTime BETWEEN DATETIME(&#39;2026-06-29 00:00:00&#39;) AND DATETIME(&#39;2026-06-30 23:59:59&#39;)\n   AND UTC_StatusTimestamp &gt;= TIMESTAMP(&#39;2026-06-30 04:12:00 UTC&#39;)\n   AND UTC_StatusTimestamp &lt; TIMESTAMP(&#39;2026-06-30 07:26:00 UTC&#39;)\n ORDER BY UTC_StatusTimestamp, DeviceId, DiagnosticId&quot;,
+  &quot;data_preview&quot;: [
+    {&quot;DeviceId&quot;:&quot;b2&quot;,&quot;DiagnosticId&quot;:&quot;DiagnosticEngineSpeedId&quot;,&quot;DATA&quot;:1240,&quot;UTC_StatusTimestamp&quot;:&quot;2026-06-30T04:12:00.388000+00:00&quot;},
+    {&quot;DeviceId&quot;:&quot;bE&quot;,&quot;DiagnosticId&quot;:&quot;DiagnosticFuelLevelId&quot;,&quot;DATA&quot;:62,&quot;UTC_StatusTimestamp&quot;:&quot;2026-06-30T04:12:01.020000+00:00&quot;},
+    … (18 more preview rows)
+  ],
+  &quot;row_count&quot;: 86417,
+  &quot;data_uri&quot;: &quot;https://storage.googleapis.com/ace-cli-sessions-prod-eu/query-results/425f0cf8-75a1-4d8e-aa1f-74f7f2851a89/turn_0.csv?X-Goog-Algorithm=GOOG4-RSA-SHA256&amp;X-Goog-Expires=86400&amp;X-Goog-Signature=…&quot;,
+  &quot;turn_id&quot;: 0,
+  &quot;columns&quot;: [{&quot;name&quot;:&quot;DeviceId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;DiagnosticId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;DATA&quot;,&quot;kind&quot;:&quot;number&quot;},{&quot;name&quot;:&quot;UTC_StatusTimestamp&quot;,&quot;kind&quot;:&quot;instant&quot;}],
+  &quot;freshness&quot;: {&quot;status&quot;:&quot;fresh&quot;,&quot;message&quot;:&quot;&quot;}
+}</pre>
+</details>
+<div class="assistant">
+<p>Caught up in one call: 3.2 hours of status readings is well under the one-day limit, <code>row_count</code> matches the CSV, and the newest reading reaches the end of the window I asked for — that&#39;s the <em>proof</em> we&#39;re current, so the loop earns its own stop condition.</p>
+<p>One more operational rule from the adapter, which enforces it with a machine-name guard; we adopt it as discipline: <strong>one writer per warehouse</strong>. Two agent sessions refreshing the same tables will interleave loads and corrupt each other&#39;s watermarks. One session owns the refresh; everything else reads.</p>
+</div>
+<div class="warehouse"><p><strong>MotherDuck</strong> — The health view makes &#39;is anything behind?&#39; a one-query question; the stop rule makes catch-up self-pacing.</p>
+<dl><dt>Health view</dt><dd>warehouse_health</dd><dt>Caught behind</dt><dd>status_data 3.2h</dd><dt>Stop rule</dt><dd>max ts = asked end</dd><dt>Writers</dt><dd>exactly 1</dd></dl>
+<p class="note">Run the health view at the start of every refresh — it&#39;s the difference between finding a gap now and finding it in next month&#39;s report.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="warehouse-quality.html">Good. Now add the quality checks and gap detection.</a></li>
+<li><a href="warehouse-freshness.html">Back up — why is this warehouse on watermarks instead of Geotab&#39;s official feed API?</a></li>
+<li><a href="warehouse-incremental.html">Go back to the incremental refresh step.</a></li>
+<li><a href="./">Take me back to the main simulator.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

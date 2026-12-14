@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What make and model is Demo - 06? — Geotab MCP simulator</title>
+<meta name="description" content="Let me check Demo - 06&#39;s VIN.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep9-fleet-06.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="What make and model is Demo - 06? — Geotab MCP simulator">
+<meta property="og:description" content="Let me check Demo - 06&#39;s VIN.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep9-fleet-06.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"What make and model is Demo - 06?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep9-fleet-06.html","description":"Let me check Demo - 06's VIN.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"What make and model is Demo - 06?","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep9-fleet-06.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>What make and model is Demo - 06?</h1>
+<p><a class="cta" href="../?n=ep9-fleet-06">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Get</code>, <code>geotab.DecodeVins</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Let me check Demo - 06&#39;s VIN.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — Demo - 06 — VIN WDB9076571P106588</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;Device&quot;,
+  &quot;search&quot;: {
+    &quot;name&quot;: &quot;Demo - 06&quot;
+  },
+  &quot;propertySelector&quot;: {
+    &quot;fields&quot;: [
+      &quot;name&quot;,
+      &quot;vehicleIdentificationNumber&quot;
+    ]
+  }
+}</pre>
+<p>Result</p>
+<pre>[
+  {
+    &quot;name&quot;: &quot;Demo - 06&quot;,
+    &quot;vehicleIdentificationNumber&quot;: &quot;WDB9076571P106588&quot;
+  }
+]</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.DecodeVins</code> — Mercedes-Benz Sprinter 907</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;vins&quot;: [
+    &quot;WDB9076571P106588&quot;
+  ]
+}</pre>
+<p>Result</p>
+<pre>[
+  {
+    &quot;make&quot;: &quot;Mercedes-Benz&quot;,
+    &quot;model&quot;: &quot;Sprinter 907&quot;
+  }
+]</pre>
+</details>
+<div class="assistant">
+<p>Demo - 06 is a Mercedes-Benz Sprinter 907 — one of your 5 light vans.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep9-fleet.html">What about the rest of the fleet — what&#39;s the full mix?</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

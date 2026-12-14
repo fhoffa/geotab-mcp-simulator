@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Now add quality checks, freshness checks and gap detection so I can… — Geotab MCP simulator</title>
+<meta name="description" content="Before scheduling this, decide what counts as trustworthy. The checks are not looking for every vehicle and driver in every fact table; they are looking…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-quality.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Now add quality checks, freshness checks and gap detection so I can… — Geotab MCP simulator">
+<meta property="og:description" content="Before scheduling this, decide what counts as trustworthy. The checks are not looking for every vehicle and driver in every fact table; they are looking…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-quality.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Now add quality checks, freshness checks and gap detection so I can trust this warehouse.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-quality.html","description":"Before scheduling this, decide what counts as trustworthy. The checks are not looking for every vehicle and driver in every fact table; they are looking…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Now add quality checks, freshness checks and gap detection…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-quality.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Now add quality checks, freshness checks and gap detection so I can trust this warehouse.</h1>
+<p class="also">Also asked as: “Show the warehouse quality checks again.” · “Good. Now add the quality checks and gap detection.”</p>
+<p><a class="cta" href="../?n=warehouse-quality">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>motherduck.query</code>, <code>motherduck.query_rw</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Before scheduling this, decide what counts as trustworthy. The checks are not looking for every vehicle and driver in every fact table; they are looking for gaps we cannot explain.</p>
+<p>Examples: parked vehicles may have no GPS/trips today even though <code>dim_device</code> still lists the full fleet. Trips without an assigned driver should stay explicit as <code>UnknownDriverId</code>, not disappear from the report. We also keep two <strong>semantic</strong> warnings from reading the SQL the data agent returned — it added a <code>GpsValid = 1</code> filter to a raw GPS prompt, and answered an &quot;engine readings&quot; prompt from the <code>Diagnostic</code> catalog instead of <code>StatusData</code> — because that drift never shows up as a bad row, only as a wrong shape.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>motherduck.query</code> — quality battery — one row per check, non-zero = investigate</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;sql&quot;: &quot;SELECT &#39;gps: dupes on (DeviceId,GpsDateTime)&#39; AS check, (count(*) - count(DISTINCT DeviceId || &#39;|&#39; || gps_datetime_utc::VARCHAR))::VARCHAR AS value FROM silver.planet_gps_pings UNION ALL SELECT &#39;gps: null natural key&#39;, count(*) FILTER (WHERE DeviceId IS NULL OR gps_datetime_utc IS NULL)::VARCHAR FROM silver.planet_gps_pings UNION ALL SELECT &#39;gps: future rows&#39;, count(*) FILTER (WHERE gps_datetime_utc &gt; now())::VARCHAR FROM silver.planet_gps_pings UNION ALL SELECT &#39;gps: freshness minutes&#39;, round(date_diff(&#39;minute&#39;, max(gps_datetime_utc), now()), 0)::VARCHAR FROM silver.planet_gps_pings UNION ALL SELECT &#39;trips: device not in dim_device&#39;, count(DISTINCT t.DeviceId) FILTER (WHERE d.id IS NULL)::VARCHAR FROM silver.trips t LEFT JOIN silver.dim_device d ON d.id = t.DeviceId UNION ALL SELECT &#39;trips: re-split orphans (reconciled window)&#39;, count(*)::VARCHAR FROM silver.trips s WHERE s.trip_start_utc &gt;= TIMESTAMP &#39;2026-06-29 21:28:52&#39; AND s.TripId NOT IN (SELECT TripId FROM bronze.trips_raw WHERE _batch_id = &#39;reconcile:2026-06-29 21:28:52&#39;);&quot;
+}</pre>
+<p>Result</p>
+<pre>gps dupes 0 · null key 0 · future rows 0 · freshness 2 min · trips device-not-in-dim 0 · re-split orphans 0 (reconciled)</pre>
+</details>
+<details class="tool" data-write="1">
+<summary>Action: <code>motherduck.query_rw</code> — trust tables built + the 2 semantic warnings persisted</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;sql&quot;: &quot;CREATE OR REPLACE TABLE silver.fact_freshness AS SELECT &#39;planet_gps_pings&#39; AS table_name, max(gps_datetime_utc) AS max_event_time, date_diff(&#39;minute&#39;, max(gps_datetime_utc), now()) AS lag_minutes FROM silver.planet_gps_pings UNION ALL SELECT &#39;trips&#39;, max(trip_end_utc), date_diff(&#39;minute&#39;, max(trip_end_utc), now()) FROM silver.trips UNION ALL SELECT &#39;status_data&#39;, max(status_datetime_utc), date_diff(&#39;minute&#39;, max(status_datetime_utc), now()) FROM silver.status_data UNION ALL SELECT &#39;exception_events&#39;, max(active_from_utc), date_diff(&#39;minute&#39;, max(active_from_utc), now()) FROM silver.exception_events UNION ALL SELECT &#39;fault_data&#39;, max(fault_datetime_utc), date_diff(&#39;minute&#39;, max(fault_datetime_utc), now()) FROM silver.fault_data; CREATE OR REPLACE TABLE silver.coverage_by_device AS SELECT d.id AS device_id, d.name AS device_name, (g.DeviceId IS NOT NULL) AS gps_seen_today FROM silver.dim_device d LEFT JOIN (SELECT DISTINCT DeviceId FROM silver.planet_gps_pings WHERE gps_datetime_utc::DATE = current_date) g ON g.DeviceId = d.id; CREATE OR REPLACE TABLE silver.driver_assignment_coverage AS SELECT count(*) FILTER (WHERE driver_id &lt;&gt; &#39;UnknownDriverId&#39;) AS assigned_trips, count(*) FILTER (WHERE driver_id = &#39;UnknownDriverId&#39;) AS unassigned_trips, round(count(*) FILTER (WHERE driver_id &lt;&gt; &#39;UnknownDriverId&#39;) * 100.0 / count(*), 0) AS pct_assigned FROM silver.trips; CREATE TABLE IF NOT EXISTS silver.ingest_anomalies (detected_at TIMESTAMP, source_table VARCHAR, check_name VARCHAR, severity VARCHAR, detail VARCHAR); INSERT INTO silver.ingest_anomalies VALUES (now(), &#39;planet_gps_pings&#39;, &#39;agent_added_unrequested_filter&#39;, &#39;warn&#39;, &#39;Agent injected GpsValid = 1 into a raw GPS prompt&#39;), (now(), &#39;status_data&#39;, &#39;agent_source_table_changed&#39;, &#39;warn&#39;, &#39;An engine-readings prompt resolved to FROM Diagnostic (the catalog), not StatusData&#39;);&quot;
+}</pre>
+<p>Result</p>
+<pre>silver.fact_freshness 5 rows · silver.coverage_by_device 50 devices · silver.driver_assignment_coverage 88% assigned · silver.ingest_anomalies 2 warnings logged</pre>
+</details>
+<div class="assistant">
+<p>Checks are in: everything passes except <strong>driver coverage at 88%</strong> (the rest are <code>UnknownDriverId</code>, kept explicit), plus the <strong>2 semantic warnings</strong> logged for review. All trust tables now live beside the data.</p>
+</div>
+<div class="warehouse"><p><strong>MotherDuck</strong> — Trust checks sit beside the data, so every refresh can explain what changed and what needs review.</p>
+<dl><dt>Freshness rows</dt><dd>5</dd><dt>Driver coverage</dt><dd>88%</dd><dt>Warnings</dt><dd>2</dd><dt>Trust checks</dt><dd>4</dd></dl>
+<p class="note">This also teaches why the SQL the data agent returns is a feature: it lets you catch semantic drift before the data becomes business truth.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="warehouse-costs.html">Estimate what this warehouse costs to run and how we&#39;d track it.</a></li>
+<li><a href="warehouse-answers.html">Show what new fleet questions this warehouse can answer now.</a></li>
+<li><a href="warehouse-backfill.html">One thing is missing: how do I notice when a table quietly falls behind?</a></li>
+<li><a href="warehouse-restated.html">Remind me why trips and driver assignments aren&#39;t append-only.</a></li>
+<li><a href="./">Take me back to the fleet simulator.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

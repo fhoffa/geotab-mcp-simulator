@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How many people can each hub reach in 15 minutes by car? — Geotab MCP simulator</title>
+<meta name="description" content="Roads decide how far you actually get, so I&#39;ll get a 15-minute drive-time area for each hub, then count the people inside.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-reach.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="How many people can each hub reach in 15 minutes by car? — Geotab MCP simulator">
+<meta property="og:description" content="Roads decide how far you actually get, so I&#39;ll get a 15-minute drive-time area for each hub, then count the people inside.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-reach.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"How many people can each hub reach in 15 minutes by car?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-reach.html","description":"Roads decide how far you actually get, so I'll get a 15-minute drive-time area for each hub, then count the people inside.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"How many people can each hub reach in 15 minutes by car?","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-reach.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>How many people can each hub reach in 15 minutes by car?</h1>
+<p><a class="cta" href="../?n=carto-reach">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>carto.calculate_isolines</code>, <code>carto.execute_query</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Roads decide how far you actually get, so I&#39;ll get a 15-minute drive-time area for each hub, then count the people inside.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.calculate_isolines</code> — West · 15-min drive area (GeoJSON)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;operation&quot;: &quot;isolines&quot;,
+  &quot;origin&quot;: &quot;&lt;West hub lon&gt;,&lt;lat&gt;&quot;,
+  &quot;range&quot;: &quot;900&quot;,
+  &quot;range_type&quot;: &quot;time&quot;
+}</pre>
+<p>Result</p>
+<pre>{ &quot;type&quot;: &quot;MultiPolygon&quot;, &quot;coordinates&quot;: [ [ [ [-115.2…, 36.1…], [-115.2…, 36.1…], … ] ], … ] }
+// 1 part · 15-minute drive by car (900 s)</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>carto.calculate_isolines</code> — Central · 15-min drive area (GeoJSON)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;operation&quot;: &quot;isolines&quot;,
+  &quot;origin&quot;: &quot;&lt;Central hub lon&gt;,&lt;lat&gt;&quot;,
+  &quot;range&quot;: &quot;900&quot;,
+  &quot;range_type&quot;: &quot;time&quot;
+}</pre>
+<p>Result</p>
+<pre>{ &quot;type&quot;: &quot;MultiPolygon&quot;, &quot;coordinates&quot;: [ [ [ [-115.2…, 36.1…], [-115.2…, 36.1…], … ] ], … ] }
+// 1 part · 15-minute drive by car (900 s)</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>carto.calculate_isolines</code> — South-east · 15-min drive area (GeoJSON)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;operation&quot;: &quot;isolines&quot;,
+  &quot;origin&quot;: &quot;&lt;South-east hub lon&gt;,&lt;lat&gt;&quot;,
+  &quot;range&quot;: &quot;900&quot;,
+  &quot;range_type&quot;: &quot;time&quot;
+}</pre>
+<p>Result</p>
+<pre>{ &quot;type&quot;: &quot;MultiPolygon&quot;, &quot;coordinates&quot;: [ [ [ [-115.2…, 36.1…], [-115.2…, 36.1…], … ] ], … ] }
+// 1 part · 15-minute drive by car (900 s)</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>carto.calculate_isolines</code> — South · 15-min drive area (GeoJSON)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;operation&quot;: &quot;isolines&quot;,
+  &quot;origin&quot;: &quot;&lt;South hub lon&gt;,&lt;lat&gt;&quot;,
+  &quot;range&quot;: &quot;900&quot;,
+  &quot;range_type&quot;: &quot;time&quot;
+}</pre>
+<p>Result</p>
+<pre>{ &quot;type&quot;: &quot;MultiPolygon&quot;, &quot;coordinates&quot;: [ [ [ [-115.2…, 36.1…], [-115.2…, 36.1…], … ] ], … ] }
+// 1 part · 15-minute drive by car (900 s)</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>carto.calculate_isolines</code> — North · 15-min drive area (GeoJSON)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;operation&quot;: &quot;isolines&quot;,
+  &quot;origin&quot;: &quot;&lt;North hub lon&gt;,&lt;lat&gt;&quot;,
+  &quot;range&quot;: &quot;900&quot;,
+  &quot;range_type&quot;: &quot;time&quot;
+}</pre>
+<p>Result</p>
+<pre>{ &quot;type&quot;: &quot;MultiPolygon&quot;, &quot;coordinates&quot;: [ [ [ [-115.2…, 36.1…], [-115.2…, 36.1…], … ] ], … ] }
+// 1 part · 15-minute drive by car (900 s)</pre>
+</details>
+<div class="assistant">
+<p>Those come back as GeoJSON, so I&#39;ll simplify the five polygons a little, drop them into the query as geometry, and count residents inside each.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.execute_query</code> — 1.65M residents within 15 min · 80% of 2.07M</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;connection_name&quot;: &quot;carto_dw&quot;,
+  &quot;sql&quot;: &quot;WITH isolines AS (\n  SELECT &#39;West&#39; AS hub, ST_GEOGFROMGEOJSON(&#39;{\&quot;type\&quot;:\&quot;MultiPolygon\&quot;,\&quot;coordinates\&quot;:[…]}&#39;) AS geom\n  UNION ALL …   -- the other four drive areas\n)\nSELECT i.hub, SUM(p.population) AS residents\nFROM kontur_population p JOIN isolines i ON ST_CONTAINS(i.geom, H3_CENTER(p.h3))\nGROUP BY i.hub\nUNION ALL\nSELECT &#39;any hub&#39;, SUM(population) FROM kontur_population p\nWHERE EXISTS (SELECT 1 FROM isolines i WHERE ST_CONTAINS(i.geom, H3_CENTER(p.h3)))&quot;
+}</pre>
+<p>Result</p>
+<pre>Central · 680k
+South-east · 492k
+South · 438k
+West · 419k
+North · 405k
+any hub · 1.65M (80%)
+// study area: 2,073,195 residents in 2,090 populated cells within 55 H3 rings (about 50 km) of central Las Vegas</pre>
+</details>
+<figure class="map">
+<img src="../assets/carto-isolines.webp" alt="15-minute drive areas from each hub" loading="lazy">
+<figcaption>15-minute drive areas from each hub — 1.65M residents (80%) within 15 min of a hub</figcaption>
+<p class="note">Drawn by the assistant from this session&#39;s CARTO query results · residents: Kontur Population (H3 res 8) · drive areas simplified · snapshot 1 Oct 2026, ~02:08 UTC</p>
+</figure>
+<figure class="chart">
+<figcaption>Residents reachable in 15 min by car (thousands)</figcaption>
+<table>
+<tbody>
+<tr><th>Central</th><td>680</td></tr>
+<tr><th>South-east</th><td>492</td></tr>
+<tr><th>South</th><td>438</td></tr>
+<tr><th>West</th><td>419</td></tr>
+<tr><th>North</th><td>405</td></tr>
+</tbody>
+</table>
+</figure>
+<div class="assistant">
+<p><strong>About 1.65M people live within a 15-minute drive of at least one hub</strong>, roughly 80% of the 2.07M in the area I&#39;m counting: populated cells within 55 H3 rings (about 50 km) of central Las Vegas. Central reaches the most (680k), North the least (405k).</p>
+<p>The per-hub numbers add up to more than 1.65M because the drive areas overlap.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="carto-site.html">Where would a sixth hub add the most reach?</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

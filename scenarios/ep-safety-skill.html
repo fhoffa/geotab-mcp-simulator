@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turn this into a reusable weekly safety-scorecard skill anyone on my… — Geotab MCP simulator</title>
+<meta name="description" content="Packaged it as fleet-safety-scorecard — open the card to see what&#39;s in it. It&#39;s not just a faster leaderboard: it encodes the judgment, that the score is…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-skill.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Turn this into a reusable weekly safety-scorecard skill anyone on my… — Geotab MCP simulator">
+<meta property="og:description" content="Packaged it as fleet-safety-scorecard — open the card to see what&#39;s in it. It&#39;s not just a faster leaderboard: it encodes the judgment, that the score is…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-skill.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Turn this into a reusable weekly safety-scorecard skill anyone on my team can run.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-skill.html","description":"Packaged it as fleet-safety-scorecard — open the card to see what's in it. It's not just a faster leaderboard: it encodes the judgment, that the score is…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Turn this into a reusable weekly safety-scorecard skill…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-skill.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Turn this into a reusable weekly safety-scorecard skill anyone on my team can run.</h1>
+<p><a class="cta" href="../?n=ep-safety-skill">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>assistant.Create skill</code></p>
+<h2>How the assistant answers</h2>
+<details class="tool" data-write="1">
+<summary>Action: <code>assistant.Create skill</code> — SKILL.md written — weighted scoring, systemic-vs-individual read, no-PII default</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;name&quot;: &quot;fleet-safety-scorecard&quot;
+}</pre>
+<p>Result</p>
+<pre>---
+name: fleet-safety-scorecard
+description: &gt;-
+  Rank a fleet&#39;s drivers by a weighted safety score from a Geotab MCP connection,
+  separate systemic (policy) risk from individual (coaching) risk, and end with who
+  needs a conversation this week. Encodes the scoring rules and a no-PII default.
+---
+
+# Fleet Safety Scorecard
+
+## When to use
+When the user asks for their riskiest drivers, a safety scorecard, or &quot;who needs coaching this week.&quot; Default window: last 7 days.
+
+## What to produce
+1. Fleet safety score vs benchmark + week-over-week trend
+2. Top 10 drivers: weighted score, total events, breakdown by event type
+3. The read underneath: which risk is systemic vs individual
+End with the 2-3 drivers who need a 1:1 this week and why.
+
+## Grounding rules (avoid these traps)
+- Score is weighted, not a raw tally — severity outweighs volume (a driver with fewer but severe events can outrank a high-count one). Say so.
+- A tight cluster within a few points = a systemic problem (shared routes/limits), not bad actors → policy + live alert, not 10 chats.
+- Don&#39;t infer outliers from a capped ExceptionEvent page — aggregate the whole window (e.g. via AskDataAgent).
+- Map severe events before blaming a driver — a single-corner cluster is a route problem.
+- A clean week is a finding, not a gap.
+
+## No-PII default
+- Attribute to the driver only where Driver ID is on AND the viewer has permission; otherwise use device names.
+- Never return emails, phone numbers, employee numbers, or per-person location histories.
+
+## Suggested tool flow
+Get DriverChange (who&#39;s driving) → AskDataAgent to rank by weighted score → Get ExceptionEvent for the per-type breakdown → map severe events for any single-driver spike.
+
+## Output style
+Plain language, manager-ready. Lead with the read, not the table. No jargon, no raw JSON, no PII.
+
+(94 lines total — trimmed preview.)</pre>
+</details>
+<div class="assistant">
+<p>Packaged it as fleet-safety-scorecard — open the card to see what&#39;s in it. It&#39;s not just a faster leaderboard: it encodes the judgment, that the score is weighted so severity beats volume, that a tight cluster means a policy fix not ten chats, and that a single-corner spike is a route problem. Plus the no-PII default, so whoever runs it gets the careful version.</p>
+<p>Drop it in your team&#39;s shared skills and anyone can say &quot;run the safety scorecard&quot; and get this same read.</p>
+</div>
+<div class="endcard"><p>Geotab MCP Connector</p><p>Ask once. Automate it. Share it with your whole team.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-safety-risk.html">Who are my ten riskiest drivers this week, and what were their top events?</a></li>
+<li><a href="ep-agentic-coaching.html">Identify the drivers who need coaching and draft a summary I can send to their manager.</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Put it on a map I can share. — Geotab MCP simulator</title>
+<meta name="description" content="I&#39;ll put both picks on one map: the hub that serves your customers (Green Valley, Henderson) and the one that grows the market (the south-west), with your…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-map-sites.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Put it on a map I can share. — Geotab MCP simulator">
+<meta property="og:description" content="I&#39;ll put both picks on one map: the hub that serves your customers (Green Valley, Henderson) and the one that grows the market (the south-west), with your…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-map-sites.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Put it on a map I can share.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-map-sites.html","description":"I'll put both picks on one map: the hub that serves your customers (Green Valley, Henderson) and the one that grows the market (the south-west), with your…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Put it on a map I can share.","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-map-sites.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Put it on a map I can share.</h1>
+<p><a class="cta" href="../?n=carto-map-sites">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>carto.validate_map</code>, <code>carto.create_map</code>, <code>carto.view_map</code>, <code>carto.get_workspace_info</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>I&#39;ll put both picks on one map: the hub that serves your customers (Green Valley, Henderson) and the one that grows the market (the south-west), with your hubs, your accounts and the white space behind them. I&#39;ll check it against CARTO&#39;s map format first, then save it privately in Builder.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.validate_map</code> — map format: datasets, layers, styling</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;method&quot;: &quot;schema&quot;
+}</pre>
+<p>Result</p>
+<pre>// bundle schema: datasets (SQL or table, by connection), H3 datasets by index column + aggregation, Kepler layers referencing datasets by $ref, ordinal color maps …</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>carto.validate_map</code> — bundle valid · 4 datasets · SQL dry-run OK</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;method&quot;: &quot;verify&quot;,
+  &quot;bundle&quot;: {
+    &quot;title&quot;: &quot;Las Vegas next hub: serve customers vs grow the market&quot;,
+    &quot;privacy&quot;: &quot;private&quot;,
+    &quot;datasets&quot;: [
+      {
+        &quot;$ref&quot;: &quot;hubs&quot;,
+        &quot;type&quot;: &quot;query&quot;,
+        &quot;connectionId&quot;: &quot;…&quot;,
+        &quot;geoColumn&quot;: &quot;h3:h3&quot;,
+        &quot;spatialIndex&quot;: &quot;h3&quot;,
+        &quot;aggregationExp&quot;: &quot;SUM(parked) AS parked&quot;,
+        &quot;source&quot;: &quot;SELECT h3, parked … -- the five hub cells&quot;
+      },
+      {
+        &quot;$ref&quot;: &quot;picks&quot;,
+        &quot;type&quot;: &quot;query&quot;,
+        &quot;connectionId&quot;: &quot;…&quot;,
+        &quot;geoColumn&quot;: &quot;geom&quot;,
+        &quot;source&quot;: &quot;SELECT pick, ST_GEOGPOINT(lon, lat) AS geom FROM UNNEST([ … ])   -- serve (Green Valley), grow (south-west)&quot;
+      },
+      {
+        &quot;$ref&quot;: &quot;accounts&quot;,
+        &quot;type&quot;: &quot;query&quot;,
+        &quot;connectionId&quot;: &quot;…&quot;,
+        &quot;geoColumn&quot;: &quot;geom&quot;,
+        &quot;source&quot;: &quot;SELECT name, orders, dist_km_to_nearest_hub, geom FROM …   -- the geocoded accounts&quot;
+      },
+      {
+        &quot;$ref&quot;: &quot;white_space&quot;,
+        &quot;type&quot;: &quot;query&quot;,
+        &quot;connectionId&quot;: &quot;…&quot;,
+        &quot;geoColumn&quot;: &quot;h3:h3&quot;,
+        &quot;spatialIndex&quot;: &quot;h3&quot;,
+        &quot;aggregationExp&quot;: &quot;SUM(hi_income) AS hi_income&quot;,
+        &quot;source&quot;: &quot;SELECT h3, hi_income FROM … WHERE dist_to_nearest_account &gt; 5000   -- higher-income residents far from any customer&quot;
+      }
+    ],
+    &quot;keplerMapConfig&quot;: {
+      &quot;config&quot;: {
+        &quot;visState&quot;: {
+          &quot;layers&quot;: [
+            {
+              &quot;type&quot;: &quot;h3&quot;,
+              &quot;config&quot;: {
+                &quot;dataId&quot;: &quot;$ref:white_space&quot;,
+                &quot;columns&quot;: {
+                  &quot;hex&quot;: &quot;h3&quot;
+                }
+              },
+              &quot;visualChannels&quot;: {
+                &quot;colorField&quot;: {
+                  &quot;name&quot;: &quot;hi_income&quot;,
+                  &quot;type&quot;: &quot;real&quot;
+                }
+              }
+            },
+            {
+              &quot;type&quot;: &quot;h3&quot;,
+              &quot;config&quot;: {
+                &quot;dataId&quot;: &quot;$ref:hubs&quot;,
+                &quot;columns&quot;: {
+                  &quot;hex&quot;: &quot;h3&quot;
+                }
+              }
+            },
+            {
+              &quot;type&quot;: &quot;point&quot;,
+              &quot;config&quot;: {
+                &quot;dataId&quot;: &quot;$ref:accounts&quot;
+              },
+              &quot;visualChannels&quot;: {
+                &quot;sizeField&quot;: {
+                  &quot;name&quot;: &quot;orders&quot;,
+                  &quot;type&quot;: &quot;integer&quot;
+                },
+                &quot;colorField&quot;: {
+                  &quot;name&quot;: &quot;dist_km_to_nearest_hub&quot;,
+                  &quot;type&quot;: &quot;real&quot;
+                }
+              }
+            },
+            {
+              &quot;type&quot;: &quot;point&quot;,
+              &quot;config&quot;: {
+                &quot;dataId&quot;: &quot;$ref:picks&quot;,
+                &quot;visConfig&quot;: {
+                  &quot;colorRange&quot;: {
+                    &quot;colorMap&quot;: [
+                      [
+                        &quot;Serve&quot;,
+                        &quot;#0F7B6C&quot;
+                      ],
+                      [
+                        &quot;Grow&quot;,
+                        &quot;#D9480F&quot;
+                      ]
+                    ]
+                  }
+                }
+              },
+              &quot;visualChannels&quot;: {
+                &quot;colorField&quot;: {
+                  &quot;name&quot;: &quot;pick&quot;,
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;colorScale&quot;: &quot;ordinal&quot;
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}</pre>
+<p>Result</p>
+<pre>{ &quot;valid&quot;: true, &quot;datasets&quot;: [ { &quot;name&quot;: &quot;picks&quot;, &quot;rows&quot;: 2 }, { &quot;name&quot;: &quot;accounts&quot;, &quot;rows&quot;: 12 }, … ] }</pre>
+</details>
+<details class="tool" data-write="1">
+<summary>Action: <code>carto.create_map</code> — private Builder map created</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;bundle&quot;: &quot;&lt;the verified bundle&gt;&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;mapId&quot;: &quot;…&quot;,
+  &quot;privacy&quot;: &quot;private&quot;
+}</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>carto.view_map</code> — interactive map in chat (MCP Apps hosts only)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;mapId&quot;: &quot;…&quot;
+}</pre>
+<p>Result</p>
+<pre>// renders the map inline where the host supports MCP Apps; elsewhere, use the Builder link</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>carto.get_workspace_info</code> — workspace URL template for Builder links</summary>
+<p>Arguments</p>
+<pre>{}</pre>
+<p>Result</p>
+<pre>{ &quot;workspaceUrl&quot;: &quot;https://&lt;your-carto-workspace&gt;&quot;,
+  &quot;urlTemplates&quot;: { &quot;builderMap&quot;: { &quot;template&quot;: &quot;https://&lt;your-carto-workspace&gt;/builder/{mapId}&quot; }, … } }</pre>
+</details>
+<div class="system"><p><code>view_map</code> shows the interactive map in the chat only in apps that support MCP Apps; elsewhere you get the link. The map is private to the CARTO account that created it, so the simulator can&#39;t show it. The accounts layer uses the illustrative customers.</p>
+</div>
+<div class="assistant">
+<p>I&#39;ve saved it as a <strong>private map in Builder</strong>: the serve pick in green and the grow pick in orange, over your hubs, your accounts sized by orders, and the white space shaded by higher-income residents. If it didn&#39;t appear above, open it from the link: <code>https://&lt;your-carto-workspace&gt;/builder/&lt;mapId&gt;</code>. Share it from there when you&#39;re ready.</p>
+</div>
+<div class="endcard"><p>Geotab MCP + CARTO MCP</p><p>From “where is my fleet?” to “where do I grow?” The assistant wrote the SQL.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="carto-caveats.html">What should I double-check before acting on this?</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>
