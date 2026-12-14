@@ -316,7 +316,7 @@ if (typeof window !== "undefined") window.roadLogKeyPoints = roadLogKeyPoints;
 function roadLogMap() {
   var N = RL_BOX.top, S = RL_BOX.bottom, W = RL_BOX.left, E = RL_BOX.right;
   var start = RL.points[0] || [0, 0, 0], end = RL.points[RL.points.length - 1] || [0, 0, 0];
-  var s = rlXY(start[1], start[2]), e = rlXY(end[1], end[2]), f = rlXY(36.1760521, -115.174835);
+  var s = rlXY(start[1], start[2]), e = rlXY(end[1], end[2]);
   var roads = [
     // section-line grid (illustrative): north-south then east-west arterials
     rlStreet("local", [N, -115.2420], [S, -115.2420]),
@@ -338,13 +338,12 @@ function roadLogMap() {
       label: "Rancho Dr", labelX: 13.5, labelY: 38, labelRotate: 45 },
     // the trip itself: the real logged points, the flagged stretch drawn over it
     { kind: "route", points: rlPath("00:43:45", "01:07:31") },
-    { kind: "flagged", points: rlPath("01:00:58", "01:01:24") },
   ];
   return {
     type: "map",
     mapStyle: "route",
     title: "Demo - 40 · Thu 10 Dec, 16:43–17:07 · the logged route",
-    summary: "86 logged points from north Las Vegas into downtown; the one posted-speed exception sits just before the last turn",
+    summary: "86 logged points, from north Las Vegas into downtown",
     layerLabel: "GPS log · LogRecord",
     scale: "2 km",
     scaleWidth: Math.round((2 / RL_BOX.wKm) * 1000) / 10 + "%",
@@ -362,10 +361,56 @@ function roadLogMap() {
     roads: roads,
     pins: [
       { label: "Start 16:43", x: s[0], y: s[1], status: "free" },
-      { label: "48–49 mph in a 35 · 17:00:56", x: f[0], y: f[1], status: "busy" },
       { label: "End 17:07", x: e[0], y: e[1], status: "target" },
     ],
   };
+}
+
+// The summary to send, in three versions: each states only what its path
+// through the story checked ("gps": the log alone; "streets": plus the road
+// lookup; "full": plus the speed and collision checks).
+var RL_NOTES = {
+  gps: ["start", "stopped 64 s", "stopped 95 s, then turns southeast", "trip top speed", "southeast toward downtown",
+    "77–79 km/h until 17:01:24", "turns south", "stopped 53 s, then east", "trip ends"],
+  streets: ["start, in a parking lot (no named road within 100 m)", "stopped 64 s on N Decatur Blvd", "stopped 95 s on N Decatur Blvd, then onto N Rancho Dr",
+    "N Rancho Dr, trip top speed", "N Rancho Dr", "N Rancho Dr, 77–79 km/h until 17:01:24", "S Rancho Dr",
+    "stopped 53 s on S Rancho Dr, then east on Alta Dr", "trip ends off Las Vegas Premium Outlets Dr"],
+  full: ["start, in a parking lot (no named road within 100 m)", "stopped 64 s on N Decatur Blvd", "stopped 95 s on N Decatur Blvd, then onto N Rancho Dr",
+    "N Rancho Dr, trip top speed, 55 mph in a 45", "N Rancho Dr, posted limit drops to 35 mph",
+    "N Rancho Dr, inside the posted-speed exception (17:00:56–17:01:23)", "S Rancho Dr, end of the exception stretch",
+    "stopped 53 s on S Rancho Dr, then east on Alta Dr", "trip ends off Las Vegas Premium Outlets Dr"],
+};
+function roadLogPacket(kind) {
+  var streets = {
+    gps: "- **Streets:** not included. The GPS log has no street names; each key point's map link shows where it is.\n",
+    streets: "- **Streets (estimated):** the nearest named road to each point in Geotab's road map: N Decatur Blvd, N Rancho Dr, S Rancho Dr, Alta Dr, W Bonneville Ave, " +
+      "ending off Las Vegas Premium Outlets Dr. The start is in a parking lot with no named road within 100 m. Nearest isn't proof of the road driven.\n",
+  };
+  streets.full = streets.streets;
+  var rules = {
+    gps: "- **Speed and collision rules:** not checked.\n",
+    full: "- **Speed rules:** one posted-speed exception, 17:00:56–17:01:23, 48–49 mph where 35 is posted, and four short GPS-speeding windows.\n" +
+      "- **Collision detection:** no accident or collision rule fired.\n",
+  };
+  rules.streets = rules.gps;
+  return [
+    {
+      type: "assistant",
+      text:
+        "Here's a summary to send with MyGeotab's **Log Data export** for the same window, which is the official record. " +
+        "What the log recorded (times, coordinates, speeds) is kept apart from anything inferred.\n\n" +
+        "**Vehicle trip record: Demo - 40, Thursday 10 Dec 2026**\n\n" +
+        "- **Source:** MyGeotab database demo_vegas, device b28, read through the Geotab MCP connector.\n" +
+        "- **Trip (recorded):** 16:43:45–17:07:31 PST (00:43:45–01:07:31 UTC on 11 Dec), 14.5 km (9.0 mi), top speed 88 km/h (55 mph). No driver assigned.\n" +
+        "- **Route (recorded):** " + RL.logRows + " GPS points, 1 to 70 s apart, all in the Log Data export. Positions between points are interpolated.\n" +
+        streets[kind] + rules[kind],
+    },
+    {
+      type: "assistant",
+      text: "**Key points** (local time · logged speed · coordinates, each a map link)\n\n" + roadLogKeyPoints(RL_NOTES[kind]),
+    },
+    { type: "endcard", lines: ["Geotab MCP Connector", "Trips History shows the route. The GPS log can tell it point by point."] },
+  ];
 }
 
 window.CONVERSATIONS = {
@@ -516,9 +561,8 @@ window.CONVERSATIONS = {
           group: "🛟 Safety",
           label: "🚔 Police want a road-by-road trip history",
           say:
-            "Police investigating an incident asked us for a road-by-road history of Demo - 40's trip on " +
-            "Thursday 10 Dec, roughly 4:40–5:10 pm. Trips History draws the route on a map, but its list only gives where it started and ended. " +
-            "Can you rebuild the route, street by street?",
+            "Police asked us for a street-by-street history of Demo - 40's trip on Thursday 10 Dec, roughly 4:40–5:10 pm. " +
+            "I can see where it started and ended, but can I give them the route in a form they can use?",
           next: "ep-roadlog",
         },
         {
@@ -3311,10 +3355,7 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "A trip record is a summary, not a path: Trips History draws the route on its map from the GPS log, but lists only the two ends. " +
-            "For a road-by-road account I'll go to the GPS log directly, in " +
-            "three passes: find the trip, pull every GPS point inside it, then lay each stretch against the posted limit.\n\n" +
-            "The API speaks UTC. Las Vegas is UTC−8, so 4:40 pm on the 10th is 00:40 UTC on the 11th.",
+            "Let me find that trip and pull its GPS log.",
         },
         {
           type: "tool",
@@ -3336,13 +3377,6 @@ window.CONVERSATIONS = {
             '    "stopPoint": { "x": ' + (RL.trip.stopPoint || {}).x + ', "y": ' + (RL.trip.stopPoint || {}).y + " },\n" +
             '    "driver": "' + RL.trip.driver + '"\n  }\n]\n' +
             "// no startPoint and no path: a Trip only records where it ended",
-        },
-        {
-          type: "assistant",
-          text:
-            "One trip: 16:43:45 to 17:07:31 local, 14.5 km (9.0 mi), 23 min 46 s of driving, top speed 88 km/h (55 mph).\n\n" +
-            "The record holds **only the stop point**. It has no start and no path, which is why the Trips History list gives the two " +
-            "ends and nothing between. The road-by-road part comes from the log.",
         },
         {
           type: "tool",
@@ -3370,84 +3404,18 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            RL.logRows + " points in 24 minutes. They aren't evenly spaced: the device logs more often when the vehicle turns, " +
-            "brakes or changes speed and less on a straight road, so the stops and turns are where the detail is.\n\n" +
-            "Now the posted limits along the same trip.",
-        },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "GetPostedRoadSpeedsForDevice",
-          args: { database: "demo_vegas", deviceId: RL.deviceId, fromDate: "2026-12-11T00:50:00Z", toDate: "2026-12-11T01:00:00Z" },
-          summary: "4 limit changes · 45 → none on file → 35 → 25 mph",
-          result:
-            "// the whole trip comes back when the range falls inside it\n[\n" +
-            '  { "date": "2026-12-11T00:47:22.060Z", "maxSpeed": 72.42048, "isEstimate": false },  // 45 mph\n' +
-            '  { "date": "2026-12-11T00:59:31.060Z", "maxSpeed": -1,       "isEstimate": false },  // no limit on file\n' +
-            '  { "date": "2026-12-11T00:59:44.060Z", "maxSpeed": 56.32704, "isEstimate": false },  // 35 mph\n' +
-            '  { "date": "2026-12-11T01:02:54.060Z", "maxSpeed": 40.2336,  "isEstimate": false }   // 25 mph\n]',
-        },
-        {
-          type: "assistant",
-          text: "Last, whether any rule fired during the trip, and whether a collision was ever detected.",
-        },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "Get",
-          args: {
-            database: "demo_vegas", typeName: "ExceptionEvent",
-            search: { deviceSearch: { id: RL.deviceId }, fromDate: RL.trip.start, toDate: "2026-12-11T01:07:32Z" },
-            propertySelector: { fields: ["rule", "activeFrom", "activeTo", "distance", "duration"] },
-          },
-          summary: "5 speeding events on this trip · 1 against the posted limit",
-          result:
-            "[\n" +
-            '  { "rule": { "id": "RuleGpsSpeedingWindowId" }, "activeFrom": "…00:59:44.060Z", "duration": "00:00:16.96" },\n' +
-            '  { "rule": { "id": "RuleGpsSpeedingWindowId" }, "activeFrom": "…01:00:33.258Z", "duration": "00:01:12.43" },\n' +
-            '  { "rule": { "id": "RulePostedSpeedingId" },    "activeFrom": "…01:00:56.286Z", "activeTo": "…01:01:23.188Z", "distance": 0.588 },\n' +
-            '  { "rule": { "id": "RuleGpsSpeedingWindowId" }, "activeFrom": "…01:03:34.765Z", "duration": "00:00:13.32" },\n' +
-            '  { "rule": { "id": "RuleGpsSpeedingWindowId" }, "activeFrom": "…01:04:26.765Z", "duration": "00:00:12.18" },\n' +
-            '  { "rule": { "id": "aDm8jJ7rv1EeTx7Gjq3wTiw" }, "activeFrom": "2026-11-18T19:01:08Z", "duration": "23.06:23:49" }\n' +
-            "]\n// the last one is a custom rule open since 18 Nov: it spans weeks, not this trip",
-        },
-        {
-          type: "tool",
-          server: "geotab",
-          name: "ExecuteMultiCall",
-          args: {
-            database: "demo_vegas",
-            calls: [
-              { method: "Get", params: { typeName: "ExceptionEvent", search: { ruleSearch: { id: "RuleAccidentId" }, fromDate: "2026-11-12T00:00:00Z", toDate: "2026-12-12T23:59:59Z" } } },
-              { method: "Get", params: { typeName: "ExceptionEvent", search: { ruleSearch: { id: "RuleEnhancedMajorCollisionId" }, fromDate: "2026-11-12T00:00:00Z", toDate: "2026-12-12T23:59:59Z" } } },
-              { method: "Get", params: { typeName: "ExceptionEvent", search: { ruleSearch: { id: "RuleEnhancedMinorCollisionId" }, fromDate: "2026-11-12T00:00:00Z", toDate: "2026-12-12T23:59:59Z" } } },
-            ],
-          },
-          summary: "0 collision detections anywhere in the fleet, last 30 days",
-          result: '{ "result": [ [], [], [] ] }',
-        },
-        {
-          type: "assistant",
-          text:
-            "Here's the trip stretch by stretch, in local time on Thu 10 Dec. Each stop and turn comes straight from the log; " +
-            "the street names are my reading of the coordinates, so check the note after the list.\n\n" +
-            "1. **16:43:45–16:47** · Pulls out of a lot just west of N Decatur Blvd, north of Ann Rd (36.2726, −115.2091), and crawls through it for three minutes.\n" +
-            "2. **16:47–16:54** · Southbound on N Decatur Blvd, posted 45 mph. Stopped 64 s at Ann Rd (16:48), then up to 87 km/h (54 mph) past Craig Rd and Cheyenne Ave.\n" +
-            "3. **16:54–16:55:34** · Stopped 95 s at a signal where the route leaves Decatur (36.2135, −115.2081).\n" +
-            "4. **16:55:35–16:59:44** · Southeast toward downtown on what reads as Rancho Dr. The trip's top speed is here: 88 km/h (55 mph) at 16:56:35. Short stops at 16:57:00 (24 s) and 16:57:51.\n" +
-            "5. **16:59:44–17:01:58** · The posted limit drops to 35 mph. GPS-speeding windows at 16:59:44 and 17:00:33, and the trip's **one posted-speed exception, 17:00:56–17:01:23**: 77–79 km/h (48–49 mph) between (36.1761, −115.1748) and (36.1713, −115.1727).\n" +
-            "6. **17:01:58–17:05:40** · Stopped 53 s, then east into downtown on a 25 mph street: three signal stops (8 s, 17 s, 29 s) and two short GPS-speeding windows at 17:03:35 and 17:04:27 (59–70 km/h, 37–43 mph).\n" +
-            "7. **17:05:40–17:07:31** · Turns off and creeps into a lot; the trip ends downtown at (36.1659, −115.1584).\n\n" +
-            "No collision rule fired for this vehicle, or anywhere in the fleet, in the last 30 days, so nothing in the data marks an impact on this trip. " +
-            "The trip has no driver either (`UnknownDriverId`): it shows where the vehicle went, not who was driving.\n\n" +
-            "**About the street names:** the GPS log is coordinates only. The names above are my reading of them against the street grid, " +
-            "not a lookup. Next I can match every point to a named road in Geotab's own road map.",
+            "Yes. Demo - 40 made one trip in that window: **16:43 to 17:07** local, 14.5 km (9.0 mi), from north Las Vegas into downtown, " +
+            "top speed 88 km/h (55 mph). I have its **" + RL.logRows + " timestamped GPS points**, 1 to 70 s apart, which is enough to rebuild the route " +
+            "and put a map link on any moment of it.\n\n" +
+            "Trips History replays the same route on its map; its list shows only the ends because the trip record itself keeps only where it stopped. " +
+            "What neither has is street names: the log is coordinates only. If the investigator wants something readable without a map, I'd look the streets up next.\n\n" +
+            "One detail for the record: the API works in UTC, so 4:40 pm on the 10th was 00:40 UTC on the 11th.",
         },
       ],
       choices: [
-        { label: "🗺️ Show me the route on a map", say: "Show me the route on a map.", next: "ep-roadlog-map" },
-        { label: "📍 Match every point to a real road", say: "Can you look up the actual street for each point instead of reading the coordinates?", next: "ep-roadlog-addresses" },
-        { label: "📄 Package it for the investigator", say: "Package this up so I can send it to the investigator.", next: "ep-roadlog-packet" },
+        { label: "🗺️ Show me the map", say: "Show me the route on a map.", next: "ep-roadlog-map" },
+        { label: "🛣️ Which streets was it on?", say: "The street names would help. They want something they can read without opening a map.", next: "ep-roadlog-addresses" },
+        { label: "📄 Give me something I can send", say: "Give me something I can send them.", next: "ep-roadlog-packet-gps" },
         { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
         { label: "↻ Restart", action: "restart" },
       ],
@@ -3462,15 +3430,13 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "The blue line joins 86 of the logged points, exactly as recorded (repeats while parked are left out). North Las Vegas is at the top and downtown at the bottom right. " +
-            "The orange stretch roughly marks the posted-speed exception (17:00:56–17:01:23): it joins the logged points from 17:00:58 to 17:01:24, the nearest ones the log has.\n\n" +
-            "Two cautions for anyone reading this as evidence. The line joins points with straight segments, so between two points it shows " +
-            "where the vehicle could have been, not where it was. And the grid behind the line is drawn for orientation; the coordinates are the record.",
+            "The blue line joins 86 of the logged points, exactly as recorded (repeats while parked are left out). North Las Vegas is at the top and downtown at the bottom right.\n\n" +
+            "Two cautions if this is read as evidence. Between two points the line is straight, so it shows where the vehicle could have been, not where it was. " +
+            "And the grid behind it is drawn for orientation; the coordinates are the record.",
         },
       ],
       choices: [
-        { label: "📍 Match every point to a real road", say: "Can you look up the actual street for each point instead of reading the coordinates?", next: "ep-roadlog-addresses" },
-        { label: "📄 Package it for the investigator", say: "Package this up so I can send it to the investigator.", next: "ep-roadlog-packet" },
+        { label: "↩︎ Back to the trip", say: "OK, back to the trip.", action: "resume" },
         { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
         { label: "↻ Restart", action: "restart" },
       ],
@@ -3478,13 +3444,13 @@ window.CONVERSATIONS = {
 
     "ep-roadlog-addresses": {
       id: "ep-roadlog-addresses",
-      title: "Road log · Match each point to a road",
+      title: "Road log · Which streets it was on",
       db: "demo_vegas",
       events: [
         {
           type: "assistant",
           text:
-            "MyGeotab has a reverse geocoder for exactly this, `GetAddresses`. I'll send it the 20 points that mark each stop, turn and limit change, in one batch.",
+            "MyGeotab has an address lookup, `GetAddresses`. I'll send it the points where the trip stops and turns.",
         },
         {
           type: "tool",
@@ -3512,8 +3478,7 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "Refused: the connector only runs the methods it registers, and the address lookup isn't one of them today. " +
-            "The Geotab data agent is the other route, so I'll ask it.",
+            "This connector doesn't offer that one. I'll ask the Geotab data agent instead.",
         },
         dataAgentTimeout({
           database: "demo_vegas",
@@ -3523,9 +3488,8 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "That timed out. The warehouse behind the agent has no address table, so asking for an \"address\" sends it hunting for one. " +
-            "What it does have is a road map, so I'll ask for the nearest named road for each logged point instead.\n\n" +
-            "The whole 24-minute trip in one call is too much for the 60-second limit, so I'll go a few minutes at a time.",
+            "Timed out: the agent's warehouse has no address table. It does have a road map, so I'll ask for the nearest named road at each point, " +
+            "a few minutes of the trip per question to stay inside its 60-second limit.",
         },
         dataAgent({
           database: "demo_vegas", heavy: true,
@@ -3622,23 +3586,116 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "The four calls returned 150 rows. That isn't a check against the 152 points from `LogRecord`: the warehouse is a separate copy of the log, " +
-            "and three of the calls keep only points with a named road nearby (within 100 m; 500 m in the third). " +
-            "Grouping consecutive points on the same road gives the trip road by road, in local time:\n\n" +
+            "Here's the route, road by road (local time):\n\n" +
             RL.roads.map(function (r, i) {
               return (i + 1) + ". **" + r.from + "–" + r.to + "** · " + r.road + " · " + r.points + " points, up to " + r.maxKmh + " km/h · " + r.distM + " from the road" +
                 (r.crossing ? " · includes 1 point at " + r.crossing.at + " nearest " + r.crossing.road + " (a crossing)" : "");
             }).join("\n") + "\n\n" +
-            "That fits the N Decatur Blvd and Rancho Dr reading and names the last leg: east on Alta Dr and W Bonneville Ave, ending in the lot off Las Vegas Premium Outlets Drive. " +
-            "The posted-speed exception (17:00:56–17:01:23) is on Rancho Dr where its name changes: its first points are nearest North Rancho Drive, its last (from 17:01:16) nearest South Rancho Drive.\n\n" +
-            "Read it as **the nearest named road, not proof of the road driven**. The distance is proximity, not confidence: it says how close the point is to that road, " +
-            "not that the vehicle was on it. Points in a parking lot match a street 60–90 m away, and at a junction or a name change two roads can be a few meters apart. " +
-            "The two crossings in the list are single points nearest a cross street; I kept them in the stretch they sit in, and they don't mark a turn.",
+            "These are **estimates, not records**: the nearest named road to each point, and the distance says how close, not that the vehicle was on it. " +
+            "That's why I've left the start unnamed: those points are in a parking lot 60–90 m from any street. " +
+            "The two crossings are single points nearest a cross street, not turns. (The four calls returned 150 rows; three of them drop points with no named road in range, " +
+            "so that count isn't checked against the " + RL.logRows + " GPS points.)\n\n" +
+            "Before you send this, want me to check whether any speeding or collision rule fired on the trip? The investigator will probably ask.",
         },
       ],
       choices: [
-        { label: "📄 Package it for the investigator", say: "Package this up for the investigator, with the roads and a map link on every key point.", next: "ep-roadlog-packet" },
-        { label: "🗺️ Show me the route on a map", say: "Show me the route on a map.", next: "ep-roadlog-map" },
+        { label: "🚦 Yes, check speeding and collisions", say: "Yes, check that first.", next: "ep-roadlog-checks" },
+        { label: "📄 Just write it up", say: "No need. Just write it up, and make it clear which parts are estimates.", next: "ep-roadlog-packet" },
+        { label: "🗺️ Show me the map", say: "Show me the route on a map.", next: "ep-roadlog-map" },
+        { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
+        { label: "↻ Restart", action: "restart" },
+      ],
+    },
+
+    "ep-roadlog-checks": {
+      id: "ep-roadlog-checks",
+      title: "Road log · Speed and collision checks",
+      db: "demo_vegas",
+      events: [
+        {
+          type: "assistant",
+          text:
+            "I'll check the posted limits along the route, any rule that fired during the trip, and the collision rules.",
+        },
+        {
+          type: "tool",
+          server: "geotab",
+          name: "GetPostedRoadSpeedsForDevice",
+          args: { database: "demo_vegas", deviceId: RL.deviceId, fromDate: "2026-12-11T00:50:00Z", toDate: "2026-12-11T01:00:00Z" },
+          summary: "4 limit changes · 45 → none on file → 35 → 25 mph",
+          result:
+            "// the whole trip comes back when the range falls inside it\n[\n" +
+            '  { "date": "2026-12-11T00:47:22.060Z", "maxSpeed": 72.42048, "isEstimate": false },  // 45 mph\n' +
+            '  { "date": "2026-12-11T00:59:31.060Z", "maxSpeed": -1,       "isEstimate": false },  // no limit on file\n' +
+            '  { "date": "2026-12-11T00:59:44.060Z", "maxSpeed": 56.32704, "isEstimate": false },  // 35 mph\n' +
+            '  { "date": "2026-12-11T01:02:54.060Z", "maxSpeed": 40.2336,  "isEstimate": false }   // 25 mph\n]',
+        },
+        {
+          type: "tool",
+          server: "geotab",
+          name: "Get",
+          args: {
+            database: "demo_vegas", typeName: "ExceptionEvent",
+            search: { deviceSearch: { id: RL.deviceId }, fromDate: RL.trip.start, toDate: "2026-12-11T01:07:32Z" },
+            propertySelector: { fields: ["rule", "activeFrom", "activeTo", "distance", "duration"] },
+          },
+          summary: "5 speeding events on this trip · 1 against the posted limit",
+          result:
+            "[\n" +
+            '  { "rule": { "id": "RuleGpsSpeedingWindowId" }, "activeFrom": "…00:59:44.060Z", "duration": "00:00:16.96" },\n' +
+            '  { "rule": { "id": "RuleGpsSpeedingWindowId" }, "activeFrom": "…01:00:33.258Z", "duration": "00:01:12.43" },\n' +
+            '  { "rule": { "id": "RulePostedSpeedingId" },    "activeFrom": "…01:00:56.286Z", "activeTo": "…01:01:23.188Z", "distance": 0.588 },\n' +
+            '  { "rule": { "id": "RuleGpsSpeedingWindowId" }, "activeFrom": "…01:03:34.765Z", "duration": "00:00:13.32" },\n' +
+            '  { "rule": { "id": "RuleGpsSpeedingWindowId" }, "activeFrom": "…01:04:26.765Z", "duration": "00:00:12.18" },\n' +
+            '  { "rule": { "id": "aDm8jJ7rv1EeTx7Gjq3wTiw" }, "activeFrom": "2026-11-18T19:01:08Z", "duration": "23.06:23:49" }\n' +
+            "]\n// the last one is a custom rule open since 18 Nov: it spans weeks, not this trip",
+        },
+        {
+          type: "tool",
+          server: "geotab",
+          name: "ExecuteMultiCall",
+          args: {
+            database: "demo_vegas",
+            calls: [
+              { method: "Get", params: { typeName: "ExceptionEvent", search: { ruleSearch: { id: "RuleAccidentId" }, fromDate: "2026-11-12T00:00:00Z", toDate: "2026-12-12T23:59:59Z" } } },
+              { method: "Get", params: { typeName: "ExceptionEvent", search: { ruleSearch: { id: "RuleEnhancedMajorCollisionId" }, fromDate: "2026-11-12T00:00:00Z", toDate: "2026-12-12T23:59:59Z" } } },
+              { method: "Get", params: { typeName: "ExceptionEvent", search: { ruleSearch: { id: "RuleEnhancedMinorCollisionId" }, fromDate: "2026-11-12T00:00:00Z", toDate: "2026-12-12T23:59:59Z" } } },
+            ],
+          },
+          summary: "0 collision detections anywhere in the fleet, last 30 days",
+          result: '{ "result": [ [], [], [] ] }',
+        },
+        {
+          type: "assistant",
+          text:
+            "One rule fired on the trip: a **posted-speed exception, 17:00:56–17:01:23**, at 77–79 km/h (48–49 mph) where 35 mph is posted, " +
+            "on Rancho Dr where it changes from North to South. Four short GPS-speeding windows also fired (16:59:44, 17:00:33, 17:03:35, 17:04:27). " +
+            "Top speeds of 54–55 mph on the 45 mph stretches of Decatur and Rancho didn't trigger the posted-speed rule.\n\n" +
+            "No collision rule fired, for this vehicle or anywhere in the fleet in the last 30 days, so nothing in the data marks an impact. " +
+            "And no driver is assigned to the trip (`UnknownDriverId`): it shows where the vehicle went, not who drove it.",
+        },
+        {
+          type: "chart",
+          title: "Top speed on each stretch · mph (posted limit in brackets)",
+          bars: bars(RL.stretches, "label", "mph"),
+        },
+      ],
+      choices: [
+        { label: "📄 Now write it up", say: "Good. Now write it up, and make it clear which parts are estimates.", next: "ep-roadlog-packet-full" },
+        { label: "🗺️ Show me the map", say: "Show me the route on a map.", next: "ep-roadlog-map" },
+        { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
+        { label: "↻ Restart", action: "restart" },
+      ],
+    },
+
+    "ep-roadlog-packet-gps": {
+      id: "ep-roadlog-packet-gps",
+      title: "Road log · Summary from the GPS log",
+      db: "demo_vegas",
+      events: roadLogPacket("gps"),
+      choices: [
+        { label: "🛣️ Add the street names", say: "Can you add the street names?", next: "ep-roadlog-addresses" },
+        { label: "🗺️ Show me the map", say: "Show me the route on a map.", next: "ep-roadlog-map" },
         { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
         { label: "↻ Restart", action: "restart" },
       ],
@@ -3646,49 +3703,24 @@ window.CONVERSATIONS = {
 
     "ep-roadlog-packet": {
       id: "ep-roadlog-packet",
+      title: "Road log · Summary with streets",
+      db: "demo_vegas",
+      events: roadLogPacket("streets"),
+      choices: [
+        { label: "🚦 Check speeding and collisions first", say: "Actually, check speeding and collisions before I send it.", next: "ep-roadlog-checks" },
+        { label: "🗺️ Show me the map", say: "Show me the route on a map.", next: "ep-roadlog-map" },
+        { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
+        { label: "↻ Restart", action: "restart" },
+      ],
+    },
+
+    "ep-roadlog-packet-full": {
+      id: "ep-roadlog-packet-full",
       title: "Road log · Investigator packet",
       db: "demo_vegas",
-      events: [
-        {
-          type: "chart",
-          title: "Top speed on each stretch · mph (posted limit in brackets)",
-          bars: bars(RL.stretches, "label", "mph"),
-        },
-        {
-          type: "assistant",
-          text:
-            "Here's a summary you can attach to your reply, followed by the key points with a map link on each.\n\n" +
-            "**Vehicle trip record: Demo - 40, Thursday 10 Dec 2026**\n\n" +
-            "- **Source:** MyGeotab database demo_vegas, device b28, read through the Geotab MCP connector on 12 Dec 2026.\n" +
-            "- **Trip:** 16:43:45–17:07:31 PST (00:43:45–01:07:31 UTC on 11 Dec), 14.5 km (9.0 mi), top speed 88 km/h (55 mph).\n" +
-            "- **Route:** 152 GPS points in the log. The key points are listed below; all 152 are in MyGeotab's Log Data export for the same window (see the last line).\n" +
-            "- **Speed rules:** one posted-speed exception, 17:00:56–17:01:23, 48–49 mph where 35 is posted, and four short GPS-speeding windows. " +
-            "Top speeds of 54–55 mph on the 45 mph stretches didn't trigger the posted-speed rule.\n" +
-            "- **Collision detection:** no accident or collision rule fired.\n" +
-            "- **Limits of this data:** raw GPS, not snapped to roads. Points are 1 to 70 s apart, so positions between them are interpolated. " +
-            "No driver is identified on the trip. Each point's street is the nearest named road in Geotab's road map, with its distance to that road. That's proximity, not proof of the road driven (points in parking lots sit 60–90 m from a road); the map links let anyone check it.\n\n" +
-            "Before you send it, also export the same window from MyGeotab's Log Data report. That export is the official record; this summary is the readable version of it.",
-        },
-        {
-          type: "assistant",
-          text:
-            "**Key points** (local time · logged speed · coordinates, each a map link)\n\n" +
-            roadLogKeyPoints([
-              "start, in a lot west of N Decatur Blvd",
-              "stopped 64 s on N Decatur Blvd at Ann Rd",
-              "stopped 95 s on N Decatur Blvd, then onto N Rancho Dr",
-              "N Rancho Dr, trip top speed, 55 mph in a 45",
-              "N Rancho Dr, posted limit drops to 35 mph",
-              "N Rancho Dr, inside the posted-speed exception (17:00:56–17:01:23)",
-              "S Rancho Dr, end of the exception stretch",
-              "stopped 53 s on S Rancho Dr, then east on Alta Dr",
-              "trip ends in the lot off Las Vegas Premium Outlets Dr",
-            ]),
-        },
-        { type: "endcard", lines: ["Geotab MCP Connector", "Trips History lists the two ends. The GPS log has the roads between them."] },
-      ],
+      events: roadLogPacket("full"),
       choices: [
-        { label: "🗺️ Show me the route on a map", say: "Show me the route on a map.", next: "ep-roadlog-map" },
+        { label: "🗺️ Show me the map", say: "Show me the route on a map.", next: "ep-roadlog-map" },
         { label: "🛣️ Check posted limits on another vehicle", say: "A driver is disputing a speeding flag on Demo - 01. Pull the posted road speed along its actual route so we can coach on facts, not memory.", next: "ep10-postedspeed" },
         { label: "↩︎ Ask something else", say: "Let me try something else.", next: "hub" },
         { label: "↻ Restart", action: "restart" },

@@ -655,7 +655,7 @@ window.SAMPLE_DATA = {
     // road are grouped here; distM is the point-to-road distance range, the
     // confidence of the match (parking-lot points sit 60-90 m off a road).
     roads: [
-      { from: "16:43:45", to: "16:45:47", road: "(in a lot: no named road within 100 m, then Drifting Creek Ave)", points: 15, maxKmh: 31, distM: "60–89 m" },
+      { from: "16:43:45", to: "16:45:47", road: "In a parking lot (left unnamed)", points: 15, maxKmh: 31, distM: "60–89 m" },
       { from: "16:45:53", to: "16:55:41", road: "North Decatur Boulevard", points: 51, maxKmh: 87, distM: "0.2–87 m" },
       { from: "16:55:44", to: "17:01:10", road: "North Rancho Drive", points: 31, maxKmh: 88, distM: "0.8–8 m", crossing: { at: "16:57:30", road: "Smoke Ranch Road" } },
       { from: "17:01:16", to: "17:02:54", road: "South Rancho Drive", points: 10, maxKmh: 79, distM: "3–8 m" },
