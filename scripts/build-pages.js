@@ -10,7 +10,8 @@
  * "Play this in the simulator" link back into the app (?n=<node id>).
  *
  * The output is machine-written from the graph, like docs/CONVERSATION-MAP.md's
- * node table: never edit scenarios/*.html by hand.
+ * node table: never edit scenarios/*.html by hand. Pages of renamed or removed
+ * nodes are kept as redirect stubs (see MOVED below), never deleted.
  *
  *   node scripts/build-pages.js           regenerate scenarios/ and sitemap.xml
  *   node scripts/build-pages.js --check   exit 1 if they are stale (CI)
@@ -221,7 +222,9 @@ function renderEvent(ev) {
     case "endcard":
       return '<div class="endcard">' + (ev.lines || []).map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") + "</div>\n";
     default:
-      return "";
+      // a new event type must be taught here too, or its content would silently
+      // vanish from the static pages (check-graph.js gates the same list)
+      throw new Error("build-pages: no static rendering for event type '" + ev.type + "' — add a case to renderEvent()");
   }
 }
 
@@ -409,6 +412,33 @@ function buildSitemap() {
   );
 }
 
+/* -------------------------------------------------------- retired pages */
+// A page's URL is its node id, and search engines remember URLs. When a node is
+// renamed or removed, its old page is not deleted: it becomes a small redirect
+// stub (noindex, left out of the sitemap) so the old link keeps working.
+// For a rename, map the old id to the new one here so the stub points at the
+// new page instead of the index:
+var MOVED = {
+  // "old-node-id": "new-node-id",
+};
+function buildStub(oldId) {
+  var target = MOVED[oldId] && hasPage[MOVED[oldId]] && MOVED[oldId] !== "hub" ? pageFile(MOVED[oldId]) : "./";
+  var abs = SITE + "scenarios/" + (target === "./" ? "" : target);
+  return (
+    "<!DOCTYPE html>\n" +
+    '<html lang="en">\n<head>\n' +
+    '<meta charset="UTF-8">\n' +
+    "<!-- build-pages: retired page for node '" + oldId + "' -->\n" +
+    "<title>Moved — Geotab MCP simulator</title>\n" +
+    '<meta name="robots" content="noindex, follow">\n' +
+    '<link rel="canonical" href="' + abs + '">\n' +
+    '<meta http-equiv="refresh" content="0; url=' + target + '">\n' +
+    "</head>\n<body>\n" +
+    '<p>This question has moved. <a href="' + target + '">Continue to the Geotab MCP simulator questions</a>.</p>\n' +
+    "</body>\n</html>\n"
+  );
+}
+
 /* ------------------------------------------------------------------ write */
 // the hub is "pick a question" — its page would duplicate the index
 var files = {};
@@ -420,6 +450,17 @@ Object.keys(files).forEach(function (f) {
   files[f] = files[f].replace(/href="hub\.html"/g, 'href="./"');
 });
 
+// any page already on disk that the graph no longer produces → redirect stub
+if (fs.existsSync(OUT_DIR)) {
+  fs.readdirSync(OUT_DIR).forEach(function (name) {
+    var f = path.join(OUT_DIR, name);
+    if (/\.html$/.test(name) && !files[f]) files[f] = buildStub(name.replace(/\.html$/, ""));
+  });
+}
+Object.keys(MOVED).forEach(function (oldId) {
+  if (!hasPage[MOVED[oldId]]) console.warn("[build-pages] MOVED['" + oldId + "'] → '" + MOVED[oldId] + "' has no page; its stub points at the index.");
+});
+
 var stale = [];
 var generated = {};
 Object.keys(files).forEach(function (f) {
@@ -427,13 +468,6 @@ Object.keys(files).forEach(function (f) {
   var cur = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : null;
   if (cur !== files[f]) stale.push(path.relative(ROOT, f));
 });
-// pages for nodes that no longer exist
-if (fs.existsSync(OUT_DIR)) {
-  fs.readdirSync(OUT_DIR).forEach(function (name) {
-    var f = path.join(OUT_DIR, name);
-    if (/\.html$/.test(name) && !generated[f]) stale.push(path.relative(ROOT, f) + " (orphan)");
-  });
-}
 
 if (CHECK) {
   if (stale.length) {
@@ -445,9 +479,5 @@ if (CHECK) {
 }
 
 if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR);
-fs.readdirSync(OUT_DIR).forEach(function (name) {
-  var f = path.join(OUT_DIR, name);
-  if (/\.html$/.test(name) && !generated[f]) fs.unlinkSync(f);
-});
 Object.keys(files).forEach(function (f) { fs.writeFileSync(f, files[f]); });
 console.log("[build-pages] wrote " + (Object.keys(files).length - 1) + " pages and sitemap.xml (" + stale.length + " changed).");
