@@ -292,6 +292,20 @@ function rlStreet(kind, a, b, label, lx, ly, rot) {
   if (label) { r.label = label; r.labelX = lx; r.labelY = ly; if (rot) r.labelRotate = rot; }
   return r;
 }
+// Key points of the trip as a markdown list: local time, speed, a map link on
+// the logged coordinates, and a note. `notes` follows RL_KEY order (overlays
+// pass translated notes). Las Vegas local time = UTC-8.
+var RL_KEY = ["00:43:45", "00:48:15", "00:53:59", "00:56:35", "00:59:44", "01:00:58", "01:01:24", "01:01:58", "01:07:31"];
+function roadLogKeyPoints(notes) {
+  return RL_KEY.map(function (t, i) {
+    var p = RL.points.filter(function (q) { return q[0] === t; })[0];
+    if (!p) return "";
+    var hh = (Number(t.slice(0, 2)) + 16) % 24; // UTC-8, written without the day change
+    var ll = p[1] + "," + p[2];
+    return "- **" + hh + t.slice(2) + "** · " + p[3] + " km/h · [" + p[1] + ", " + p[2] + "](https://www.google.com/maps?q=" + ll + ") · " + (notes[i] || "");
+  }).join("\n");
+}
+if (typeof window !== "undefined") window.roadLogKeyPoints = roadLogKeyPoints;
 function roadLogMap() {
   var N = RL_BOX.top, S = RL_BOX.bottom, W = RL_BOX.left, E = RL_BOX.right;
   var start = RL.points[0] || [0, 0, 0], end = RL.points[RL.points.length - 1] || [0, 0, 0];
@@ -3528,17 +3542,33 @@ window.CONVERSATIONS = {
         {
           type: "assistant",
           text:
-            "Here's a summary you can attach to your reply. The full point-by-point table goes with it as a CSV.\n\n" +
+            "Here's a summary you can attach to your reply, followed by the key points with a map link on each.\n\n" +
             "**Vehicle trip record: Demo - 40, Thursday 10 Dec 2026**\n\n" +
             "- **Source:** MyGeotab database demo_vegas, device b28, read through the Geotab MCP connector on 12 Dec 2026.\n" +
             "- **Trip:** 16:43:45–17:07:31 PST (00:43:45–01:07:31 UTC on 11 Dec), 14.5 km (9.0 mi), top speed 88 km/h (55 mph).\n" +
-            "- **Route:** 152 GPS points. The CSV has one row per point: time in UTC and local, latitude, longitude, speed, the posted limit there, and a map link.\n" +
+            "- **Route:** 152 GPS points in the log. The key points are listed below; I can write all 152 out as a CSV with the same columns (time in UTC and local, latitude, longitude, speed, posted limit, map link).\n" +
             "- **Speed rules:** one posted-speed exception, 17:00:56–17:01:23, 48–49 mph where 35 is posted, and four short GPS-speeding windows. " +
             "Top speeds of 54–55 mph on the 45 mph stretches didn't trigger the posted-speed rule.\n" +
             "- **Collision detection:** no accident or collision rule fired.\n" +
             "- **Limits of this data:** raw GPS, not snapped to roads. Points are 1 to 70 s apart, so positions between them are interpolated. " +
             "No driver is identified on the trip. Street names in the summary are a reading of the coordinates; the map links are how to verify them.\n\n" +
             "Before you send it, also export the same window from MyGeotab's Log Data report. That export is the official record; this summary is the readable version of it.",
+        },
+        {
+          type: "assistant",
+          text:
+            "**Key points** (local time · logged speed · coordinates, each a map link)\n\n" +
+            roadLogKeyPoints([
+              "start, pulling out of a lot west of Decatur",
+              "stopped 64 s at Ann Rd",
+              "stopped 95 s where the route leaves Decatur",
+              "trip top speed, 55 mph in a 45",
+              "posted limit drops to 35 mph",
+              "inside the posted-speed exception (17:00:56–17:01:23)",
+              "end of the exception stretch",
+              "stopped 53 s, turning east into downtown",
+              "trip ends",
+            ]),
         },
         { type: "endcard", lines: ["Geotab MCP Connector", "Trips History shows the two ends. The GPS log has the road between them."] },
       ],

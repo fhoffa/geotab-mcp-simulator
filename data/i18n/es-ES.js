@@ -550,10 +550,21 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "ep-roadlog-packet": {
-    h: "fac21019",
+    h: "ae044a42",
     events: [
       null,
-      { text: "Aquí tienes un resumen para adjuntar a tu respuesta. La tabla completa, punto por punto, va con él como CSV.\n\n**Registro del viaje del vehículo: Demo - 40, jueves 10 de dic. de 2026**\n\n- **Fuente:** base de datos de MyGeotab demo_vegas, dispositivo b28, leída con el conector MCP de Geotab el 12 de dic. de 2026.\n- **Viaje:** 16:43:45–17:07:31 PST (00:43:45–01:07:31 UTC del 11 de dic.), 14,5 km (9,0 mi), velocidad máxima de 88 km/h (55 mph).\n- **Ruta:** 152 puntos GPS. El CSV tiene una fila por punto: hora en UTC y local, latitud, longitud, velocidad, el límite señalizado en ese lugar y un enlace al mapa.\n- **Reglas de velocidad:** una excepción por límite señalizado, 17:00:56–17:01:23, a 48–49 mph donde el límite es 35, y cuatro ventanas cortas de exceso de velocidad por GPS. Las máximas de 54–55 mph en los tramos de 45 mph no dispararon la regla de límite señalizado.\n- **Detección de colisiones:** no se disparó ninguna regla de accidente ni de colisión.\n- **Límites de estos datos:** GPS sin procesar, sin ajustar a las calles. Hay de 1 a 70 s entre puntos, así que las posiciones intermedias son interpoladas. El viaje no identifica al conductor. Los nombres de calles del resumen son una lectura de las coordenadas; los enlaces al mapa son la forma de verificarlos.\n\nAntes de enviarlo, exporta también la misma ventana desde el informe Log Data de MyGeotab. Esa exportación es el registro oficial; este resumen es su versión legible." },
+      { text: "Aquí tienes un resumen para adjuntar a tu respuesta, seguido de los puntos clave con un enlace al mapa en cada uno.\n\n**Registro del viaje del vehículo: Demo - 40, jueves 10 de dic. de 2026**\n\n- **Fuente:** base de datos de MyGeotab demo_vegas, dispositivo b28, leída con el conector MCP de Geotab el 12 de dic. de 2026.\n- **Viaje:** 16:43:45–17:07:31 PST (00:43:45–01:07:31 UTC del 11 de dic.), 14,5 km (9,0 mi), velocidad máxima de 88 km/h (55 mph).\n- **Ruta:** 152 puntos GPS en el registro. Los puntos clave están abajo; puedo escribir los 152 en un CSV con las mismas columnas (hora en UTC y local, latitud, longitud, velocidad, límite señalizado, enlace al mapa).\n- **Reglas de velocidad:** una excepción por límite señalizado, 17:00:56–17:01:23, a 48–49 mph donde el límite es 35, y cuatro ventanas cortas de exceso de velocidad por GPS. Las máximas de 54–55 mph en los tramos de 45 mph no dispararon la regla de límite señalizado.\n- **Detección de colisiones:** no se disparó ninguna regla de accidente ni de colisión.\n- **Límites de estos datos:** GPS sin procesar, sin ajustar a las calles. Hay de 1 a 70 s entre puntos, así que las posiciones intermedias son interpoladas. El viaje no identifica al conductor. Los nombres de calles del resumen son una lectura de las coordenadas; los enlaces al mapa son la forma de verificarlos.\n\nAntes de enviarlo, exporta también la misma ventana desde el informe Log Data de MyGeotab. Esa exportación es el registro oficial; este resumen es su versión legible." },
+      { text: "**Puntos clave** (hora local · velocidad registrada · coordenadas, cada una con enlace al mapa)\n\n" + window.roadLogKeyPoints([
+        "inicio, saliendo de un aparcamiento al oeste de Decatur",
+        "detenido 64 s en Ann Rd",
+        "detenido 95 s donde la ruta deja Decatur",
+        "velocidad máxima del viaje, 55 mph con límite de 45",
+        "el límite señalizado baja a 35 mph",
+        "dentro de la excepción por límite señalizado (17:00:56–17:01:23)",
+        "fin del tramo de la excepción",
+        "detenido 53 s, girando hacia el este, al centro",
+        "fin del viaje",
+      ]) },
     ],
   },
   "ep12-investigate": {
