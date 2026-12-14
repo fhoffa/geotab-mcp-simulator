@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hold on — fault and status rows don&#39;t include GPS coordinates? How… — Geotab MCP simulator</title>
+<meta name="description" content="Sharp catch — FaultData and StatusData carry no coordinates. In Geotab&#39;s model, location lives in LogRecord; a fault only knows its device and timestamp.…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-enrichment.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Hold on — fault and status rows don&#39;t include GPS coordinates? How… — Geotab MCP simulator">
+<meta property="og:description" content="Sharp catch — FaultData and StatusData carry no coordinates. In Geotab&#39;s model, location lives in LogRecord; a fault only knows its device and timestamp.…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-enrichment.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Hold on — fault and status rows don't include GPS coordinates? How would I put faults on a map?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-enrichment.html","description":"Sharp catch — FaultData and StatusData carry no coordinates. In Geotab's model, location lives in LogRecord; a fault only knows its device and timestamp.…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Hold on — fault and status rows don't include GPS…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-enrichment.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Hold on — fault and status rows don&#39;t include GPS coordinates? How would I put faults on a map?</h1>
+<p class="also">Also asked as: “Can I put faults on a map? I don&#39;t remember fault rows having coordinates.”</p>
+<p><a class="cta" href="../?n=warehouse-enrichment">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>motherduck.query_rw</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Sharp catch — <strong><code>FaultData</code> and <code>StatusData</code> carry no coordinates</strong>. In Geotab&#39;s model, location lives in <code>LogRecord</code>; a fault only knows its device and timestamp. The API Adapter dedicates <strong>two entire background services</strong> to interpolating lat/lon/speed/bearing from surrounding LogRecords into fault and status rows.</p>
+<p>In a columnar warehouse that&#39;s one query. DuckDB&#39;s <strong><code>ASOF JOIN</code></strong> takes, for each fault, the nearest GPS ping at-or-before the fault&#39;s timestamp, per device:</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>motherduck.query_rw</code> — every fault located in one query</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;sql&quot;: &quot;CREATE OR REPLACE TABLE gold.fault_locations AS SELECT f.*, g.latitude AS lat, g.longitude AS lon, g.speed_kmh AS speed_at_fault, date_diff(&#39;second&#39;, g.gps_datetime_utc, f.fault_datetime_utc) AS gps_gap_s FROM silver.fault_data f ASOF JOIN silver.planet_gps_pings g ON f.DeviceId = g.DeviceId AND g.gps_datetime_utc &lt;= f.fault_datetime_utc;&quot;
+}</pre>
+<p>Result</p>
+<pre>gold.fault_locations: 4,912 faults · 100% matched · median gap to nearest ping 2 s · p95 23 s</pre>
+</details>
+<div class="assistant">
+<p>All <strong>4,912 faults picked up coordinates</strong>, and the gap distribution says the match is honest: median 2 seconds from the nearest ping, p95 23 seconds. (The skill validated this exact pattern live at <strong>822,203 events, 100% matched</strong> — it holds at scale.)</p>
+<p>One trap, and it&#39;s the same late-data lesson trips taught: <strong>GPS arrives late too</strong>. A fault logged 30 seconds ago may not have its bracketing pings in silver yet, so the join would grab a ping minutes stale. Either <strong>only enrich events older than a small buffer</strong>, or simply <strong>rebuild this mart on every refresh</strong> — at this size the rebuild is cheap, so that&#39;s what we schedule.</p>
+</div>
+<div class="warehouse"><p><strong>MotherDuck</strong> — An ASOF JOIN gives every fault the nearest prior GPS ping — location, speed and an honesty metric (the gap) in one pass.</p>
+<dl><dt>Faults located</dt><dd>4,912 · 100%</dd><dt>Median gap</dt><dd>2 s</dd><dt>p95 gap</dt><dd>23 s</dd><dt>Method</dt><dd>ASOF JOIN</dd></dl>
+<p class="note">The adapter needs two dedicated interpolation services for this; the warehouse does it in one query. This is the clearest &#39;why a warehouse&#39; moment in the whole build.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="warehouse-answers.html">Show what new fleet questions this warehouse can answer now.</a></li>
+<li><a href="warehouse-quality.html">Now add quality checks, freshness checks and gap detection so I can trust this warehouse.</a></li>
+<li><a href="warehouse-operational.html">Go back to the operational mirror view.</a></li>
+<li><a href="./">Take me back to the main simulator.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

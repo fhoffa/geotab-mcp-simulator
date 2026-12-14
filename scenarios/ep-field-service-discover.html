@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How are today&#39;s field jobs looking? Anything in my inbox I need to… — Geotab MCP simulator</title>
+<meta name="description" content="I&#39;ll check the job board and your dispatch email.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-field-service-discover.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="How are today&#39;s field jobs looking? Anything in my inbox I need to… — Geotab MCP simulator">
+<meta property="og:description" content="I&#39;ll check the job board and your dispatch email.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-field-service-discover.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"How are today's field jobs looking? Anything in my inbox I need to deal with before I sign off?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-field-service-discover.html","description":"I'll check the job board and your dispatch email.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"How are today's field jobs looking? Anything in my inbox I…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-field-service-discover.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>How are today&#39;s field jobs looking? Anything in my inbox I need to deal with before I sign off?</h1>
+<p><a class="cta" href="../?n=ep-field-service-discover">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>servicetitan.list_jobs</code>, <code>gmail.search_threads</code>, <code>gmail.get_thread</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>I&#39;ll check the job board and your dispatch email.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>servicetitan.list_jobs</code> — 10 complete · 2 in progress</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;date&quot;: &quot;today&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;complete&quot;: 10,
+  &quot;inProgress&quot;: 2
+}</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>gmail.search_threads</code> — 1 unresolved afternoon handoff</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;scope&quot;: &quot;recent dispatch mail&quot;
+}</pre>
+<p>Result</p>
+<pre>[
+  {
+    &quot;threadId&quot;: &quot;handoff-42&quot;,
+    &quot;subject&quot;: &quot;Afternoon handoff — can you check Unit 42?&quot;,
+    &quot;replied&quot;: false
+  }
+]</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>gmail.get_thread</code> — Unit 42 timing + inspection still need verification</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;thread_id&quot;: &quot;handoff-42&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;from&quot;: &quot;Dispatch&quot;,
+  &quot;subject&quot;: &quot;Afternoon handoff — can you check Unit 42?&quot;,
+  &quot;body&quot;: &quot;ST-1042 is marked complete, but the technician told us they were still wrapping up. Unit 42’s morning inspection checklist is blank, too. Can you verify both before we close the handoff?&quot;,
+  &quot;resolvedReply&quot;: false
+}</pre>
+</details>
+<div class="assistant">
+<p><strong>ServiceTitan</strong> shows 10 jobs marked complete and 2 still in progress.</p>
+<p>In <strong>Gmail</strong>, I found a note from Dispatch: <strong>“Afternoon handoff — can you check Unit 42?”</strong> They say the tech was still wrapping up even though ST-1042 was marked complete. They also say the morning inspection checklist is blank. I don&#39;t see a reply yet. Want me to check what Geotab shows?</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-field-service-check.html">Check both. While you&#39;re there, see whether the clock-in and fuel charge line up.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

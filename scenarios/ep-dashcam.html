@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Now pull the dashcam clip for that segment so I can see what actually… — Geotab MCP simulator</title>
+<meta name="description" content="SearchMedia is a real, live tool, but this demo database has no dashcam hardware enrolled, so it genuinely comes back empty (Spain&#39;s demo DB returns a…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-dashcam.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Now pull the dashcam clip for that segment so I can see what actually… — Geotab MCP simulator">
+<meta property="og:description" content="SearchMedia is a real, live tool, but this demo database has no dashcam hardware enrolled, so it genuinely comes back empty (Spain&#39;s demo DB returns a…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-dashcam.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Now pull the dashcam clip for that segment so I can see what actually happened.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-dashcam.html","description":"SearchMedia is a real, live tool, but this demo database has no dashcam hardware enrolled, so it genuinely comes back empty (Spain's demo DB returns a…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Now pull the dashcam clip for that segment so I can see…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-dashcam.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Now pull the dashcam clip for that segment so I can see what actually happened.</h1>
+<p><a class="cta" href="../?n=ep-dashcam">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.SearchMedia</code></p>
+<h2>How the assistant answers</h2>
+<details class="tool">
+<summary>Tool call: <code>geotab.SearchMedia</code> — no media records found</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;deviceId&quot;: &quot;b1 (Demo - 01)&quot;,
+  &quot;fromDate&quot;: &quot;18 Jun 00:00&quot;,
+  &quot;toDate&quot;: &quot;18 Jun 23:59&quot;,
+  &quot;mediaType&quot;: &quot;Video&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: []
+}</pre>
+</details>
+<div class="assistant">
+<p>SearchMedia is a real, live tool, but this demo database has no dashcam hardware enrolled, so it genuinely comes back empty (Spain&#39;s demo DB returns a server error for the same call). I&#39;m not going to fake a result for a tool that just told us no.</p>
+<p>What I can show you is what this review looks like once camera media is connected — flagged clearly below as a reconstruction, not a capture.</p>
+</div>
+<figure class="media"><figcaption>Forward dashcam, Demo - 01 — hard-braking event (illustrative; generation prompt in media/README.md).</figcaption></figure>
+<div class="assistant">
+<p>Once footage like this is actually wired up, the ask doesn&#39;t change much — <em>&quot;pull the clip for that speeding flag on Demo - 01&quot;</em> — but I&#39;d be able to hand you the moment itself, not just the telemetry. Pair it with the posted-speed check: the road tells you the limit, the clip tells you what the driver saw.</p>
+</div>
+<div class="endcard"><p>Geotab MCP Connector</p><p>Same connector, once camera media is enrolled — today it&#39;s honest about not having any.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep2-action.html">Set up that posted-speed alert across the fleet regardless.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

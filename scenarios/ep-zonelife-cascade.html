@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What happens if I delete the zone before the rule — does it error, or… — Geotab MCP simulator</title>
+<meta name="description" content="Good question — I recommended rule-then-zone as the safe default, but let&#39;s actually test the reverse: a second disposable pair, then remove the zone…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-cascade.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="What happens if I delete the zone before the rule — does it error, or… — Geotab MCP simulator">
+<meta property="og:description" content="Good question — I recommended rule-then-zone as the safe default, but let&#39;s actually test the reverse: a second disposable pair, then remove the zone…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-cascade.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"What happens if I delete the zone before the rule — does it error, or does the rule get orphaned?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-cascade.html","description":"Good question — I recommended rule-then-zone as the safe default, but let's actually test the reverse: a second disposable pair, then remove the zone…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"What happens if I delete the zone before the rule — does it…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-cascade.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>What happens if I delete the zone before the rule — does it error, or does the rule get orphaned?</h1>
+<p><a class="cta" href="../?n=ep-zonelife-cascade">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Add</code>, <code>geotab.Remove</code>, <code>geotab.Get</code>, <code>geotab.GetCountOf</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Good question — I recommended rule-then-zone as the safe default, but let&#39;s actually test the reverse: a second disposable pair, then remove the zone while the rule still references it.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — second test zone created</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Zone&quot;,
+  &quot;entity&quot;: {
+    &quot;name&quot;: &quot;ZTEST-ORDERCHECK-2026-07-20&quot;,
+    &quot;points&quot;: [
+      {
+        &quot;x&quot;: -115.145,
+        &quot;y&quot;: 36.175
+      },
+      {
+        &quot;x&quot;: -115.144,
+        &quot;y&quot;: 36.175
+      },
+      {
+        &quot;x&quot;: -115.144,
+        &quot;y&quot;: 36.174
+      },
+      {
+        &quot;x&quot;: -115.145,
+        &quot;y&quot;: 36.174
+      },
+      {
+        &quot;x&quot;: -115.145,
+        &quot;y&quot;: 36.175
+      }
+    ]
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: &quot;Zoneb…ordercheck&quot;
+}</pre>
+</details>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — second test rule created, tied to the zone</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Rule&quot;,
+  &quot;entity&quot;: {
+    &quot;name&quot;: &quot;RTEST-ORDERCHECK-2026-07-20&quot;,
+    &quot;baseType&quot;: &quot;ZoneStop&quot;,
+    &quot;groups&quot;: [
+      {
+        &quot;id&quot;: &quot;GroupCompanyId&quot;
+      }
+    ],
+    &quot;condition&quot;: {
+      &quot;conditionType&quot;: &quot;ZoneStop&quot;,
+      &quot;zone&quot;: {
+        &quot;id&quot;: &quot;Zoneb…ordercheck&quot;
+      }
+    }
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: &quot;Ruleb…ordercheck&quot;
+}</pre>
+</details>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Remove</code> — removed the zone while the rule still referenced it — no error</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Zone&quot;,
+  &quot;entity&quot;: {
+    &quot;id&quot;: &quot;Zoneb…ordercheck&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{}</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — empty — the rule is gone too</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Rule&quot;,
+  &quot;search&quot;: {
+    &quot;id&quot;: &quot;Ruleb…ordercheck&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>[]</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetCountOf</code> — back to 17 — not just hidden, actually gone</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Rule&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: 17
+}</pre>
+</details>
+<div class="assistant">
+<p>No referential-integrity error, and the rule didn&#39;t get orphaned — it cascade-deleted along with the zone it depended on. Rule count went straight back to the 17-rule baseline without me ever calling <code>Remove(Rule)</code> on it directly.</p>
+<p>Useful to know, but I still wouldn&#39;t script around it: cascade behavior like this isn&#39;t documented, and there&#39;s no guarantee every rule <code>baseType</code>/<code>conditionType</code> combination behaves the same way. Delete the rule explicitly before the zone in anything you automate — it&#39;s the assumption that stays correct even if this particular cascade doesn&#39;t.</p>
+</div>
+<div class="confirm"><p><strong>Changes applied</strong></p>
+<ul><li>Confirmed: removing a referenced zone does not error, even with a dependent rule still attached</li><li>The dependent ZoneStop rule cascade-deleted along with its zone (Get + count both confirm)</li><li>Counts back to baseline after both orderings — no orphans in either test</li></ul></div>
+<div class="endcard"><p>Geotab MCP Connector</p><p>Verified, not assumed — the delete path actually deletes.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

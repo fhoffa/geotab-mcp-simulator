@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Set up an idling alert for anything over 10 minutes and route it to a… — Geotab MCP simulator</title>
+<meta name="description" content="Creating the idling rule first — threshold at 10 minutes.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-ops-idle-alert.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Set up an idling alert for anything over 10 minutes and route it to a… — Geotab MCP simulator">
+<meta property="og:description" content="Creating the idling rule first — threshold at 10 minutes.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-ops-idle-alert.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Set up an idling alert for anything over 10 minutes and route it to a manager.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-ops-idle-alert.html","description":"Creating the idling rule first — threshold at 10 minutes.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Set up an idling alert for anything over 10 minutes and…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-ops-idle-alert.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Set up an idling alert for anything over 10 minutes and route it to a manager.</h1>
+<p><a class="cta" href="../?n=ep-ops-idle-alert">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Add</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Creating the idling rule first — threshold at 10 minutes.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — Idling rule created</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Rule&quot;,
+  &quot;entity&quot;: {
+    &quot;name&quot;: &quot;Idling &gt; 10 min&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: &quot;Ruleb…idling-10&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>Live. Now routing the alert to one fleet manager.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — Idling alerts routed to 1 manager</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Notification&quot;,
+  &quot;entity&quot;: {
+    &quot;recipient&quot;: &quot;one fleet manager (by name)&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: &quot;Notificationb…&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>Done — anything idling past 10 minutes is flagged live now and goes to a manager. Next week&#39;s idle list should already be shorter, because people get nudged in the moment instead of in a report nobody reads.</p>
+</div>
+<div class="confirm"><p><strong>Changes applied</strong></p>
+<ul><li>Rule &quot;Idling &gt; 10 min&quot; created and active on demo_vegas</li><li>Notification routed to 1 fleet manager</li></ul></div>
+<div class="endcard"><p>Geotab MCP Connector</p><p>Catch it in the moment, not in the monthly.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-ops-fuel.html">What is my average fuel economy by vehicle type this month?</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

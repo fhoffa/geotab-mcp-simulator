@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go ahead — create a disposable test zone and rule so we can verify… — Geotab MCP simulator</title>
+<meta name="description" content="Creating the zone first — a small closed polygon, named so it can&#39;t be mistaken for real fleet config.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-create.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Go ahead — create a disposable test zone and rule so we can verify… — Geotab MCP simulator">
+<meta property="og:description" content="Creating the zone first — a small closed polygon, named so it can&#39;t be mistaken for real fleet config.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-create.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Go ahead — create a disposable test zone and rule so we can verify the full lifecycle including deletion.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-create.html","description":"Creating the zone first — a small closed polygon, named so it can't be mistaken for real fleet config.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Go ahead — create a disposable test zone and rule so we can…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-create.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Go ahead — create a disposable test zone and rule so we can verify the full lifecycle including deletion.</h1>
+<p><a class="cta" href="../?n=ep-zonelife-create">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Add</code>, <code>geotab.Get</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Creating the zone first — a small closed polygon, named so it can&#39;t be mistaken for real fleet config.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — Zone created</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Zone&quot;,
+  &quot;entity&quot;: {
+    &quot;name&quot;: &quot;ZTEST-DELETE-ME-2026-07-20&quot;,
+    &quot;points&quot;: [
+      {
+        &quot;x&quot;: -115.14,
+        &quot;y&quot;: 36.17
+      },
+      {
+        &quot;x&quot;: -115.139,
+        &quot;y&quot;: 36.17
+      },
+      {
+        &quot;x&quot;: -115.139,
+        &quot;y&quot;: 36.169
+      },
+      {
+        &quot;x&quot;: -115.14,
+        &quot;y&quot;: 36.169
+      },
+      {
+        &quot;x&quot;: -115.14,
+        &quot;y&quot;: 36.17
+      }
+    ]
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: &quot;Zoneb…ztest-2026-07-20&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>Zone&#39;s in — verifying it&#39;s actually retrievable before building on it, then adding the rule tied to it.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — rejected — Groups required</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Rule&quot;,
+  &quot;entity&quot;: {
+    &quot;name&quot;: &quot;RTEST-DELETE-ME-2026-07-20&quot;,
+    &quot;baseType&quot;: &quot;ZoneStop&quot;,
+    &quot;condition&quot;: {
+      &quot;conditionType&quot;: &quot;ZoneStop&quot;,
+      &quot;zone&quot;: {
+        &quot;id&quot;: &quot;Zoneb…ztest-2026-07-20&quot;
+      }
+    }
+  }
+}</pre>
+<p>Result</p>
+<pre>Error: Undefined or empty ExceptionRule.Groups</pre>
+</details>
+<div class="assistant">
+<p>First attempt bounced: <code>Undefined or empty ExceptionRule.Groups</code>. The schema lists <code>groups</code> as optional, but the live API disagrees — every real rule on this database carries <code>groups: [{ id: &quot;GroupCompanyId&quot; }]</code>, so I&#39;ll add that and retry rather than guess further.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — Rule created and tied to the zone</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Rule&quot;,
+  &quot;entity&quot;: {
+    &quot;name&quot;: &quot;RTEST-DELETE-ME-2026-07-20&quot;,
+    &quot;baseType&quot;: &quot;ZoneStop&quot;,
+    &quot;groups&quot;: [
+      {
+        &quot;id&quot;: &quot;GroupCompanyId&quot;
+      }
+    ],
+    &quot;condition&quot;: {
+      &quot;conditionType&quot;: &quot;ZoneStop&quot;,
+      &quot;zone&quot;: {
+        &quot;id&quot;: &quot;Zoneb…ztest-2026-07-20&quot;
+      }
+    }
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: &quot;Ruleb…rtest-2026-07-20&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>Both created. Pulling them back by id to confirm the zone reference actually persisted, not just accepted.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — confirmed — condition.zone.id matches the test zone</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Rule&quot;,
+  &quot;search&quot;: {
+    &quot;id&quot;: &quot;Ruleb…rtest-2026-07-20&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>[
+  {
+    &quot;id&quot;: &quot;Ruleb…rtest-2026-07-20&quot;,
+    &quot;name&quot;: &quot;RTEST-DELETE-ME-2026-07-20&quot;,
+    &quot;condition&quot;: {
+      &quot;zone&quot;: {
+        &quot;id&quot;: &quot;Zoneb…ztest-2026-07-20&quot;
+      }
+    }
+  }
+]</pre>
+</details>
+<div class="confirm"><p><strong>Changes applied</strong></p>
+<ul><li>Zone &quot;ZTEST-DELETE-ME-2026-07-20&quot; created on demo_vegas</li><li>Rule &quot;RTEST-DELETE-ME-2026-07-20&quot; created and tied to that zone</li></ul></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-zonelife-delete.html">Good — now delete the rule, then the zone, and confirm both are actually gone.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

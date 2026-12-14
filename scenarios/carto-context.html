@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What&#39;s around each hub? — Geotab MCP simulator</title>
+<meta name="description" content="I&#39;ll count residents (Kontur Population) plus shops, restaurants, tourism and night-time light (Spatial Features) within 3 hexagon rings of each hub,…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-context.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="What&#39;s around each hub? — Geotab MCP simulator">
+<meta property="og:description" content="I&#39;ll count residents (Kontur Population) plus shops, restaurants, tourism and night-time light (Spatial Features) within 3 hexagon rings of each hub,…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-context.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"What's around each hub?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-context.html","description":"I'll count residents (Kontur Population) plus shops, restaurants, tourism and night-time light (Spatial Features) within 3 hexagon rings of each hub,…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"What's around each hub?","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-context.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>What&#39;s around each hub?</h1>
+<p><a class="cta" href="../?n=carto-context">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>carto.execute_query</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>I&#39;ll count residents (Kontur Population) plus shops, restaurants, tourism and night-time light (Spatial Features) within 3 hexagon rings of each hub, about 2.5 km out.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.execute_query</code> — 5 hubs × residents, retail, food &amp; drink, tourism, night light</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;connection_name&quot;: &quot;carto_dw&quot;,
+  &quot;sql&quot;: &quot;WITH ring AS (\n  SELECT hub, cell FROM hubs, UNNEST(H3_KRING(h3, 3)) AS cell   -- hubs: the five cells from the last query\n)\nSELECT hub, SUM(k.population) AS residents, SUM(sf.retail) AS retail,\n       SUM(sf.food_drink) AS food_drink, SUM(sf.tourism) AS tourism, AVG(sf.night_light) AS night_light\nFROM ring\nLEFT JOIN kontur_population k ON k.h3 = ring.cell\nLEFT JOIN spatial_features sf ON sf.h3 = ring.cell\nGROUP BY hub&quot;
+}</pre>
+<p>Result</p>
+<pre>West · residents 69.6k · retail 617 · food 489 · tourism 112 · night light 74
+Central · residents 58.3k · retail 1,582 · food 1,193 · tourism 530 · night light 171
+South-east · residents 33.0k · retail 840 · food 465 · tourism 126 · night light 77
+South · residents 14.4k · retail 2,140 · food 1,758 · tourism 629 · night light 325
+North · residents 55.3k · retail 158 · food 125 · tourism 30 · night light 45</pre>
+</details>
+<figure class="map">
+<img src="../assets/carto-hubs.webp" alt="What kind of place each hub is" loading="lazy">
+<figcaption>What kind of place each hub is — Darker hexagons = more residents · labels = what mostly surrounds each hub within ~2.5 km: homes, shops and restaurants, or a mix</figcaption>
+<p class="note">Drawn by the assistant from this session&#39;s CARTO query results · residents: Kontur Population (H3 res 8) · snapshot 1 Oct 2026, ~02:08 UTC</p>
+</figure>
+<figure class="chart">
+<figcaption>Homes in the north and west, shops and nightlife in the south · within ~2.5 km of each hub</figcaption>
+<table>
+<thead><tr><th></th><th>Residents (k)</th><th>Shops</th><th>Restaurants</th><th>Tourism</th><th>Night light</th></tr></thead>
+<tbody>
+<tr><th>North</th><td>55</td><td>158</td><td>125</td><td>30</td><td>45</td></tr>
+<tr><th>West</th><td>70</td><td>617</td><td>489</td><td>112</td><td>74</td></tr>
+<tr><th>Central</th><td>58</td><td>1582</td><td>1193</td><td>530</td><td>171</td></tr>
+<tr><th>South-east</th><td>33</td><td>840</td><td>465</td><td>126</td><td>77</td></tr>
+<tr><th>South</th><td>14</td><td>2140</td><td>1758</td><td>629</td><td>325</td></tr>
+</tbody>
+</table>
+<p class="note">Darker = higher than the other hubs on that measure · tourism = tourism places · night light = satellite brightness index</p>
+</figure>
+<div class="assistant">
+<p><strong>Each hub sits in a different kind of place.</strong> <strong>South</strong> is the commercial core: 271 shops and restaurants for every 1,000 residents, plus the most tourism and night-time light. <strong>North</strong> and <strong>West</strong> are mostly homes: ~55k and ~70k residents nearby, but only 5 and 16 shops and restaurants per 1,000 of them. Central and South-east are a mix.</p>
+<p>That shapes what each hub is good for: the residential ones for home deliveries, South for drops to shops, restaurants and hotels.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="carto-reach.html">How many people can each hub reach in 15 minutes by car?</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What happens when someone deletes a zone or deactivates a driver in… — Geotab MCP simulator</title>
+<meta name="description" content="Not by itself — and this is one of the quietest traps in incremental replication. A deletion never shows up in an incremental pull. A deleted zone doesn&#39;t…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-deletions.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="What happens when someone deletes a zone or deactivates a driver in… — Geotab MCP simulator">
+<meta property="og:description" content="Not by itself — and this is one of the quietest traps in incremental replication. A deletion never shows up in an incremental pull. A deleted zone doesn&#39;t…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-deletions.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"What happens when someone deletes a zone or deactivates a driver in Geotab? Does my warehouse notice?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-deletions.html","description":"Not by itself — and this is one of the quietest traps in incremental replication. A deletion never shows up in an incremental pull. A deleted zone doesn't…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"What happens when someone deletes a zone or deactivates a…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-deletions.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>What happens when someone deletes a zone or deactivates a driver in Geotab? Does my warehouse notice?</h1>
+<p><a class="cta" href="../?n=warehouse-deletions">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>motherduck.query</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Not by itself — and this is one of the quietest traps in incremental replication. <strong>A deletion never shows up in an incremental pull.</strong> A deleted zone doesn&#39;t arrive marked &#39;deleted&#39;; it just stops appearing. Watermark loops only see <em>new</em> rows, so <code>dim_zone</code> would happily keep serving a zone that no longer exists.</p>
+<p>The adapter&#39;s answer — which this warehouse already follows without having said why — is that <strong>dimensions get a periodic full snapshot, never an incremental one</strong>. That&#39;s why every dim here is <code>Get</code> → <code>CREATE OR REPLACE</code>: no bronze, no watermark. Each refresh replaces the roster wholesale, so a disappearance <em>is</em> the signal. It&#39;s also why <strong>dimensions load before facts</strong>: fact rows should never arrive ahead of the rows that decode them.</p>
+<p>Two refinements:</p>
+<ul><li>Geotab often <strong>retires instead of deletes</strong>: <code>activeFrom</code>/<code>activeTo</code> on Users and similar. Keep retired rows with their dates — history still joins to them.</li><li>The subset shortcut inherits the rule: if you keep only the ~56 diagnostics your faults actually reference (out of 65K), that subset must also be <strong>fully re-derived</strong> each refresh, or a newly-referenced diagnostic never appears.</li></ul>
+</div>
+<details class="tool">
+<summary>Tool call: <code>motherduck.query</code> — orphan check: facts pointing at missing dimension rows</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;sql&quot;: &quot;SELECT &#39;trips → dim_device&#39; AS ref, count(DISTINCT t.DeviceId) FILTER (WHERE d.id IS NULL) AS orphans FROM silver.trips t LEFT JOIN silver.dim_device d ON d.id = t.DeviceId UNION ALL SELECT &#39;exceptions → dim_rule&#39;, count(DISTINCT e.RuleId) FILTER (WHERE r.id IS NULL) FROM silver.exception_events e LEFT JOIN silver.dim_rule r ON r.id = e.RuleId UNION ALL SELECT &#39;faults → dim_diagnostic&#39;, count(DISTINCT f.DiagnosticId) FILTER (WHERE g.id IS NULL) FROM silver.fault_data f LEFT JOIN silver.dim_diagnostic g ON g.id = f.DiagnosticId;&quot;
+}</pre>
+<p>Result</p>
+<pre>0 orphans across all three joins — but only because every refresh re-snapshots the dims. Skip the dim refresh for a week and this number starts lying to you.</pre>
+</details>
+<div class="assistant">
+<p>The general habit the adapter teaches: before loading any new entity, ask <strong>&quot;does this row mutate after creation?&quot;</strong></p>
+<ul><li><strong>Never</strong> (GPS, status, exceptions, faults, <code>DriverChange</code>) → append + dedup on the natural key.</li><li><strong>Yes — replaced</strong> (<code>Trip</code>: re-split under a brand-new id) → the reconcile pass you&#39;ve seen.</li><li><strong>Yes — updated in place</strong> (<code>DVIRLog</code>: a defect later gains its repair status) → re-pull a trailing window, latest version wins.</li><li><strong>Dimensions</strong> (Device, User, Zone, Rule, Diagnostic) → full snapshot; deletions handled by construction.</li></ul>
+<p>One row in that list is sneaky: <code>DriverChange</code> is itself append-only, but its <em>arrival</em> triggers trip re-splits — an immutable event that mutates a different table.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="warehouse-restated.html">Remind me how the trip re-split reconcile works.</a></li>
+<li><a href="warehouse-quality.html">Now add quality checks, freshness checks and gap detection so I can trust this warehouse.</a></li>
+<li><a href="warehouse-operational.html">Go back to the operational mirror view.</a></li>
+<li><a href="./">Take me back to the main simulator.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

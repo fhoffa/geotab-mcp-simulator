@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where is my fleet leaking money — total the recoverable savings and… — Geotab MCP simulator</title>
+<meta name="description" content="You asked where the money&#39;s going — let me total the recoverable opportunity across everything we&#39;ve looked at, and keep each number conservative. An ROI…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roi.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Where is my fleet leaking money — total the recoverable savings and… — Geotab MCP simulator">
+<meta property="og:description" content="You asked where the money&#39;s going — let me total the recoverable opportunity across everything we&#39;ve looked at, and keep each number conservative. An ROI…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roi.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Where is my fleet leaking money — total the recoverable savings and build me the ROI case.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roi.html","description":"You asked where the money's going — let me total the recoverable opportunity across everything we've looked at, and keep each number conservative. An ROI…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Where is my fleet leaking money — total the recoverable…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roi.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Where is my fleet leaking money — total the recoverable savings and build me the ROI case.</h1>
+<p class="also">Also asked as: “Put dollars on this — where is the fleet leaking money and what&#39;s recoverable?” · “Roll this into the full picture — where is the fleet leaking money overall?” · “What&#39;s all this worth — total the recoverable savings and build me the ROI case.”</p>
+<p><a class="cta" href="../?n=ep-roi">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.AskDataAgent</code></p>
+<h2>How the assistant answers</h2>
+<div class="system"><p>Pulling across safety, fuel, idling and maintenance to total the recoverable opportunity…</p>
+</div>
+<div class="assistant">
+<p>You asked where the money&#39;s going — let me total the <em>recoverable</em> opportunity across everything we&#39;ve looked at, and keep each number conservative. An ROI case that oversells gets torn apart in the room, so I&#39;m using the low end of every range.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — 12-month inputs for the savings model · ≈$498k fuel · 17.3 mpg</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;One row for the last 12 months: number of vehicles, estimated fuel spend at $3.50 a gallon, fleet average mpg, speeding events, harsh braking and harsh acceleration events, collisions, weekday vehicle-days with no driving while the rest of the fleet drove, and engine idle hours. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH t_kpi AS (\n    SELECT COUNT(DISTINCT DeviceId) AS Vehicles\n         , ROUND(SUM(0.264 * TotalFuel_Litres) * 3.50, 2) AS Est_fuel_spend_USD\n         , ROUND(SAFE_DIVIDE(SUM(0.621 * FuelEnergyDistance_Km), SUM(0.264 * TotalFuel_Litres)), 2) AS Fleet_average_mpg\n         , ROUND(SUM(IdleDuration_Seconds) / 3600, 2) AS Engine_idle_hours\n      FROM `VehicleKPI_Daily`\n     WHERE Local_Date &gt;= DATE_SUB(CURRENT_DATE(), INTERVAL 12 MONTH)\n       AND Local_Date &lt;= CURRENT_DATE()\n)\n, t_events AS (\n    SELECT COUNTIF(LOWER(RuleName) LIKE &#39;%speeding%&#39;) AS Speeding_events\n         , COUNTIF(LOWER(RuleName) LIKE &#39;%harsh brak%&#39;) AS Harsh_braking_events\n         , COUNTIF(LOWER(RuleName) LIKE &#39;%harsh accel%&#39;) AS Harsh_acceleration_events\n      FROM `Events`\n     WHERE Event_ActiveFrom &gt;= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 12 MONTH)\n       AND Event_ActiveFrom &lt;= CURRENT_DATETIME()\n)\n, t_collisions AS (\n    SELECT SUM(TotalCollisionCount_Daily) AS Collisions\n      FROM `FleetSafety_Daily`\n     WHERE UTC_Date &gt;= DATE_SUB(CURRENT_DATE(), INTERVAL 12 MONTH)\n       AND UTC_Date &lt;= CURRENT_DATE()\n)\n, t_active AS (\n    SELECT Local_Date\n      FROM `VehicleKPI_Daily`\n     WHERE Local_Date &gt;= DATE_SUB(CURRENT_DATE(), INTERVAL 12 MONTH)\n     GROUP BY Local_Date\n    HAVING COUNTIF(Distance_Km &gt; 0) &gt; 0\n)\n, t_down AS (\n    SELECT COUNT(*) AS Idle_vehicle_days\n      FROM `VehicleKPI_Daily` k\n      JOIN t_active a ON a.Local_Date = k.Local_Date\n     WHERE COALESCE(k.Distance_Km, 0) = 0\n       AND EXTRACT(DAYOFWEEK FROM k.Local_Date) BETWEEN 2 AND 6\n)\nSELECT t_kpi.Vehicles\n     , t_kpi.Est_fuel_spend_USD\n     , t_kpi.Fleet_average_mpg\n     , t_events.Speeding_events\n     , t_events.Harsh_braking_events\n     , t_events.Harsh_acceleration_events\n     , t_collisions.Collisions\n     , t_down.Idle_vehicle_days\n     , t_kpi.Engine_idle_hours\n  FROM t_kpi, t_events, t_collisions, t_down&quot;,
+  &quot;data_preview&quot;: [
+    {
+… (truncated)</pre>
+</details>
+<div class="assistant">
+<p>Here&#39;s the money, totalled for the Vegas fleet — about <strong>$75,500 a year recoverable, roughly $1,510 per vehicle</strong>:</p>
+<ul><li><strong>Speeding → fuel: ~$33,000.</strong> 6–8% of a ~$498k/yr fuel bill, closing the gap between your 17.3 mpg and rated economy. <em>Fix: the fleet posted-speed rule + alert.</em></li><li><strong>Collision &amp; insurance: ~$28,000</strong> (risk-weighted). Coaching the three multi-factor drivers, plus the telematics premium credit insurers give for a scorecard program. <em>Fix: driver coaching + scorecard.</em></li><li><strong>Maintenance &amp; downtime: ~$12,000.</strong> Preventive-vs-reactive servicing and fewer unplanned out-of-service days. <em>Fix: maintenance reminders + severity triage.</em></li><li><strong>Idling: ~$2,500.</strong> A 20–30% cut on the $10.9k/yr you currently burn parked. <em>Fix: an idling rule.</em></li></ul>
+<p>Two honest flags so this survives scrutiny: the <strong>collision line is an expected value, not a banked saving</strong> — treat it as the prize, not the invoice — and I&#39;ve <strong>not double-counted</strong> the overlap between the fuel and idling lines (a calmer right foot helps both; the speeding line already absorbs the driving-style fuel gain).</p>
+<p>The pattern worth taking upstairs: the two biggest levers — fuel and collision — are the <em>same behaviour</em>, speed and aggression. So this isn&#39;t four projects competing for budget; it&#39;s <strong>one safety program</strong> (speed policy + coaching) that pays down ~80% of the total, and the maintenance and idling pieces follow. Want me to put it on one page you can forward to your boss?</p>
+</div>
+<figure class="chart">
+<figcaption>Annual recoverable savings by lever · Vegas fleet (USD, conservative)</figcaption>
+<table>
+<tbody>
+<tr><th>Speeding → fuel</th><td>33000</td></tr>
+<tr><th>Collision &amp; insurance</th><td>28000</td></tr>
+<tr><th>Maintenance &amp; downtime</th><td>12000</td></tr>
+<tr><th>Idling</th><td>2500</td></tr>
+</tbody>
+</table>
+</figure>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-roi-onepager.html">Turn this into a one-page business case I can forward to my boss.</a></li>
+<li><a href="ep-roi-skill.html">Package this into a reusable skill that rebuilds the ROI case from live data every quarter.</a></li>
+<li><a href="ep2-action.html">Start with the biggest lever — set up the fleet-wide posted-speed alert.</a></li>
+<li><a href="ep-agentic-coaching.html">Identify the drivers who need coaching and draft a summary I can send to their manager.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

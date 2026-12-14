@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make the detailed case for converting the Sprinters to EV — what… — Geotab MCP simulator</title>
+<meta name="description" content="The five Sprinters average around 62 miles a day, longest single trip about 140 miles, and there&#39;s a roughly 9-hour gap overnight between routes. That&#39;s…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep9-ev.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Make the detailed case for converting the Sprinters to EV — what… — Geotab MCP simulator">
+<meta property="og:description" content="The five Sprinters average around 62 miles a day, longest single trip about 140 miles, and there&#39;s a roughly 9-hour gap overnight between routes. That&#39;s…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep9-ev.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Make the detailed case for converting the Sprinters to EV — what would it take?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep9-ev.html","description":"The five Sprinters average around 62 miles a day, longest single trip about 140 miles, and there's a roughly 9-hour gap overnight between routes. That's…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Make the detailed case for converting the Sprinters to EV —…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep9-ev.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Make the detailed case for converting the Sprinters to EV — what would it take?</h1>
+<p class="also">Also asked as: “Make the case for converting the Sprinters to EV — what would it take?”</p>
+<p><a class="cta" href="../?n=ep9-ev">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Get</code></p>
+<h2>How the assistant answers</h2>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — Sprinters average ~62 mi/day, max single trip ~140 mi</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;Trip&quot;,
+  &quot;search&quot;: {
+    &quot;deviceSearch&quot;: {
+      &quot;ids&quot;: [
+        &quot;Demo - 06&quot;,
+        &quot;Demo - 07&quot;,
+        &quot;Demo - 08&quot;,
+        &quot;Demo - 09&quot;,
+        &quot;Demo - 10&quot;
+      ]
+    },
+    &quot;fromDate&quot;: &quot;…30 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;avgDailyMiles&quot;: 62,
+  &quot;maxSingleTrip_mi&quot;: 140,
+  &quot;longestGapBetweenTrips_h&quot;: 9
+}</pre>
+</details>
+<div class="assistant">
+<p>The five Sprinters average around 62 miles a day, longest single trip about 140 miles, and there&#39;s a roughly 9-hour gap overnight between routes. That&#39;s comfortably inside what mid-size EV vans can do on a charge, and that overnight gap doubles nicely as charging time.</p>
+<p>Compare that to the coaches or the Actros/Renault tractors — long-haul, heavier loads, tight turnarounds, none of which fits an EV profile yet. The Sprinters are genuinely the one part of this fleet where a swap is a near-term move, not a someday one.</p>
+<p>(Worth flagging: the daily-mileage figures here are illustrative for the demo, directionally consistent with how Sprinters get used, but not a live total I&#39;d quote to a vendor.)</p>
+</div>
+<div class="endcard"><p>Geotab MCP Connector</p><p>It knows what you actually drive — not just how many.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep3-answer.html">Do these same Sprinters drive through Valencia&#39;s low-emission zone?</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turn this into a one-page business case I can forward to my boss. — Geotab MCP simulator</title>
+<meta name="description" content="Drafting a one-page business case from the numbers we just pulled — exec summary, the four levers with conservative figures, the recommended first move,…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roi-onepager.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Turn this into a one-page business case I can forward to my boss. — Geotab MCP simulator">
+<meta property="og:description" content="Drafting a one-page business case from the numbers we just pulled — exec summary, the four levers with conservative figures, the recommended first move,…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roi-onepager.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Turn this into a one-page business case I can forward to my boss.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roi-onepager.html","description":"Drafting a one-page business case from the numbers we just pulled — exec summary, the four levers with conservative figures, the recommended first move,…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Turn this into a one-page business case I can forward to my…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roi-onepager.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Turn this into a one-page business case I can forward to my boss.</h1>
+<p><a class="cta" href="../?n=ep-roi-onepager">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>gmail.create_draft</code></p>
+<h2>How the assistant answers</h2>
+<div class="system"><p>This flow spans two connectors: Geotab + Gmail.</p>
+</div>
+<div class="assistant">
+<p>Drafting a one-page business case from the numbers we just pulled — exec summary, the four levers with conservative figures, the recommended first move, and the honest caveats so it holds up in the room. Leaving it in Drafts, not sending it.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>gmail.create_draft</code> — One-pager saved to Drafts (NOT sent)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;to&quot;: &quot;ops-director@test-mailbox.example&quot;,
+  &quot;subject&quot;: &quot;Fleet telematics — FY business case (~$75k/yr recoverable)&quot;
+}</pre>
+<p>Result</p>
+<pre>To: ops-director@test-mailbox.example
+Subject: Fleet telematics — FY business case (~$75k/yr recoverable)
+
+Summary
+Telematics on the 50-vehicle Vegas fleet points to ~$75,500/yr in recoverable cost (~$1,510/vehicle), concentrated in driver behaviour. Figures below are deliberately conservative (low end of range).
+
+The opportunity (annual, capturable)
+  • Speeding → fuel ............ $33,000   (6–8% of ~$498k fuel spend)
+  • Collision &amp; insurance ...... $28,000   (risk-weighted; coaching + premium credit)
+  • Maintenance &amp; downtime ..... $12,000   (preventive vs reactive)
+  • Idling ..................... $2,500    (20–30% cut on $10.9k burned parked)
+  • TOTAL ...................... ~$75,500
+
+Recommendation
+One initiative captures ~80% of this: a fleet-wide posted-speed policy + live alert + driver coaching for the 3 highest-risk drivers. The fuel and collision levers are the same behaviour, so we fund one program, not four. Maintenance reminders and an idling rule are quick add-ons.
+
+Caveats (so we don&#39;t oversell)
+  • The collision figure is an expected value, not a guaranteed saving.
+  • Fuel and idling overlap is not double-counted.
+  • Hardware/subscription is already sunk; this is operating-cost recovery on top.
+
+Ask: approval to roll out the speed policy + coaching program this quarter.</pre>
+</details>
+<div class="assistant">
+<p>Done — the one-pager&#39;s in Drafts (open the card to read it). It leads with the headline number, breaks out the four levers, makes a single clear recommendation, and — importantly — states the caveats itself, so your director sees you&#39;ve already pressure-tested it. That&#39;s the version that gets a yes.</p>
+<p>(Demo points at a test mailbox, never a real recipient.)</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-roi-send.html">It looks right — send the business case now.</a></li>
+<li><a href="ep2-action.html">Set up the fleet-wide posted-speed alert and route it to a manager.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

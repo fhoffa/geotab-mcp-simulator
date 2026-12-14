@@ -14,6 +14,7 @@ Key files:
 - `data/i18n/es-ES.js` — sparse Spain-Spanish layer merged over es-419 (only the fields whose wording differs)
 - `scripts/check-graph.js` — graph integrity checker (loads both data files and both translation overlays)
 - `docs/CONVERSATION-MAP.md` — human-readable graph map
+- `scripts/build-pages.js` — writes `scenarios/*.html` (one static, crawlable page per question, plus an index) and `sitemap.xml` from the graph. Machine-written: never edit those by hand; CI regenerates them on PRs from this repo, or run `node scripts/build-pages.js` locally after changing `data/conversations.js`. `scenarios/pages.css` is hand-maintained.
 
 ## Development expectations
 

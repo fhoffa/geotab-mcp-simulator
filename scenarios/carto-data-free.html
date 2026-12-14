@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium is out of my budget. Is there something free I can use for… — Geotab MCP simulator</title>
+<meta name="description" content="Yes. The US Census Bureau&#39;s American Community Survey is public and free to use, so I&#39;ll go with that:">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-data-free.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Premium is out of my budget. Is there something free I can use for… — Geotab MCP simulator">
+<meta property="og:description" content="Yes. The US Census Bureau&#39;s American Community Survey is public and free to use, so I&#39;ll go with that:">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-data-free.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Premium is out of my budget. Is there something free I can use for income instead?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-data-free.html","description":"Yes. The US Census Bureau's American Community Survey is public and free to use, so I'll go with that:","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Premium is out of my budget. Is there something free I can…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-data-free.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Premium is out of my budget. Is there something free I can use for income instead?</h1>
+<p><a class="cta" href="../?n=carto-data-free">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>carto.search_data_observatory</code>, <code>carto.execute_query</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Yes. The US Census Bureau&#39;s American Community Survey is public and free to use, so I&#39;ll go with that:</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.search_data_observatory</code> — ACS DP03 Selected Economic Characteristics · census tract · public</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;method&quot;: &quot;search_variables&quot;,
+  &quot;body&quot;: {
+    &quot;query&quot;: &quot;households with income $100,000 to $149,999 and $150,000 or more&quot;,
+    &quot;params&quot;: {
+      &quot;countries&quot;: [
+        &quot;usa&quot;
+      ],
+      &quot;providers&quot;: [
+        &quot;usa_acs&quot;
+      ]
+    },
+    &quot;neighbors&quot;: 5
+  }
+}</pre>
+<p>Result</p>
+<pre>DP03_0059E: households earning $100,000 to $149,999
+// also DP03_0060E ($150,000 to $199,999), DP03_0061E ($200,000 or more) and DP03_0051E (total households)
+// available by census tract, ZIP code area, county, state …</pre>
+</details>
+<div class="assistant">
+<p>Tracts are the finest level. They are polygons, not hexagons, so each cell gets the tract it sits in. I&#39;ll check how well they match:</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.execute_query</code> — 2019 data: 100% of residents matched to a tract with income data</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;connection_name&quot;: &quot;carto_dw&quot;,
+  &quot;sql&quot;: &quot;-- for each H3 cell: find its census tract (ST_CONTAINS on the cell center), then that tract&#39;s ACS row\nSELECT COUNT(*) AS cells, COUNTIF(a.geoid IS NOT NULL) AS with_acs, …\nFROM cells c LEFT JOIN tracts t ON ST_CONTAINS(t.geom, c.pt)\nLEFT JOIN `carto-do-public-data.usa_acs.demographics_dp3economic_usa_censustract_&lt;year&gt;_5year_&lt;year&gt;` a ON a.geoid = t.geoid&quot;
+}</pre>
+<p>Result</p>
+<pre>2019 ACS · 100% of residents matched
+// the 2019 tract boundaries on the connection are the same vintage as the 2019 ACS tables</pre>
+</details>
+<div class="assistant">
+<p>Every cell matches, since the 2019 tables use the same tract boundaries as the ones on your connection, and I&#39;ll join the shops and restaurants from Spatial Features by cell.</p>
+<p>A tip for next time: search the catalog by what you want to measure, check the license, and test the join before relying on it.</p>
+<p>So now I can score the sixth hub three ways: by <strong>residents</strong> (as before), by <strong>higher-income residents</strong>, and by <strong>shops and restaurants</strong>.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="carto-objective.html">Run the sixth-hub search three ways (residents, higher-income residents, and shops and restaurants) and show me where each one lands.</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>This is useful, but GPS points alone are not a warehouse. Add trips,… — Geotab MCP simulator</title>
+<meta name="description" content="Exactly — GPS proves the pipe, but an operational warehouse needs the other Geotab surfaces too. The skill&#39;s rule of thumb is simple: timestamped facts…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-operational.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="This is useful, but GPS points alone are not a warehouse. Add trips,… — Geotab MCP simulator">
+<meta property="og:description" content="Exactly — GPS proves the pipe, but an operational warehouse needs the other Geotab surfaces too. The skill&#39;s rule of thumb is simple: timestamped facts…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-operational.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"This is useful, but GPS points alone are not a warehouse. Add trips, faults, status data, exceptions and the dimensions that make them readable.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-operational.html","description":"Exactly — GPS proves the pipe, but an operational warehouse needs the other Geotab surfaces too. The skill's rule of thumb is simple: timestamped facts…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"This is useful, but GPS points alone are not a warehouse.…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-operational.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>This is useful, but GPS points alone are not a warehouse. Add trips, faults, status data, exceptions and the dimensions that make them readable.</h1>
+<p class="also">Also asked as: “Go back to the operational mirror view.”</p>
+<p><a class="cta" href="../?n=warehouse-operational">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.ListEntities</code>, <code>geotab.AskDataAgent</code>, <code>geotab.ExecuteMultiCall</code>, <code>motherduck.query_rw</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Exactly — GPS proves the pipe, but an operational warehouse needs the other Geotab surfaces too. The skill&#39;s rule of thumb is simple: <strong>timestamped facts via the data agent into bronze</strong>, and <strong>lookup lists via Get into dimensions</strong>.</p>
+<p>So we add trips, status/engine data, safety exception events, and faults as facts — one data-agent question per table, because each call returns exactly one result set (they can run side by side). <strong>StatusData is the big one</strong>: the agent&#39;s tool call times out at about 60 seconds, so I pull it one day per call. Driver assignments (<code>DriverChange</code>) and the lookup lists — users/drivers, rules, diagnostics, groups and zones — come from the exact <code>Get</code> API so the fact rows become human-readable. Driver is a Geotab gotcha: there is no <code>Driver</code> typeName — drivers are <code>User</code> rows where <code>isDriver=true</code>.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.ListEntities</code> — 52 entity types available</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;
+}</pre>
+<p>Result</p>
+<pre>LogRecord, Trip, DriverChange, StatusData, ExceptionEvent, FaultData, Device, User, Zone, Group, Diagnostic, Rule, FuelTransaction, FillUp, ...</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — trips CSV · 8,412 rows</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;prompt&quot;: &quot;List individual trips that started after 2026-06-26 01:42:40 UTC. Return these exact columns: DeviceId, TripId, trip_start_utc, trip_end_utc, DriverId, TripDistance_Km, TripDuration, IdlingDuration. Use UTC. Raw rows, no aggregation, no unit conversion, no derived columns. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;SELECT DeviceId\n     , TripId\n     , UTC_TripStartTimestamp AS trip_start_utc\n     , UTC_TripEndTimestamp AS trip_end_utc\n     , DriverId\n     , TripDistance_Km\n     , TripDuration\n     , IdlingDuration\n  FROM `Trip`\n WHERE TripStartDateTime &gt;= DATETIME &#39;2026-06-25 00:00:00&#39;\n   AND UTC_TripStartTimestamp &gt; TIMESTAMP &#39;2026-06-26 01:42:40 UTC&#39;\n ORDER BY UTC_TripStartTimestamp, DeviceId, TripId&quot;,
+  &quot;data_preview&quot;: [
+    {&quot;DeviceId&quot;:&quot;b1F&quot;,&quot;TripId&quot;:&quot;b10FEE52&quot;,&quot;trip_start_utc&quot;:&quot;2026-06-29T23:18:24+00:00&quot;,&quot;trip_end_utc&quot;:&quot;2026-06-29T23:28:51+00:00&quot;,&quot;DriverId&quot;:&quot;u_demo_31&quot;,&quot;TripDistance_Km&quot;:6.8,&quot;TripDuration&quot;:627,&quot;IdlingDuration&quot;:41},
+    {&quot;DeviceId&quot;:&quot;bE&quot;,&quot;TripId&quot;:&quot;b10F7C03&quot;,&quot;trip_start_utc&quot;:&quot;2026-06-29T22:51:09+00:00&quot;,&quot;trip_end_utc&quot;:&quot;2026-06-29T23:05:44+00:00&quot;,&quot;DriverId&quot;:&quot;UnknownDriverId&quot;,&quot;TripDistance_Km&quot;:9.1,&quot;TripDuration&quot;:875,&quot;IdlingDuration&quot;:120},
+    … (18 more preview rows)
+  ],
+  &quot;row_count&quot;: 8412,
+  &quot;data_uri&quot;: &quot;https://storage.googleapis.com/ace-cli-sessions-prod-eu/query-results/82adf7a6-5bdc-472c-aba6-befd907ea1fb/turn_0.csv?X-Goog-Algorithm=GOOG4-RSA-SHA256&amp;X-Goog-Expires=86400&amp;X-Goog-Signature=…&quot;,
+  &quot;turn_id&quot;: 0,
+  &quot;columns&quot;: [{&quot;name&quot;:&quot;DeviceId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;TripId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;trip_start_utc&quot;,&quot;kind&quot;:&quot;instant&quot;},{&quot;name&quot;:&quot;trip_end_utc&quot;,&quot;kind&quot;:&quot;instant&quot;},{&quot;name&quot;:&quot;DriverId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;TripDistance_Km&quot;,&quot;kind&quot;:&quot;number&quot;},{&quot;name&quot;:&quot;TripDuration&quot;,&quot;kind&quot;:&quot;duration_seconds&quot;,&quot;display&quot;:&quot;hms&quot;},{&quot;name&quot;:&quot;IdlingDuration&quot;,&quot;kind&quot;:&quot;duration_seconds&quot;,&quot;display&quot;:&quot;hms&quot;}],
+  &quot;freshness&quot;: {&quot;status&quot;:&quot;fresh&quot;,&quot;message&quot;:&quot;&quot;}
+}</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — status_data CSV · day 1 of 3 · 641,302 rows</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;prompt&quot;: &quot;From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-27 08:00:00 UTC and 2026-06-28 08:00:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;SELECT DeviceId, DiagnosticId, Data, UTC_StatusTimestamp\n  FROM `StatusData`\n WHERE StatusDateTime BETWEEN DATETIME(&#39;2026-06-26 00:00:00&#39;) AND DATETIME(&#39;2026-06-28 23:59:59&#39;)\n   AND UTC_StatusTimestamp &gt;= TIMESTAMP(&#39;2026-06-27 08:00:00 UTC&#39;)\n   AND UTC_StatusTimestamp &lt; TIMESTAMP(&#39;2026-06-28 08:00:00 UTC&#39;)\n ORDER BY UTC_StatusTimestamp, DeviceId, DiagnosticId&quot;,
+  &quot;data_preview&quot;: [
+    {&quot;DeviceId&quot;:&quot;b2&quot;,&quot;DiagnosticId&quot;:&quot;DiagnosticEngineSpeedId&quot;,&quot;DATA&quot;:1180,&quot;UTC_StatusTimestamp&quot;:&quot;2026-06-27T08:00:00.151000+00:00&quot;},
+    {&quot;DeviceId&quot;:&quot;b2&quot;,&quot;DiagnosticId&quot;:&quot;DiagnosticEngineCoolantTemperatureId&quot;,&quot;DATA&quot;:88,&quot;UTC_StatusTimestamp&quot;:&quot;2026-06-27T08:00:00.151000+00:00&quot;},
+    … (18 more preview rows)
+  ],
+  &quot;row_count&quot;: 641302,
+  &quot;data_uri&quot;: &quot;https://storage.googleapis.com/ace-cli-sessions-prod-eu/query-results/37e81b87-8763-425f-ad5a-a6d425b49970/turn_0.csv?X-Goog-Algorithm=GOOG4-RSA-SHA256&amp;X-Goog-Expires=86400&amp;X-Goog-Signature=…&quot;,
+  &quot;turn_id&quot;: 0,
+  &quot;columns&quot;: [{&quot;name&quot;:&quot;DeviceId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;DiagnosticId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;DATA&quot;,&quot;kind&quot;:&quot;number&quot;},{&quot;name&quot;:&quot;UTC_StatusTimestamp&quot;,&quot;kind&quot;:&quot;instant&quot;}],
+  &quot;freshness&quot;: {&quot;status&quot;:&quot;fresh&quot;,&quot;message&quot;:&quot;&quot;}
+}</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — status_data CSV · day 2 of 3 · 637,915 rows</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;prompt&quot;: &quot;From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-28 08:00:00 UTC and 2026-06-29 08:00:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;SELECT DeviceId, DiagnosticId, Data, UTC_StatusTimestamp\n  FROM `StatusData`\n WHERE StatusDateTime BETWEEN DATETIME(&#39;2026-06-27 00:00:00&#39;) AND DATETIME(&#39;2026-06-29 23:59:59&#39;)\n   AND UTC_StatusTimestamp &gt;= TIMESTAMP(&#39;2026-06-28 08:00:00 UTC&#39;)\n   AND UTC_StatusTimestamp &lt; TIMESTAMP(&#39;2026-06-29 08:00:00 UTC&#39;)\n ORDER BY UTC_StatusTimestamp, DeviceId, DiagnosticId&quot;,
+  &quot;data_preview&quot;: [
+    {&quot;DeviceId&quot;:&quot;b2&quot;,&quot;DiagnosticId&quot;:&quot;DiagnosticEngineSpeedId&quot;,&quot;DATA&quot;:1180,&quot;UTC_StatusTimestamp&quot;:&quot;2026-06-28T08:00:00.151000+00:00&quot;},
+    {&quot;DeviceId&quot;:&quot;b2&quot;,&quot;DiagnosticId&quot;:&quot;DiagnosticEngineCoolantTemperatureId&quot;,&quot;DATA&quot;:88,&quot;UTC_StatusTimestamp&quot;:&quot;2026-06-28T08:00:00.151000+00:00&quot;},
+    … (18 more preview rows)
+  ],
+  &quot;row_count&quot;: 637915,
+  &quot;data_uri&quot;: &quot;https://storage.googleapis.com/ace-cli-sessions-prod-eu/query-results/46e84945-e6ab-4ac5-a5bf-e5b263169d82/turn_0.csv?X-Goog-Algorithm=GOOG4-RSA-SHA256&amp;X-Goog-Expires=86400&amp;X-Goog-Signature=…&quot;,
+  &quot;turn_id&quot;: 0,
+  &quot;columns&quot;: [{&quot;name&quot;:&quot;DeviceId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;DiagnosticId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;DATA&quot;,&quot;kind&quot;:&quot;number&quot;},{&quot;name&quot;:&quot;UTC_StatusTimestamp&quot;,&quot;kind&quot;:&quot;instant&quot;}],
+  &quot;freshness&quot;: {&quot;status&quot;:&quot;fresh&quot;,&quot;message&quot;:&quot;&quot;}
+}</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — status_data CSV · day 3 of 3 · 620,783 rows</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;prompt&quot;: &quot;From the StatusData table (raw readings, not the Diagnostic catalog), list all readings between 2026-06-29 08:00:00 UTC and 2026-06-30 08:00:00 UTC. Return exactly: DeviceId, DiagnosticId, Data, UTC_StatusTimestamp. Raw rows, no aggregation, no joins. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;SELECT DeviceId, DiagnosticId, Data, UTC_StatusTimestamp\n  FROM `StatusData`\n WHERE StatusDateTime BETWEEN DATETIME(&#39;2026-06-28 00:00:00&#39;) AND DATETIME(&#39;2026-06-30 23:59:59&#39;)\n   AND UTC_StatusTimestamp &gt;= TIMESTAMP(&#39;2026-06-29 08:00:00 UTC&#39;)\n   AND UTC_StatusTimestamp &lt; TIMESTAMP(&#39;2026-06-30 08:00:00 UTC&#39;)\n ORDER BY UTC_StatusTimestamp, DeviceId, DiagnosticId&quot;,
+  &quot;data_preview&quot;: [
+    {&quot;DeviceId&quot;:&quot;b2&quot;,&quot;DiagnosticId&quot;:&quot;DiagnosticEngineSpeedId&quot;,&quot;DATA&quot;:1180,&quot;UTC_StatusTimestamp&quot;:&quot;2026-06-29T08:00:00.151000+00:00&quot;},
+    {&quot;DeviceId&quot;:&quot;b2&quot;,&quot;DiagnosticId&quot;:&quot;DiagnosticEngineCoolantTemperatureId&quot;,&quot;DATA&quot;:88,&quot;UTC_StatusTimestamp&quot;:&quot;2026-06-29T08:00:00.151000+00:00&quot;},
+    … (18 more preview rows)
+  ],
+  &quot;row_count&quot;: 620783,
+  &quot;data_uri&quot;: &quot;https://storage.googleapis.com/ace-cli-sessions-prod-eu/query-results/88f52d44-dff6-4532-a1ae-ec230d5dc165/turn_0.csv?X-Goog-Algorithm=GOOG4-RSA-SHA256&amp;X-Goog-Expires=86400&amp;X-Goog-Signature=…&quot;,
+  &quot;turn_id&quot;: 0,
+  &quot;columns&quot;: [{&quot;name&quot;:&quot;DeviceId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;DiagnosticId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;DATA&quot;,&quot;kind&quot;:&quot;number&quot;},{&quot;name&quot;:&quot;UTC_StatusTimestamp&quot;,&quot;kind&quot;:&quot;instant&quot;}],
+  &quot;freshness&quot;: {&quot;status&quot;:&quot;fresh&quot;,&quot;message&quot;:&quot;&quot;}
+}</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — exception_events CSV · 42,806 rows</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;prompt&quot;: &quot;From the Events table (exception events), list events whose active period started after 2026-06-26 01:42:40 UTC. Return exactly: DeviceId, EventId, RuleId, ActiveFrom, ActiveTo. Use UTC. Raw rows. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;SELECT DeviceId\n     , EventId\n     , RuleId\n     , UTC_ActiveFrom AS ActiveFrom\n     , UTC_ActiveTo AS ActiveTo\n  FROM `Events`\n WHERE Event_ActiveFrom &gt;= DATETIME(&#39;2026-06-25 00:00:00&#39;)\n   AND UTC_ActiveFrom &gt; TIMESTAMP(&#39;2026-06-26 01:42:40 UTC&#39;)\n ORDER BY ActiveFrom, DeviceId, EventId&quot;,
+  &quot;data_preview&quot;: [
+    {&quot;DeviceId&quot;:&quot;b2&quot;,&quot;EventId&quot;:&quot;a1Fq2…&quot;,&quot;RuleId&quot;:&quot;RulePostedSpeedingId&quot;,&quot;ActiveFrom&quot;:&quot;2026-06-26T06:12:09+00:00&quot;,&quot;ActiveTo&quot;:&quot;2026-06-26T06:12:41+00:00&quot;},
+    {&quot;DeviceId&quot;:&quot;b1F&quot;,&quot;EventId&quot;:&quot;a1Fq7…&quot;,&quot;RuleId&quot;:&quot;RuleHarshBrakingId&quot;,&quot;ActiveFrom&quot;:&quot;2026-06-26T06:14:55+00:00&quot;,&quot;ActiveTo&quot;:&quot;2026-06-26T06:14:56+00:00&quot;},
+    … (18 more preview rows)
+  ],
+  &quot;row_count&quot;: 42806,
+  &quot;data_uri&quot;: &quot;https://storage.googleapis.com/ace-cli-sessions-prod-eu/query-results/634428bd-034c-44ad-aedd-bdeac511fdaa/turn_0.csv?X-Goog-Algorithm=GOOG4-RSA-SHA256&amp;X-Goog-Expires=86400&amp;X-Goog-Signature=…&quot;,
+  &quot;turn_id&quot;: 0,
+  &quot;columns&quot;: [{&quot;name&quot;:&quot;DeviceId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;EventId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;RuleId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;ActiveFrom&quot;,&quot;kind&quot;:&quot;instant&quot;},{&quot;name&quot;:&quot;ActiveTo&quot;,&quot;kind&quot;:&quot;instant&quot;}],
+  &quot;freshness&quot;: {&quot;status&quot;:&quot;fresh&quot;,&quot;message&quot;:&quot;&quot;}
+}</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — fault_data CSV · 4,918 rows</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;prompt&quot;: &quot;From the FaultData table, list fault records after 2026-06-26 01:42:40 UTC. Return exactly: DeviceId, FaultId, DiagnosticId, FailureModeId, FaultState, UTC_FaultDateTime. Use UTC. Raw rows. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;SELECT DeviceId\n     , FaultId\n     , DiagnosticId\n     , FailureMode_Description AS FailureModeId\n     , FaultState\n     , UTC_StreamTimestamp AS UTC_FaultDateTime\n  FROM `FaultData`\n WHERE StreamDateTime &gt;= DATETIME(&#39;2026-06-25 00:00:00&#39;)\n   AND UTC_StreamTimestamp &gt; TIMESTAMP(&#39;2026-06-26 01:42:40 UTC&#39;)\n ORDER BY UTC_FaultDateTime&quot;,
+  &quot;data_preview&quot;: [
+    {&quot;DeviceId&quot;:&quot;b1F&quot;,&quot;FaultId&quot;:&quot;aF83…&quot;,&quot;DiagnosticId&quot;:&quot;DiagnosticDeviceHasBeenUnpluggedId&quot;,&quot;FailureModeId&quot;:&quot;NoFailureModeId&quot;,&quot;FaultState&quot;:&quot;Active&quot;,&quot;UTC_FaultDateTime&quot;:&quot;2026-06-29T14:02:17+00:00&quot;},
+    {&quot;DeviceId&quot;:&quot;b8&quot;,&quot;FaultId&quot;:&quot;aF91…&quot;,&quot;DiagnosticId&quot;:&quot;DiagnosticDeviceRestartedBecauseOfPowerLossId&quot;,&quot;FailureModeId&quot;:&quot;NoFailureModeId&quot;,&quot;FaultState&quot;:&quot;Active&quot;,&quot;UTC_FaultDateTime&quot;:&quot;2026-06-29T16:44:03+00:00&quot;},
+    … (18 more preview rows)
+  ],
+  &quot;row_count&quot;: 4918,
+  &quot;data_uri&quot;: &quot;https://storage.googleapis.com/ace-cli-sessions-prod-eu/query-results/a76aa649-d7e3-4811-ad93-f45651e99d16/turn_0.csv?X-Goog-Algorithm=GOOG4-RSA-SHA256&amp;X-Goog-Expires=86400&amp;X-Goog-Signature=…&quot;,
+  &quot;turn_id&quot;: 0,
+  &quot;columns&quot;: [{&quot;name&quot;:&quot;DeviceId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;FaultId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;DiagnosticId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;FailureModeId&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;FaultState&quot;,&quot;kind&quot;:&quot;text&quot;},{&quot;name&quot;:&quot;UTC_FaultDateTime&quot;,&quot;kind&quot;:&quot;instant&quot;}],
+  &quot;freshness&quot;: {&quot;status&quot;:&quot;fresh&quot;,&quot;message&quot;:&quot;&quot;}
+}</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.ExecuteMultiCall</code> — dimension snapshots + driver changes returned</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;calls&quot;: [
+    {
+      &quot;method&quot;: &quot;Get&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;Device&quot;,
+        &quot;propertySelector&quot;: {
+          &quot;fields&quot;: [
+            &quot;id&quot;,
+            &quot;name&quot;,
+            &quot;vehicleIdentificationNumber&quot;,
+            &quot;groups&quot;
+          ]
+        },
+        &quot;resultsLimit&quot;: 1000
+      }
+    },
+    {
+      &quot;method&quot;: &quot;Get&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;User&quot;,
+        &quot;search&quot;: {
+          &quot;isDriver&quot;: true
+        },
+        &quot;propertySelector&quot;: {
+          &quot;fields&quot;: [
+            &quot;id&quot;,
+            &quot;name&quot;,
+            &quot;firstName&quot;,
+            &quot;lastName&quot;,
+            &quot;activeFrom&quot;,
+            &quot;activeTo&quot;,
+            &quot;isDriver&quot;
+          ]
+        },
+        &quot;resultsLimit&quot;: 1000
+      }
+    },
+    {
+      &quot;method&quot;: &quot;Get&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;Rule&quot;,
+        &quot;propertySelector&quot;: {
+          &quot;fields&quot;: [
+            &quot;id&quot;,
+            &quot;name&quot;,
+            &quot;activeFrom&quot;,
+            &quot;activeTo&quot;
+          ]
+        },
+        &quot;resultsLimit&quot;: 1000
+      }
+    },
+    {
+      &quot;method&quot;: &quot;Get&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;Diagnostic&quot;,
+        &quot;propertySelector&quot;: {
+          &quot;fields&quot;: [
+            &quot;id&quot;,
+            &quot;name&quot;,
+            &quot;source&quot;,
+            &quot;unitOfMeasure&quot;
+          ]
+        },
+        &quot;resultsLimit&quot;: 1000
+      }
+    },
+    {
+      &quot;method&quot;: &quot;Get&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;Zone&quot;,
+        &quot;propertySelector&quot;: {
+          &quot;fields&quot;: [
+            &quot;id&quot;,
+            &quot;name&quot;,
+            &quot;groups&quot;
+          ]
+        },
+        &quot;resultsLimit&quot;: 1000
+      }
+    },
+    {
+      &quot;method&quot;: &quot;Get&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;Group&quot;,
+        &quot;propertySelector&quot;: {
+          &quot;fields&quot;: [
+            &quot;id&quot;,
+            &quot;name&quot;,
+            &quot;parent&quot;
+          ]
+        },
+        &quot;resultsLimit&quot;: 1000
+      }
+    },
+    {
+      &quot;method&quot;: &quot;Get&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;DriverChange&quot;,
+        &quot;search&quot;: {
+          &quot;fromDate&quot;: &quot;2026-06-26T01:42:40Z&quot;,
+          &quot;includeOverlappedChanges&quot;: true
+        },
+        &quot;propertySelector&quot;: {
+          &quot;fields&quot;: [
+            &quot;device&quot;,
+            &quot;driver&quot;,
+            &quot;dateTime&quot;,
+            &quot;type&quot;
+          ]
+        },
+        &quot;resultsLimit&quot;: 5000
+      }
+    }
+  ]
+}</pre>
+<p>Result</p>
+<pre>dim_device is the full fleet roster · dim_user includes driver Users · dim_rule · dim_diagnostic · dim_zone · dim_group refreshed via exact Get API · 1,126 DriverChange rows for bronze.driver_changes_raw</pre>
+</details>
+<details class="tool" data-write="1">
+<summary>Action: <code>motherduck.query_rw</code> — operational mirror loaded</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;sql&quot;: &quot;CREATE OR REPLACE TABLE silver.dim_user AS SELECT * FROM (VALUES (&#39;u_demo_17&#39;,&#39;Driver 17&#39;,true), (&#39;u_demo_31&#39;,&#39;Driver 31&#39;,true)) AS t(id, display_name, is_driver); CREATE OR REPLACE TABLE silver.driver_assignments AS SELECT * FROM (VALUES (&#39;Demo - 08&#39;,&#39;u_demo_17&#39;,TIMESTAMP &#39;2026-06-30 07:06:00&#39;), (&#39;Demo - 14&#39;,&#39;UnknownDriverId&#39;,TIMESTAMP &#39;2026-06-30 08:00:00&#39;)) AS t(device_name, driver_id, active_from_utc); CREATE OR REPLACE TABLE gold.driver_safety_score AS SELECT coalesce(u.display_name, a.driver_id) AS driver, count(*) AS assigned_events FROM silver.driver_assignments a LEFT JOIN silver.dim_user u ON u.id = a.driver_id GROUP BY 1;&quot;
+}</pre>
+<p>Result</p>
+<pre>6 fact families + 6 dimensions now queryable; trips can join through driver assignments to dim_user, while UnknownDriverId remains explicit</pre>
+</details>
+<div class="assistant">
+<p>Loaded — the warehouse now has <strong>6 fact families and 6 dimensions</strong>. The panel at the top shows them all; facts can now join to readable names through the dimensions.</p>
+</div>
+<div class="warehouse"><p><strong>MotherDuck</strong> — The warehouse now has trips, safety exceptions, status/engine telemetry, faults and the dimensions that decode them.</p>
+<dl><dt>Fact families</dt><dd>6</dd><dt>Driver dim</dt><dd>User.isDriver</dd><dt>Largest table</dt><dd>status_data</dd><dt>Gold marts</dt><dd>4</dd></dl>
+<p class="note">Loaded — but these trips went in append-only like GPS, and that&#39;s not safe yet: watch what tomorrow&#39;s re-split does to these rows.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="warehouse-restated.html">Wait — trips and driver assignments aren&#39;t append-only like GPS. Show me what breaks and how to reconcile it.</a></li>
+<li><a href="warehouse-enrichment.html">Hold on — fault and status rows don&#39;t include GPS coordinates? How would I put faults on a map?</a></li>
+<li><a href="warehouse-deletions.html">What happens when someone deletes a zone or deactivates a driver in Geotab? Does my warehouse notice?</a></li>
+<li><a href="./">Take me back to the fleet simulator.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>
