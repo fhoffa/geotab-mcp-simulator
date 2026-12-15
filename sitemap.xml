@@ -58,6 +58,13 @@
   <url><loc>https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep9-ev.html</loc></url>
   <url><loc>https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep9-ev-vegas.html</loc></url>
   <url><loc>https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep10-postedspeed.html</loc></url>
+  <url><loc>https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog.html</loc></url>
+  <url><loc>https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog-map.html</loc></url>
+  <url><loc>https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog-addresses.html</loc></url>
+  <url><loc>https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog-checks.html</loc></url>
+  <url><loc>https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog-packet-gps.html</loc></url>
+  <url><loc>https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog-packet.html</loc></url>
+  <url><loc>https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog-packet-full.html</loc></url>
   <url><loc>https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep12-investigate.html</loc></url>
   <url><loc>https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-dispatch.html</loc></url>
   <url><loc>https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-dispatch-send-45.html</loc></url>

@@ -42,13 +42,14 @@ window.SIM_I18N["es-ES"] = {
     ],
   },
   "hub": {
-    h: "50abab94",
+    h: "261b8a47",
     choices: [
       { say: "Dame mi revisión semanal de la flota de los últimos 7 días: averías, ralentí y conducción brusca, infracciones de HOS, pendientes de DVIR y actividad de viajes. Que sea un resumen corto sobre el que pueda actuar." },
       null,
       null,
       { say: "¿Por dónde pierde dinero mi flota? Suma los ahorros recuperables y prepara el caso de ROI." },
       { label: "🚦 ¿Quiénes son mis conductores con más riesgo?", say: "¿Quiénes son mis diez conductores con más riesgo esta semana y cuáles fueron sus principales eventos?" },
+      null,
       null,
       null,
       null,
@@ -514,6 +515,91 @@ window.SIM_I18N["es-ES"] = {
     choices: [
       { say: "Configura una alerta por exceder el límite señalizado en toda la flota y envíala a un responsable de flota." },
       { label: "📹 Sacar el vídeo de la dashcam de ese momento" },
+    ],
+  },
+  "ep-roadlog": {
+    h: "0fa74239",
+    events: [
+      null,
+      { summary: "1 viaje · 16:43:45 → 17:07:31 hora local · 14,5 km · solo el punto final" },
+      null,
+      { text: "Sí. Demo - 40 hizo un viaje en ese horario: **de 16:43 a 17:07** hora local, 14,5 km (9,0 mi), desde el norte de Las Vegas hasta el centro, con velocidad máxima de 88 km/h (55 mph). Tengo sus **152 puntos GPS con fecha y hora**, de 1 a 70 s entre uno y otro: alcanza para reconstruir la ruta y poner un enlace al mapa en cualquier momento del viaje.\n\nEl Historial de viajes muestra la misma ruta en su mapa; su lista solo da los extremos porque el registro del viaje guarda únicamente dónde se detuvo. Lo que ninguno tiene son nombres de calles: el registro son solo coordenadas. Si el investigador quiere algo que se pueda leer sin abrir un mapa, lo siguiente sería buscar las calles.\n\nUn detalle para el registro: la API trabaja en UTC, así que las 16:40 del día 10 eran las 00:40 UTC del 11." },
+    ],
+  },
+  "ep-roadlog-map": {
+    h: "2a004787",
+    events: [
+      null,
+      { text: "La línea azul une 86 de los puntos registrados, tal como se grabaron (se omiten las repeticiones mientras estaba aparcado). El norte de Las Vegas está arriba y el centro abajo a la derecha.\n\nDos advertencias si esto se lee como evidencia. Entre dos puntos la línea es recta, así que muestra dónde pudo haber estado el vehículo, no dónde estuvo. Y la cuadrícula de fondo está dibujada para orientarse; el registro son las coordenadas." },
+    ],
+  },
+  "ep-roadlog-addresses": {
+    h: "3582bb05",
+    events: [
+      { text: "MyGeotab tiene una búsqueda de direcciones, `GetAddresses`. Le voy a enviar los puntos donde el viaje se detiene y gira." },
+      null,
+      null,
+      null,
+      null,
+      { summary: "49 puntos · un aparcamiento, luego N Decatur Blvd" },
+      null,
+      null,
+      null,
+      { text: "Esta es la ruta, calle por calle (hora local):\n\n1. **16:43:45–16:45:47** · En un aparcamiento (sin nombre) · 15 puntos, hasta 31 km/h · a 60–89 m de la calle\n2. **16:45:53–16:55:41** · North Decatur Boulevard · 51 puntos, hasta 87 km/h · a 0,2–87 m de la calle\n3. **16:55:44–17:01:10** · North Rancho Drive · 31 puntos, hasta 88 km/h · a 0,8–8 m de la calle · incluye 1 punto a las 16:57:30 más cercano a Smoke Ranch Road (un cruce)\n4. **17:01:16–17:02:54** · South Rancho Drive · 10 puntos, hasta 79 km/h · a 3–8 m de la calle\n5. **17:02:57–17:05:18** · Alta Drive · 22 puntos, hasta 70 km/h · a 0,3–7 m de la calle\n6. **17:05:26–17:05:43** · West Bonneville Avenue · 4 puntos, hasta 57 km/h · a 0,2–9 m de la calle · incluye 1 punto a las 17:05:30 más cercano a los carriles exprés de la I-15 (un cruce)\n7. **17:05:46–17:07:31** · Las Vegas Premium Outlets Drive · 17 puntos, hasta 24 km/h · a 3–31 m de la calle\n\nSon **estimaciones, no registros**: la calle con nombre más cercana a cada punto, y la distancia dice qué tan cerca, no que el vehículo iba por ella. Por eso dejé el inicio sin nombre: esos puntos están en un aparcamiento a 60–90 m de cualquier calle. Los dos cruces son puntos sueltos más cercanos a una calle transversal, no giros. (Las cuatro llamadas devolvieron 150 filas; tres de ellas descartan los puntos sin una calle con nombre cerca, así que ese número no se contrasta con los 152 puntos GPS).\n\nAntes de que lo envíes, ¿quieres que revise si se disparó alguna regla de exceso de velocidad o de colisión en el viaje? Lo más probable es que el investigador lo pregunte." },
+    ],
+  },
+  "ep-roadlog-checks": {
+    h: "ec0b95f9",
+    events: [
+      null,
+      null,
+      null,
+      null,
+      { text: "Una regla se disparó en el viaje: una **excepción por límite señalizado, 17:00:56–17:01:23**, a 77–79 km/h (48–49 mph) donde el límite es 35 mph, en Rancho Dr, donde cambia de North a South. También se dispararon cuatro ventanas cortas de exceso de velocidad por GPS (16:59:44, 17:00:33, 17:03:35, 17:04:27). Las máximas de 54–55 mph en los tramos de 45 mph de Decatur y Rancho no dispararon la regla de límite señalizado.\n\nNo se disparó ninguna regla de colisión, ni para este vehículo ni en ninguna parte de la flota en los últimos 30 días, así que nada en los datos marca un impacto. Y el viaje no tiene conductor asignado (`UnknownDriverId`): muestra adónde fue el vehículo, no quién lo conducía." },
+    ],
+  },
+  "ep-roadlog-packet-gps": {
+    h: "4c409eeb",
+    events: [
+      { text: "Aquí tienes un resumen para enviar junto con la **exportación del informe Log Data** de MyGeotab para la misma ventana, que es el registro oficial. Lo que registró el dispositivo (horas, coordenadas, velocidades) va separado de lo que es inferido.\n\n**Registro del viaje del vehículo: Demo - 40, jueves 10 de dic. de 2026**\n\n- **Fuente:** base de datos de MyGeotab demo_vegas, dispositivo b28, leída con el conector MCP de Geotab.\n- **Viaje (registrado):** 16:43:45–17:07:31 PST (00:43:45–01:07:31 UTC del 11 de dic.), 14,5 km (9,0 mi), velocidad máxima de 88 km/h (55 mph). Sin conductor asignado.\n- **Ruta (registrada):** 152 puntos GPS, de 1 a 70 s entre uno y otro, todos en la exportación de Log Data. Las posiciones entre puntos son interpoladas.\n- **Calles:** no incluidas. El registro GPS no tiene nombres de calles; el enlace al mapa de cada punto clave muestra dónde está.\n- **Reglas de velocidad y colisión:** no revisadas.\n" },
+    ],
+    choices: [
+      { label: "🛣️ Añadir los nombres de las calles",
+        say: "¿Puedes añadir los nombres de las calles?" },
+    ],
+  },
+  "ep-roadlog-packet": {
+    h: "00c5216e",
+    events: [
+      { text: "Aquí tienes un resumen para enviar junto con la **exportación del informe Log Data** de MyGeotab para la misma ventana, que es el registro oficial. Lo que registró el dispositivo (horas, coordenadas, velocidades) va separado de lo que es inferido.\n\n**Registro del viaje del vehículo: Demo - 40, jueves 10 de dic. de 2026**\n\n- **Fuente:** base de datos de MyGeotab demo_vegas, dispositivo b28, leída con el conector MCP de Geotab.\n- **Viaje (registrado):** 16:43:45–17:07:31 PST (00:43:45–01:07:31 UTC del 11 de dic.), 14,5 km (9,0 mi), velocidad máxima de 88 km/h (55 mph). Sin conductor asignado.\n- **Ruta (registrada):** 152 puntos GPS, de 1 a 70 s entre uno y otro, todos en la exportación de Log Data. Las posiciones entre puntos son interpoladas.\n- **Calles (estimadas):** la calle con nombre más cercana a cada punto en el mapa de calles de Geotab: N Decatur Blvd, N Rancho Dr, S Rancho Dr, Alta Dr, W Bonneville Ave, hasta terminar junto a Las Vegas Premium Outlets Dr. El inicio está en un aparcamiento sin ninguna calle con nombre a menos de 100 m. La más cercana no prueba que sea la calle recorrida.\n- **Reglas de velocidad y colisión:** no revisadas.\n" },
+      { text: "**Puntos clave** (hora local · velocidad registrada · coordenadas, cada una con enlace al mapa)\n\n" + window.roadLogKeyPoints([
+        "inicio, en un aparcamiento (ninguna calle con nombre a menos de 100 m)",
+        "detenido 64 s en N Decatur Blvd",
+        "detenido 95 s en N Decatur Blvd, luego a N Rancho Dr",
+        "N Rancho Dr, velocidad máxima del viaje",
+        "N Rancho Dr",
+        "N Rancho Dr, 77–79 km/h hasta las 17:01:24",
+        "S Rancho Dr",
+        "detenido 53 s en S Rancho Dr, luego hacia el este por Alta Dr",
+        "el viaje termina junto a Las Vegas Premium Outlets Dr",
+      ]) },
+    ],
+  },
+  "ep-roadlog-packet-full": {
+    h: "04d6dcb2",
+    events: [
+      { text: "Aquí tienes un resumen para enviar junto con la **exportación del informe Log Data** de MyGeotab para la misma ventana, que es el registro oficial. Lo que registró el dispositivo (horas, coordenadas, velocidades) va separado de lo que es inferido.\n\n**Registro del viaje del vehículo: Demo - 40, jueves 10 de dic. de 2026**\n\n- **Fuente:** base de datos de MyGeotab demo_vegas, dispositivo b28, leída con el conector MCP de Geotab.\n- **Viaje (registrado):** 16:43:45–17:07:31 PST (00:43:45–01:07:31 UTC del 11 de dic.), 14,5 km (9,0 mi), velocidad máxima de 88 km/h (55 mph). Sin conductor asignado.\n- **Ruta (registrada):** 152 puntos GPS, de 1 a 70 s entre uno y otro, todos en la exportación de Log Data. Las posiciones entre puntos son interpoladas.\n- **Calles (estimadas):** la calle con nombre más cercana a cada punto en el mapa de calles de Geotab: N Decatur Blvd, N Rancho Dr, S Rancho Dr, Alta Dr, W Bonneville Ave, hasta terminar junto a Las Vegas Premium Outlets Dr. El inicio está en un aparcamiento sin ninguna calle con nombre a menos de 100 m. La más cercana no prueba que sea la calle recorrida.\n- **Reglas de velocidad:** una excepción por límite señalizado, 17:00:56–17:01:23, a 48–49 mph donde el límite es 35, y cuatro ventanas cortas de exceso de velocidad por GPS.\n- **Detección de colisiones:** no se disparó ninguna regla de accidente ni de colisión.\n" },
+      { text: "**Puntos clave** (hora local · velocidad registrada · coordenadas, cada una con enlace al mapa)\n\n" + window.roadLogKeyPoints([
+        "inicio, en un aparcamiento (ninguna calle con nombre a menos de 100 m)",
+        "detenido 64 s en N Decatur Blvd",
+        "detenido 95 s en N Decatur Blvd, luego a N Rancho Dr",
+        "N Rancho Dr, velocidad máxima del viaje, 55 mph con límite de 45",
+        "N Rancho Dr, el límite señalizado baja a 35 mph",
+        "N Rancho Dr, dentro de la excepción por límite señalizado (17:00:56–17:01:23)",
+        "S Rancho Dr, fin del tramo de la excepción",
+        "detenido 53 s en S Rancho Dr, luego hacia el este por Alta Dr",
+        "el viaje termina junto a Las Vegas Premium Outlets Dr",
+      ]) },
     ],
   },
   "ep12-investigate": {

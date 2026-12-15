@@ -655,6 +655,18 @@ html.i18n-pending body { visibility: hidden; }
 .map-road-local { stroke-width: 2.5; stroke: #fbfcfb; }
 .map-road-arterial { stroke-width: 5.2; stroke: #fffef9; }
 .map-road-highway { stroke-width: 8.4; stroke: #dbeef2; }
+/* a vehicle's logged route (road log) and the stretch a rule flagged */
+.map-road-casing-route { stroke-width: 7.5; stroke: rgba(255, 255, 255, 0.92); }
+.map-road-route { stroke-width: 4; stroke: #1d5fa8; }
+.map-road-casing-flagged { stroke-width: 10; stroke: rgba(255, 255, 255, 0.95); }
+.map-road-flagged { stroke-width: 6; stroke: #d9730d; }
+.map-canvas-route {
+  aspect-ratio: 5 / 6;
+  max-width: 440px;
+  margin: 0 auto;
+}
+/* anchor route-map pins on the dot (13px), not the dot + label */
+.map-canvas-route .map-pin { transform: translate(-6.5px, -50%); }
 .map-road-label {
   fill: rgba(80, 94, 110, 0.72);
   font-size: 2.85px;

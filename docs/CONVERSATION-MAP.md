@@ -24,6 +24,16 @@ flowchart TD
     %% --- Safety ---
     hub -->|"❓ Why speeding up?"| ep2["Ep2 · Ask why"]
     hub -->|"🛣️ Was that road that fast?"| ep10["Ep10 · Posted-speed check"]
+    hub -->|"🚔 Road-by-road trip history"| epRL["Road log · Rebuild a trip road by road"]
+    epRL -->|"map (side view, resumes)"| epRLm["Road log · Route map"]
+    epRL -->|"which streets?"| epRLa["Road log · Which streets it was on"]
+    epRL -->|"something to send"| epRLg["Road log · Summary from the GPS log"]
+    epRLg -->|"add streets"| epRLa
+    epRLa -->|"check speed + collisions"| epRLc["Road log · Speed and collision checks"]
+    epRLa -->|"just write it up"| epRLp["Road log · Summary with streets"]
+    epRLp -->|"check first"| epRLc
+    epRLc -->|"write it up"| epRLf["Road log · Investigator packet"]
+    epRLf -->|"another vehicle"| ep10
     hub -->|"🚦 Riskiest drivers?"| epSR["Safety · Driver safety scorecard"]
     hub -->|"🛑 Harsh braking by driver"| epSH["Safety · Harsh braking by driver"]
     hub -->|"🏫 School-zone speeding?"| epSS["Safety · School zones"]
@@ -131,13 +141,13 @@ flowchart TD
     hub -->|"🦆 Build a MotherDuck warehouse"| wh["Warehouse · intro → setup → first load → layering → incremental → operational mirror → quality → costs → answers"]
 ```
 
-## Nodes (121)
+## Nodes (128)
 
 | id | title | database | leads to |
 |---|---|---|---|
 | `connect` | Connect the connector | — | `authorize` |
 | `authorize` | Authorize | — | `hub` (auto) |
-| `hub` | Pick a question (hub) | — | `ep1-answer`, `ep-agentic-safety`, `warehouse-intro`, `ep-roi`, `ep-safety-risk`, `ep-safety-harsh`, `ep-safety-schoolzone`, `ep2-answer`, `ep10-postedspeed`, `ep7-ace`, `ep8-maintenance`, `ep-maint-overdue`, `ep-maint-severity`, `ep-maint-downtime`, `ep12-investigate`, `ep5-answer`, `ep-ops-fuel`, `ep-ops-idle`, `ep9-ev-vegas`, `ep9-fleet-hub`, `ep3-answer`, `ep-zonelife-answer`, `ep1-skill-first`, `ep4-answer`, `ep-agentic-coaching`, `carto-explore`, `ep-dispatch`, `ep-field-service-open`, `ep13-salesforce`, `ep-exec` |
+| `hub` | Pick a question (hub) | — | `ep1-answer`, `ep-agentic-safety`, `warehouse-intro`, `ep-roi`, `ep-safety-risk`, `ep-safety-harsh`, `ep-safety-schoolzone`, `ep2-answer`, `ep10-postedspeed`, `ep-roadlog`, `ep7-ace`, `ep8-maintenance`, `ep-maint-overdue`, `ep-maint-severity`, `ep-maint-downtime`, `ep12-investigate`, `ep5-answer`, `ep-ops-fuel`, `ep-ops-idle`, `ep9-ev-vegas`, `ep9-fleet-hub`, `ep3-answer`, `ep-zonelife-answer`, `ep1-skill-first`, `ep4-answer`, `ep-agentic-coaching`, `carto-explore`, `ep-dispatch`, `ep-field-service-open`, `ep13-salesforce`, `ep-exec` |
 | `ep1-answer` | Ep1 · Weekly review | demo_vegas | `ep1-shape-viz`, `ep7-ace`, `hub` |
 | `ep1-shape-viz` | Ep1 · Shape it: chart the speeding | demo_vegas | `ep1-shape-brief`, `hub` |
 | `ep1-shape-brief` | Ep1 · Shape it: the reshaped brief | — | `ep1-skill`, `hub` |
@@ -192,6 +202,13 @@ flowchart TD
 | `ep9-ev` | Ep9 · EV-conversion case (Sprinters) | demo_spain | `ep3-answer`, `hub`, restart |
 | `ep9-ev-vegas` | Ep9 · EV-conversion case (Vegas) | demo_vegas | `ep2-answer`, `hub`, restart |
 | `ep10-postedspeed` | Ep10 · Posted-speed truth-check | demo_vegas | `ep2-action`, `ep-dashcam`, `ep9-fleet-01-vegas`, `hub` |
+| `ep-roadlog` | Road log · Rebuild a trip road by road | demo_vegas | `ep-roadlog-map`, `ep-roadlog-addresses`, `ep-roadlog-packet-gps`, `hub`, restart |
+| `ep-roadlog-map` | Road log · Route map | demo_vegas | back to the previous step, `hub`, restart |
+| `ep-roadlog-addresses` | Road log · Which streets it was on | demo_vegas | `ep-roadlog-checks`, `ep-roadlog-packet`, `ep-roadlog-map`, `hub`, restart |
+| `ep-roadlog-checks` | Road log · Speed and collision checks | demo_vegas | `ep-roadlog-packet-full`, `ep-roadlog-map`, `hub`, restart |
+| `ep-roadlog-packet-gps` | Road log · Summary from the GPS log | demo_vegas | `ep-roadlog-addresses`, `ep-roadlog-map`, `hub`, restart |
+| `ep-roadlog-packet` | Road log · Summary with streets | demo_vegas | `ep-roadlog-checks`, `ep-roadlog-map`, `hub`, restart |
+| `ep-roadlog-packet-full` | Road log · Investigator packet | demo_vegas | `ep-roadlog-map`, `ep10-postedspeed`, `hub`, restart |
 | `ep12-investigate` | Ep12 · Investigation loop | demo_spain | `ep5-answer`, `ep8-maintenance`, `hub`, restart |
 | `ep-dispatch` | Ep-Dispatch · Closest available vehicle | demo_vegas | `ep-dispatch-chart`, `ep-dispatch-map`, `ep-dispatch-send-45`, `ep-dispatch-send-50`, `hub`, restart |
 | `ep-dispatch-send-45` | Ep-Dispatch · Dispatch Demo - 45 | demo_vegas | `hub`, restart |

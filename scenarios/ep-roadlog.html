@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Police asked us for a street-by-street history of Demo - 40&#39;s trip on… — Geotab MCP simulator</title>
+<meta name="description" content="Let me find that trip and pull its GPS log.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Police asked us for a street-by-street history of Demo - 40&#39;s trip on… — Geotab MCP simulator">
+<meta property="og:description" content="Let me find that trip and pull its GPS log.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Police asked us for a street-by-street history of Demo - 40's trip on Thursday 10 Dec, roughly 4:40–5:10 pm. I can see where it started and ended, but can I give them the route in a form they can use?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog.html","description":"Let me find that trip and pull its GPS log.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Police asked us for a street-by-street history of Demo -…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Police asked us for a street-by-street history of Demo - 40&#39;s trip on Thursday 10 Dec, roughly 4:40–5:10 pm. I can see where it started and ended, but can I give them the route in a form they can use?</h1>
+<p><a class="cta" href="../?n=ep-roadlog">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Get</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Let me find that trip and pull its GPS log.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — 1 trip · 16:43:45 → 17:07:31 local · 14.5 km · end point only</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Trip&quot;,
+  &quot;search&quot;: {
+    &quot;deviceSearch&quot;: {
+      &quot;id&quot;: &quot;b28&quot;
+    },
+    &quot;fromDate&quot;: &quot;2026-12-11T00:30:00Z&quot;,
+    &quot;toDate&quot;: &quot;2026-12-11T01:15:00Z&quot;
+  },
+  &quot;propertySelector&quot;: {
+    &quot;fields&quot;: [
+      &quot;id&quot;,
+      &quot;start&quot;,
+      &quot;stop&quot;,
+      &quot;distance&quot;,
+      &quot;drivingDuration&quot;,
+      &quot;maximumSpeed&quot;,
+      &quot;averageSpeed&quot;,
+      &quot;stopPoint&quot;,
+      &quot;driver&quot;
+    ]
+  }
+}</pre>
+<p>Result</p>
+<pre>[
+  {
+    &quot;id&quot;: &quot;b7EA1E&quot;,
+    &quot;start&quot;: &quot;2026-12-11T00:43:45.060Z&quot;,
+    &quot;stop&quot;: &quot;2026-12-11T01:07:31.060Z&quot;,
+    &quot;distance&quot;: 14.53,          // km
+    &quot;drivingDuration&quot;: &quot;00:23:46&quot;,
+    &quot;maximumSpeed&quot;: 88, &quot;averageSpeed&quot;: 36.69,  // km/h
+    &quot;stopPoint&quot;: { &quot;x&quot;: -115.15837097167969, &quot;y&quot;: 36.16593933105469 },
+    &quot;driver&quot;: &quot;UnknownDriverId&quot;
+  }
+]
+// no startPoint and no path: a Trip only records where it ended</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — 152 GPS points · 1 to 70 s apart · first and last inside the trip</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;LogRecord&quot;,
+  &quot;search&quot;: {
+    &quot;deviceSearch&quot;: {
+      &quot;id&quot;: &quot;b28&quot;
+    },
+    &quot;fromDate&quot;: &quot;2026-12-11T00:43:45.060Z&quot;,
+    &quot;toDate&quot;: &quot;2026-12-11T01:07:32Z&quot;
+  },
+  &quot;propertySelector&quot;: {
+    &quot;fields&quot;: [
+      &quot;dateTime&quot;,
+      &quot;latitude&quot;,
+      &quot;longitude&quot;,
+      &quot;speed&quot;
+    ]
+  },
+  &quot;sort&quot;: {
+    &quot;sortBy&quot;: &quot;date&quot;,
+    &quot;sortDirection&quot;: &quot;asc&quot;
+  },
+  &quot;resultsLimit&quot;: 5000
+}</pre>
+<p>Result</p>
+<pre>[
+  { &quot;dateTime&quot;: &quot;2026-12-11T00:43:45.000Z&quot;, &quot;latitude&quot;: 36.2725906, &quot;longitude&quot;: -115.209114, &quot;speed&quot;: 0 },
+  { &quot;dateTime&quot;: &quot;2026-12-11T00:47:22.060Z&quot;, &quot;latitude&quot;: 36.2690811, &quot;longitude&quot;: -115.206963, &quot;speed&quot;: 37 },
+  { &quot;dateTime&quot;: &quot;2026-12-11T00:48:15.060Z&quot;, &quot;latitude&quot;: 36.26194,   &quot;longitude&quot;: -115.207268, &quot;speed&quot;: 0 },
+  …
+  { &quot;dateTime&quot;: &quot;2026-12-11T01:00:58.060Z&quot;, &quot;latitude&quot;: 36.1760521, &quot;longitude&quot;: -115.174835, &quot;speed&quot;: 77 },
+  { &quot;dateTime&quot;: &quot;2026-12-11T01:01:04.060Z&quot;, &quot;latitude&quot;: 36.1750526, &quot;longitude&quot;: -115.174095, &quot;speed&quot;: 79 },
+  …
+  { &quot;dateTime&quot;: &quot;2026-12-11T01:07:32.000Z&quot;, &quot;latitude&quot;: 36.1659393, &quot;longitude&quot;: -115.158371, &quot;speed&quot;: 0 }
+]
+// 152 rows, hasMoreResults: false · speed is km/h · raw GPS, not snapped to roads</pre>
+</details>
+<div class="assistant">
+<p>Yes. Demo - 40 made one trip in that window: <strong>16:43 to 17:07</strong> local, 14.5 km (9.0 mi), from north Las Vegas into downtown, top speed 88 km/h (55 mph). I have its <strong>152 timestamped GPS points</strong>, 1 to 70 s apart, which is enough to rebuild the route and put a map link on any moment of it.</p>
+<p>Trips History replays the same route on its map; its list shows only the ends because the trip record itself keeps only where it stopped. What neither has is street names: the log is coordinates only. If the investigator wants something readable without a map, I&#39;d look the streets up next.</p>
+<p>One detail for the record: the API works in UTC, so 4:40 pm on the 10th was 00:40 UTC on the 11th.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-roadlog-map.html">Show me the route on a map.</a></li>
+<li><a href="ep-roadlog-addresses.html">The street names would help. They want something they can read without opening a map.</a></li>
+<li><a href="ep-roadlog-packet-gps.html">Give me something I can send them.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

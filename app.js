@@ -1093,8 +1093,11 @@
     var lang = new URLSearchParams(location.search).get("lang");
     var url = location.pathname + "?" + (lang ? "lang=" + encodeURIComponent(lang) + "&" : "") + "n=" + encodeURIComponent(id);
     // push = a counted, user-initiated step; replace = silent (boot / auto-advance)
-    if (mode === "push") history.pushState({ n: id }, "", url);
-    else history.replaceState({ n: id }, "", url);
+    // `prev` remembers the step this one was reached from, so back/forward can
+    // rebuild the same lead-up (a "resume" choice depends on it)
+    var state = { n: id, prev: previousNodeId };
+    if (mode === "push") history.pushState(state, "", url);
+    else history.replaceState(state, "", url);
   }
 
   async function playNode(id, navMode) {
@@ -1309,10 +1312,15 @@
   // the target node live so it animates in and shows its choices. The chapter
   // starts just after the last ENTRY_NODES step, so a mid-warehouse link opens at
   // warehouse-intro (with its framing question) rather than at "connect".
-  function jumpToNode(id, finalMode) {
+  // `via`, when known (from history.state), is the node this one was reached
+  // from: the lead-up then goes through it rather than the shortest path.
+  function jumpToNode(id, finalMode, via) {
     playToken++;
     clearChat();
     var chain = pathTo(id);
+    var link = via && NODES[via] && (NODES[via].choices || []).filter(function (c) { return c.next === id; })[0];
+    var viaChain = link && pathTo(via);
+    if (viaChain) chain = viaChain.concat([{ id: id, say: link.say || link.label || null }]);
     if (!chain) { playNode(id, finalMode); return; } // unreachable — just play it
     var start = 0;
     for (var i = 0; i < chain.length - 1; i++) { if (ENTRY_NODES[chain[i].id]) start = i + 1; }
@@ -1477,7 +1485,7 @@
     var id = idFromUrl();
     if (id === REAL_ACCOUNT_HASH) { openTryReal(); return; }
     closeTryReal();
-    if (NODES[id]) { closeLanding(); jumpToNode(id, "none"); }
+    if (NODES[id]) { closeLanding(); jumpToNode(id, "none", history.state && history.state.prev); }
   });
 
   /* ---------------------------------------------------------------- boot */
@@ -1498,7 +1506,7 @@
   var hasNode = !!NODES[bootId];
   if (hasNode) closeLanding();
   // Deep link to a mid-flow node → rebuild its lead-up context; otherwise start fresh.
-  if (hasNode && bootId !== GRAPH.start) jumpToNode(bootId, "replace");
+  if (hasNode && bootId !== GRAPH.start) jumpToNode(bootId, "replace", history.state && history.state.n === bootId && history.state.prev);
   else playNode(GRAPH.start, "replace");
   if (bootId === REAL_ACCOUNT_HASH) {
     openTryReal();
