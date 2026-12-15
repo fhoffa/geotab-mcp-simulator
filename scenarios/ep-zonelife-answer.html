@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Before I automate anything with zones and rules, walk me through… — Geotab MCP simulator</title>
+<meta name="description" content="Before I build anything you&#39;d rely on, let&#39;s prove the whole lifecycle actually works — create a zone and a rule, confirm they&#39;re really there, then…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-answer.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Before I automate anything with zones and rules, walk me through… — Geotab MCP simulator">
+<meta property="og:description" content="Before I build anything you&#39;d rely on, let&#39;s prove the whole lifecycle actually works — create a zone and a rule, confirm they&#39;re really there, then…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-answer.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Before I automate anything with zones and rules, walk me through creating a disposable test zone and rule, verifying they exist, then deleting both and confirming they're actually gone — not just deactivated.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-answer.html","description":"Before I build anything you'd rely on, let's prove the whole lifecycle actually works — create a zone and a rule, confirm they're really there, then…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Before I automate anything with zones and rules, walk me…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-answer.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Before I automate anything with zones and rules, walk me through creating a disposable test zone and rule, verifying they exist, then deleting both and confirming they&#39;re actually gone — not just deactivated.</h1>
+<p><a class="cta" href="../?n=ep-zonelife-answer">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.GetCountOf</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Before I build anything you&#39;d rely on, let&#39;s prove the whole lifecycle actually works — create a zone and a rule, confirm they&#39;re really there, then delete both and confirm they&#39;re <em>really</em> gone, not just deactivated. Checking the current baseline first.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetCountOf</code> — 0 zones currently on this database</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Zone&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: 0
+}</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetCountOf</code> — 17 rules — the stock set (Speeding, Harsh Braking, Collision, Seatbelt, …)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Rule&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: 17
+}</pre>
+</details>
+<div class="assistant">
+<p>No zones yet, 17 stock rules already in place, no custom zone-based ones. I&#39;ll create a throwaway pair — named unmistakably as test data — verify them, then tear both down and confirm the counts land back on 0 and 17.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-zonelife-create.html">Go ahead — create a disposable test zone and rule so we can verify the full lifecycle including deletion.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

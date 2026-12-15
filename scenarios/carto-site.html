@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where would a sixth hub add the most reach? — Geotab MCP simulator</title>
+<meta name="description" content="Checking drive times for every possible spot would take hundreds of calls, so I&#39;ll do it in two steps. First a quick shortlist by straight-line distance:…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-site.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Where would a sixth hub add the most reach? — Geotab MCP simulator">
+<meta property="og:description" content="Checking drive times for every possible spot would take hundreds of calls, so I&#39;ll do it in two steps. First a quick shortlist by straight-line distance:…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-site.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Where would a sixth hub add the most reach?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-site.html","description":"Checking drive times for every possible spot would take hundreds of calls, so I'll do it in two steps. First a quick shortlist by straight-line distance:…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Where would a sixth hub add the most reach?","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-site.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Where would a sixth hub add the most reach?</h1>
+<p><a class="cta" href="../?n=carto-site">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>carto.execute_query</code>, <code>carto.calculate_isolines</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Checking drive times for every possible spot would take hundreds of calls, so I&#39;ll do it in two steps. First a quick shortlist by straight-line distance: call a neighborhood uncovered if it&#39;s more than 8 km from the nearest hub, and score each possible spot by how many uncovered residents live within 8 km of it. Then a proper drive-time check on the winner.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.execute_query</code> — top 5 cells · 225k uncovered residents within 8 km of #1</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;connection_name&quot;: &quot;carto_dw&quot;,
+  &quot;sql&quot;: &quot;WITH hubs AS ( … ),   -- the five hub cells\nstudy AS (   -- populated cells within 55 rings of central Las Vegas\n  SELECT h3, population FROM kontur_population\n  WHERE population &gt; 0\n    AND h3 IN UNNEST(H3_KRING(H3_FROMLONGLAT(-115.2, 36.15, 8), 55))\n), uncovered AS (   -- more than 8 km in a straight line from the nearest hub\n  SELECT s.h3, s.population FROM study s\n  WHERE (SELECT MIN(ST_DISTANCE(H3_CENTER(s.h3), H3_CENTER(h.h3))) FROM hubs h) &gt; 8000\n)\nSELECT c.h3, ST_Y(H3_CENTER(c.h3)) AS lat, ST_X(H3_CENTER(c.h3)) AS lon,\n       SUM(u.population) AS uncovered_within_8km\nFROM study c JOIN uncovered u\n  ON ST_DISTANCE(H3_CENTER(c.h3), H3_CENTER(u.h3)) &lt;= 8000\nWHERE c.population &gt; 50   -- candidate cells\nGROUP BY c.h3\nORDER BY uncovered_within_8km DESC\nLIMIT 5&quot;
+}</pre>
+<p>Result</p>
+<pre>1 · 88298616ebfffff · 36.1718, -115.0580 · 225,133
+2 · 88298616c7fffff · 36.1701, -115.0687 · 224,552
+3 · 88298616c3fffff · 36.1683, -115.0795 · 222,255
+4 · 88298616c5fffff · 36.1636, -115.0616 · 222,076
+5 · 88298616c1fffff · 36.1618, -115.0724 · 221,470</pre>
+</details>
+<div class="assistant">
+<p>To see why those five win, I&#39;ll pull every cell with its distance to the nearest hub and its score:</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.execute_query</code> — 2,090 cells · distance to nearest hub + score</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;connection_name&quot;: &quot;carto_dw&quot;,
+  &quot;sql&quot;: &quot;WITH hubs AS ( … ), study AS ( … ), uncovered AS ( … )   -- same as above\nSELECT s.h3, s.population,\n  (SELECT MIN(ST_DISTANCE(H3_CENTER(s.h3), H3_CENTER(h.h3))) FROM hubs h) / 1000 AS dist_km_to_nearest_hub,\n  (SELECT SUM(u.population) FROM uncovered u\n     WHERE ST_DISTANCE(H3_CENTER(s.h3), H3_CENTER(u.h3)) &lt;= 8000) AS score\nFROM study s&quot;
+}</pre>
+<p>Result</p>
+<pre>2,090 rows · h3, population, dist_km_to_nearest_hub, score
+// top score: 88298616ebfffff · 225,133 (candidate #1)</pre>
+</details>
+<div class="assistant">
+<p>Red cells are more than 8 km from every hub, so they count as uncovered. The second map scores each spot by how many of those residents live within 8 km of it.</p>
+</div>
+<figure class="map">
+<img src="../assets/carto-gaps.webp" alt="Gaps · more than 8 km from the nearest hub" loading="lazy">
+<figcaption>Gaps · more than 8 km from the nearest hub — Red = populated cells more than 8 km in a straight line from every hub · dashed rings = 8 km around each hub</figcaption>
+<p class="note">Drawn by the assistant from this session&#39;s CARTO query results · residents: Kontur Population (H3 res 8) · snapshot 1 Oct 2026, ~02:08 UTC</p>
+</figure>
+<figure class="map">
+<img src="../assets/carto-site-score.webp" alt="Candidate score · uncovered residents within 8 km" loading="lazy">
+<figcaption>Candidate score · uncovered residents within 8 km — Darker = more uncovered residents within 8 km · top five candidates circled</figcaption>
+<p class="note">Drawn by the assistant from this session&#39;s CARTO query results · residents: Kontur Population (H3 res 8) · snapshot 1 Oct 2026, ~02:08 UTC</p>
+</figure>
+<div class="assistant">
+<p>The top five are neighboring cells within about 2 km of each other, and their scores are within 2%. So the answer is this part of town, not one exact cell. I&#39;ll check the top one by drive time:</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.calculate_isolines</code> — Top cell · 15-min drive area (GeoJSON)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;operation&quot;: &quot;isolines&quot;,
+  &quot;origin&quot;: &quot;-115.0580,36.1718&quot;,
+  &quot;range&quot;: &quot;900&quot;,
+  &quot;range_type&quot;: &quot;time&quot;
+}</pre>
+<p>Result</p>
+<pre>{ &quot;type&quot;: &quot;MultiPolygon&quot;, &quot;coordinates&quot;: [ [ [ [-115.2…, 36.1…], [-115.2…, 36.1…], … ] ], … ] }
+// 3 parts · 15-minute drive by car (900 s)</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>carto.execute_query</code> — +181k residents newly covered · coverage 80% → 88.5%</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;connection_name&quot;: &quot;carto_dw&quot;,
+  &quot;sql&quot;: &quot;WITH isolines AS ( … ),   -- the five existing drive areas, inlined as before\nnew_area AS (SELECT ST_GEOGFROMGEOJSON(&#39;{\&quot;type\&quot;:\&quot;MultiPolygon\&quot;,\&quot;coordinates\&quot;:[…]}&#39;) AS geom)\n-- residents inside the new drive area and outside all five existing ones\nSELECT SUM(population) AS newly_covered FROM kontur_population p, new_area n\nWHERE ST_CONTAINS(n.geom, H3_CENTER(p.h3))\n  AND NOT EXISTS (SELECT 1 FROM isolines i WHERE ST_CONTAINS(i.geom, H3_CENTER(p.h3)))&quot;
+}</pre>
+<p>Result</p>
+<pre>newly_covered · 181,015
+// coverage with six hubs: 88.5%</pre>
+</details>
+<figure class="map">
+<img src="../assets/carto-sixth-hub.webp" alt="Proposed sixth hub · 15-minute drive area" loading="lazy">
+<figcaption>Proposed sixth hub · 15-minute drive area — +181k residents newly within 15 min · coverage → 88.5%</figcaption>
+<p class="note">Drawn by the assistant from this session&#39;s CARTO query results · residents: Kontur Population (H3 res 8) · drive areas simplified · snapshot 1 Oct 2026, ~02:08 UTC</p>
+</figure>
+<div class="assistant">
+<p><strong>The best area is just east of Central, around 36.17°N, 115.06°W.</strong> A hub there would put <strong>181k more people</strong> within a 15-minute drive, taking coverage from 80% to 88.5%.</p>
+<p>The 225k and the 181k measure different things. 225k is people more than 8 km in a straight line from any hub who live within 8 km of the site. 181k is people inside the new 15-minute drive area who aren&#39;t already inside one of the five existing ones. (The two yardsticks disagree today too: 8 km in a straight line from a hub covers 68%, the 15-minute drive areas about 80%.)</p>
+<p>That&#39;s the answer if the new hub should serve the most residents. A different goal moves it: higher-income areas, busy shops and restaurants, or your own customers.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="carto-map.html">Put it on a map I can share.</a></li>
+<li><a href="carto-data.html">What if the new hub should serve higher-income areas, or busy shops and restaurants, instead of just the most people?</a></li>
+<li><a href="carto-trips.html">What if the new hub should serve my customers instead? Can my own trips show where they are?</a></li>
+<li><a href="carto-caveats.html">What should I double-check before acting on this?</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

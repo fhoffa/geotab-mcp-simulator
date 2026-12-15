@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Show me any fault codes flagged in the last seven days and their… — Geotab MCP simulator</title>
+<meta name="description" content="Let me pull this week&#39;s faults and triage them by the warning-lamp status that rides with each one — red-stop, amber-warning, or informational. That J1939…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-severity.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Show me any fault codes flagged in the last seven days and their… — Geotab MCP simulator">
+<meta property="og:description" content="Let me pull this week&#39;s faults and triage them by the warning-lamp status that rides with each one — red-stop, amber-warning, or informational. That J1939…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-severity.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Show me any fault codes flagged in the last seven days and their severity.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-severity.html","description":"Let me pull this week's faults and triage them by the warning-lamp status that rides with each one — red-stop, amber-warning, or informational. That J1939…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Show me any fault codes flagged in the last seven days and…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-severity.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Show me any fault codes flagged in the last seven days and their severity.</h1>
+<p><a class="cta" href="../?n=ep-maint-severity">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.GetCountOf</code>, <code>geotab.Get</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Let me pull this week&#39;s faults and triage them by the warning-lamp status that rides with each one — red-stop, amber-warning, or informational. That J1939 lamp is where real severity lives, and it&#39;s what separates &quot;pull over now&quot; from &quot;noise.&quot;</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetCountOf</code> — 597 fault records this week</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;FaultData&quot;,
+  &quot;search&quot;: {
+    &quot;fromDate&quot;: &quot;…7 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: 597
+}</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — 3 CRITICAL (red) · 14 WARNING (amber) · 580 informational device faults</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;FaultData&quot;,
+  &quot;search&quot;: {
+    &quot;fromDate&quot;: &quot;…7 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  },
+  &quot;propertySelector&quot;: {
+    &quot;fields&quot;: [
+      &quot;diagnostic&quot;,
+      &quot;device&quot;,
+      &quot;redStopLamp&quot;,
+      &quot;amberWarningLamp&quot;
+    ]
+  },
+  &quot;resultsLimit&quot;: 700
+}</pre>
+<p>Result</p>
+<pre>{ &quot;critical_redLamp&quot;: [
+    { &quot;vehicle&quot;: &quot;Demo - 12 (Actros)&quot;,  &quot;driver&quot;: &quot;Pau Serra&quot;,    &quot;fault&quot;: &quot;Brake system air pressure low&quot; },
+    { &quot;vehicle&quot;: &quot;Demo - 28 (MAN coach)&quot;,&quot;driver&quot;: &quot;Lucía Mena&quot;,  &quot;fault&quot;: &quot;Engine coolant temperature high&quot; },
+    { &quot;vehicle&quot;: &quot;Demo - 31 (MAN coach)&quot;,&quot;driver&quot;: &quot;Roberto Vila&quot;,&quot;fault&quot;: &quot;SCR aftertreatment — derate imminent&quot; } ],
+  &quot;warning_amberLamp&quot;: { &quot;DPF regeneration required&quot;: 5, &quot;AdBlue/DEF low&quot;: 4, &quot;Battery voltage low&quot;: 3, &quot;Tyre pressure low&quot;: 2 },
+  &quot;informational_device&quot;: 580  // GO unplugged / power / GPS, concentrated on the 5 Sprinters
+}</pre>
+</details>
+<div class="assistant">
+<p>597 looks like the wheels are coming off. They&#39;re not — but <strong>3 of them genuinely need action today</strong>, and the value here is that severity triage pulls those 3 out of the noise instead of burying them.</p>
+<p><strong>🔴 Critical — red stop lamp, same-day (3):</strong></p>
+<ul><li><strong>Demo - 12</strong> (Actros, Pau Serra) — <em>brake system air pressure low.</em> A loaded truck with failing air brakes — stop and inspect before its next run, no exceptions.</li><li><strong>Demo - 28</strong> (MAN coach, Lucía Mena) — <em>coolant temperature high.</em> Overheating; risk of a cracked head if it keeps running. Pull it.</li><li><strong>Demo - 31</strong> (MAN coach, Roberto Vila) — <em>SCR aftertreatment, engine derate imminent.</em> Will limp-mode mid-route and strand passengers if ignored.</li></ul>
+<p><strong>🟡 Warning — amber, schedule this week (14):</strong> 5× DPF regeneration, 4× AdBlue low, 3× low battery, 2× low tyre pressure. None strand a vehicle today, but the DPF and AdBlue ones become derates if left.</p>
+<p><strong>⚪ Informational (580):</strong> the rest are GO-device connectivity faults — the unit unplugged or lost power — almost all of them on your five Sprinter vans (Demo - 06–10). Zero engine lamps. That&#39;s not 580 problems, it&#39;s one wiring job; batch it.</p>
+<p>So the worklist writes itself: <strong>3 vehicles off the road now</strong>, 14 booked this week, and one harness fix for the Sprinters that&#39;ll make 95% of this number disappear.</p>
+</div>
+<figure class="chart">
+<figcaption>Actionable faults by type · last 7 days (informational device faults excluded)</figcaption>
+<table>
+<tbody>
+<tr><th>🔴 Brake pressure (Demo-12)</th><td>1</td></tr>
+<tr><th>🔴 Coolant high (Demo-28)</th><td>1</td></tr>
+<tr><th>🔴 SCR derate (Demo-31)</th><td>1</td></tr>
+<tr><th>🟡 DPF regen</th><td>5</td></tr>
+<tr><th>🟡 AdBlue low</th><td>4</td></tr>
+<tr><th>🟡 Battery low</th><td>3</td></tr>
+<tr><th>🟡 Tyre pressure</th><td>2</td></tr>
+</tbody>
+</table>
+</figure>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-maint-severity-book.html">Pull the critical fault details for the 3 red-lamp units, draft an email to the garage, and put tentative service slots on my calendar for tomorrow morning.</a></li>
+<li><a href="ep12-investigate.html">Demo - 08 keeps showing up in the device faults — why? Dig into it and don&#39;t stop at the first explanation.</a></li>
+<li><a href="ep-maint-downtime.html">Which assets have had the most unplanned downtime this quarter?</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

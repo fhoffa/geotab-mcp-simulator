@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>That&#39;s where I sell today. Where could I sell more? — Geotab MCP simulator</title>
+<meta name="description" content="Orders show where you already sell. To find where you could sell more, I&#39;ll estimate the higher-income residents in each hexagon from two public datasets:…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-potential.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="That&#39;s where I sell today. Where could I sell more? — Geotab MCP simulator">
+<meta property="og:description" content="Orders show where you already sell. To find where you could sell more, I&#39;ll estimate the higher-income residents in each hexagon from two public datasets:…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-potential.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"That's where I sell today. Where could I sell more?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-potential.html","description":"Orders show where you already sell. To find where you could sell more, I'll estimate the higher-income residents in each hexagon from two public datasets:…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"That's where I sell today. Where could I sell more?","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-potential.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>That&#39;s where I sell today. Where could I sell more?</h1>
+<p><a class="cta" href="../?n=carto-potential">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>carto.execute_query</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Orders show where you already sell. To find where you could sell more, I&#39;ll estimate the higher-income residents in each hexagon from two public datasets: Kontur&#39;s resident counts times the share of households earning $100k or more in that census tract (US Census, American Community Survey). Then I&#39;ll keep only those who live more than 5 km from any of your current customers. That&#39;s your white space. Finally I&#39;ll score each possible hub by how much of it lies within 8 km.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.execute_query</code> — 201,147 of 515,898 higher-income residents (39%) are more than 5 km from any customer</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;connection_name&quot;: &quot;carto_dw&quot;,
+  &quot;sql&quot;: &quot;WITH cust AS ( … ),   -- the 12 geocoded accounts\ncells AS (   -- populated Kontur cells within ~50 km of central Las Vegas, with hi_income = residents * tract share of households earning $100k+ (ACS DP03)\n  SELECT h3, hi_income, pt, MIN(ST_DISTANCE(pt, cust.pt)) AS d_cust FROM … GROUP BY h3, hi_income, pt\n)\n-- for each candidate cell: SUM(hi_income) of cells within 8 km that are more than 5 km from every customer\nSELECT h3, white_space FROM … ORDER BY white_space DESC LIMIT 3&quot;
+}</pre>
+<p>Result</p>
+<pre>higher-income residents · 515,898
+more than 5 km from any customer · 201,147 (39%)
+best cell for a new hub · 88298684b7fffff · 36.0302, -115.2202 · 43,538
+customers&#39; pick (Green Valley) · 8829868e8bfffff · 10,987</pre>
+</details>
+<figure class="map">
+<img src="../assets/carto-potential.webp" alt="Where you sell today vs. where you could sell more" loading="lazy">
+<figcaption>Where you sell today vs. where you could sell more — Orange = higher-income residents more than 5 km from any customer (darker = more) · green dots = customers (bigger = more orders) · blue = hubs · dashed rings = 8 km around each hub pick</figcaption>
+<p class="note">Drawn by the assistant from this session&#39;s CARTO query results · residents: Kontur Population (H3 res 8) · income: ACS 2015–2019 by census tract · customers are illustrative</p>
+</figure>
+<figure class="chart">
+<figcaption>White-space higher-income residents within 8 km of the hub</figcaption>
+<table>
+<tbody>
+<tr><th>Customers&#39; pick (Henderson)</th><td>10987</td></tr>
+<tr><th>White-space pick (south-west)</th><td>43538</td></tr>
+</tbody>
+</table>
+</figure>
+<div class="assistant">
+<p><strong>Two different hubs, and both are useful.</strong> Green Valley in Henderson serves the customers you have, cutting the average order trip by 45%. The south-west side of the valley (36.03°N, 115.22°W) has about 4 times as many higher-income residents with no customer nearby (43,538 vs 10,987), so that&#39;s where you&#39;d grow.</p>
+<p>39% of the higher-income residents in the area live more than 5 km from any account, so there&#39;s room. Many fleets use the first hub to serve now and the second as the base for a sales push.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="carto-map-sites.html">Put it on a map I can share.</a></li>
+<li><a href="carto-caveats.html">What should I double-check before acting on this?</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

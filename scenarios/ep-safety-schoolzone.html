@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which drivers have had speeding violations in school zones this month? — Geotab MCP simulator</title>
+<meta name="description" content="I can answer this two ways, and I&#39;ll do both. Quick framing first: Geotab doesn&#39;t tag an event &quot;school zone&quot; on its own — that comes from a geofence. Let…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-schoolzone.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Which drivers have had speeding violations in school zones this month? — Geotab MCP simulator">
+<meta property="og:description" content="I can answer this two ways, and I&#39;ll do both. Quick framing first: Geotab doesn&#39;t tag an event &quot;school zone&quot; on its own — that comes from a geofence. Let…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-schoolzone.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Which drivers have had speeding violations in school zones this month?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-schoolzone.html","description":"I can answer this two ways, and I'll do both. Quick framing first: Geotab doesn't tag an event \"school zone\" on its own — that comes from a geofence. Let…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Which drivers have had speeding violations in school zones…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-schoolzone.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Which drivers have had speeding violations in school zones this month?</h1>
+<p><a class="cta" href="../?n=ep-safety-schoolzone">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Get</code>, <code>geotab.AskDataAgent</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>I can answer this two ways, and I&#39;ll do both. Quick framing first: Geotab doesn&#39;t tag an event &quot;school zone&quot; on its own — that comes from a geofence. Let me check what&#39;s configured, then cross-reference the posted-speed data for this month regardless.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — no dedicated school-zone geofences yet — falling back to posted-speed proxy</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Zone&quot;,
+  &quot;search&quot;: {
+    &quot;name&quot;: &quot;%school%&quot;
+  },
+  &quot;propertySelector&quot;: {
+    &quot;fields&quot;: [
+      &quot;id&quot;,
+      &quot;name&quot;
+    ]
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: []
+}</pre>
+</details>
+<div class="assistant">
+<p>No school-zone geofences are set up yet, so I can&#39;t give you a precise, geofenced count — and the data agent only knows where a school is through a zone like that. But I don&#39;t have to leave you empty-handed: the posted-speed data knows the limit and the street name on every road segment, and in Las Vegas a 15–20 mph posting is almost always a school zone. So I&#39;ll pull this month&#39;s speeding on ≤20 mph segments, by driver and street, and match the streets to the Clark County schools on them.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — 7 violations · 3 drivers · all during school hours</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;This month, speeding events on road segments with a posted speed limit of 20 mph or lower, by driver: the street name, the posted limit, the worst speed and the local time of the worst one. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH t_events AS (\n    SELECT EventId\n         , DeviceId\n         , UTC_ActiveFrom\n         , UTC_ActiveTo\n      FROM `Events`\n     WHERE Event_ActiveFrom &gt;= DATETIME(DATE_TRUNC(CURRENT_DATE(), MONTH))\n       AND Event_ActiveFrom &lt;  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND LOWER(RuleName) LIKE &#39;%speeding%&#39;\n)\n, t_edges AS (\n    SELECT t_e.EventId\n         , t_e.DeviceId\n         , t_s.RoadName\n         , t_s.SpeedLimit\n         , t_s.MaxSpeed\n         , t_s.UTC_EdgeTimestampFrom\n         , t_s.EdgeFrom_TimeZoneId\n         , t_s.DeviceTimeZoneId\n         , t_s.EdgeTraversal_DateTimeFrom\n      FROM t_events t_e\n      JOIN `Snapped` t_s\n        ON t_s.DeviceId = t_e.DeviceId\n       AND t_s.TripStartDateTime &gt;= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n       AND t_s.TripStartDateTime &lt;  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND t_s.UTC_EdgeTimestampFrom &lt;= t_e.UTC_ActiveTo\n       AND t_s.UTC_EdgeTimestampTo   &gt;= t_e.UTC_ActiveFrom\n     WHERE t_s.SpeedLimit &lt;= 32.1869\n       AND t_s.SpeedLimit &gt; 0\n       AND t_s.MaxSpeed &gt; t_s.SpeedLimit\n)\n, t_driver_edges AS (\n    SELECT t_d.DriverId\n         , t_d.DeviceId\n         , t_d.RoadName\n         , t_d.SpeedLimit\n         , t_d.MaxSpeed\n         , t_d.EdgeTraversal_DateTimeFrom\n         , t_d.EventId\n      FROM (\n        SELECT t_x.*\n             , t_t.DriverId\n          FROM t_edges t_x\n          JOIN `Trip` t_t\n            ON t_t.DeviceId = t_x.DeviceId\n           AND t_t.TripStartDateTime &gt;= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n           AND t_t.TripStartDateTime &lt;  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n           AND t_x.UTC_EdgeTimestampFrom BETWEEN t_t.UTC_TripStartTimestamp AND t_t.UTC_TripEndTimestamp\n      ) t_d\n     WHERE t_d.DriverId IS NOT NULL\n       AND
+… (truncated)</pre>
+</details>
+<div class="assistant">
+<p>Here&#39;s what this month looks like, even without the geofences: <strong>7 speeding events on school-zone-grade segments, across 3 drivers, every one of them during school arrival or dismissal hours</strong> — which is exactly when it matters most.</p>
+<ul><li><strong>Marcus Bell</strong> (Demo - 08) — 4 events near Walter Bracken STEAM, worst was <strong>34 mph in a posted 15</strong> at 07:50, right at morning drop-off. (He&#39;s already your #1 risk driver this week — this is the same person.)</li><li><strong>Devon Carter</strong> (Demo - 15) — 2 near John S. Park Elementary, 29 in a 15, at afternoon dismissal.</li><li><strong>Chloe Tran</strong> (Demo - 20) — 1 near Las Vegas Academy, 26 in a 20.</li></ul>
+<p>Two things follow. <strong>Now:</strong> Marcus needs a direct conversation today — doing 34 past an elementary at drop-off is the kind of thing that ends up on local news. <strong>Going forward:</strong> let me turn these from a best-effort proxy into hard, enforceable numbers by dropping actual school-zone geofences with their own 15/20 mph rules — then this question answers itself every month and alerts you live, not in arrears.</p>
+</div>
+<figure class="chart">
+<figcaption>School-zone speeding events this month · by driver (posted-speed proxy)</figcaption>
+<table>
+<tbody>
+<tr><th>Marcus Bell</th><td>4</td></tr>
+<tr><th>Devon Carter</th><td>2</td></tr>
+<tr><th>Chloe Tran</th><td>1</td></tr>
+</tbody>
+</table>
+</figure>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-safety-schoolzone-create.html">Create the school-zone geofences with 15/20 mph speeding alerts so this is exact going forward.</a></li>
+<li><a href="ep-agentic-coaching.html">Identify the drivers who need coaching and draft a summary I can send to their manager.</a></li>
+<li><a href="ep-safety-postedspeed-08.html">Pull the posted road speed along Demo - 08&#39;s actual route so we can coach on facts.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

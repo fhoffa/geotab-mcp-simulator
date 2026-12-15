@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Show me a breakdown of harsh braking events by driver over the last… — Geotab MCP simulator</title>
+<meta name="description" content="Let me pull harsh-braking events for the last 30 days, broken out by driver — and graded by severity, because a gentle tap and a near-collision both log…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-harsh.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Show me a breakdown of harsh braking events by driver over the last… — Geotab MCP simulator">
+<meta property="og:description" content="Let me pull harsh-braking events for the last 30 days, broken out by driver — and graded by severity, because a gentle tap and a near-collision both log…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-harsh.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Show me a breakdown of harsh braking events by driver over the last 30 days.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-harsh.html","description":"Let me pull harsh-braking events for the last 30 days, broken out by driver — and graded by severity, because a gentle tap and a near-collision both log…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Show me a breakdown of harsh braking events by driver over…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-harsh.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Show me a breakdown of harsh braking events by driver over the last 30 days.</h1>
+<p><a class="cta" href="../?n=ep-safety-harsh">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.AskDataAgent</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Let me pull harsh-braking events for the last 30 days, broken out by driver — and graded by severity, because a gentle tap and a near-collision both log as &quot;harsh brake&quot; but they&#39;re not the same problem.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — timed out at 60 s · outcome unknown</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;Harsh braking events in the last 30 days by driver. For the top drivers give total events split into severe / moderate / mild by deceleration g-force, plus their change vs the previous 30 days. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>Error: tool &quot;AskDataAgent&quot; timed out after 60s. The outcome is unknown: the call may have finished, may still be running, or may never have started. Check what it did before you repeat it.</pre>
+</details>
+<div class="assistant">
+<p>That one hit the 60-second limit. Grading every brake by g-force means matching each event to the raw accelerometer readings, on top of the counts and the trend — too much for one question. The tool&#39;s own advice is one thing per call, so I&#39;ll split it: the counts and the trend first, then the severity grading on its own.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — 412 events fleet-wide · top 5 drivers own 196 (48%)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;Harsh braking events in the last 30 days by driver, with each driver&#39;s change versus the previous 30 days. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH t_events AS (\n    SELECT de.DriverId\n         , SUM(IF(de.Local_Date &gt;= DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY), de.EventCount, 0)) AS Last_30_days_events\n         , SUM(IF(de.Local_Date &lt; DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY), de.EventCount, 0)) AS Previous_30_days_events\n      FROM `DriverEvents_Daily` AS de\n     WHERE de.Local_Date &gt;= DATE_SUB(CURRENT_DATE(), INTERVAL 60 DAY)\n       AND de.Local_Date &lt; DATE_ADD(CURRENT_DATE(), INTERVAL 1 DAY)\n       AND LOWER(de.RuleName) LIKE &#39;%harsh%braking%&#39;\n     GROUP BY de.DriverId\n)\nSELECT t.DriverId\n     , COALESCE(dm.FullName, dm.DisplayName, t.DriverId) AS Driver_name\n     , t.Last_30_days_events\n     , t.Previous_30_days_events\n     , t.Last_30_days_events - t.Previous_30_days_events AS Change_in_events\n     , ROUND(SAFE_DIVIDE(t.Last_30_days_events - t.Previous_30_days_events, t.Previous_30_days_events) * 100, 1) AS Change_percent\n  FROM t_events AS t\n  LEFT JOIN (\n        SELECT DriverId\n             , ANY_VALUE(FullName) AS FullName\n             , ANY_VALUE(DisplayName) AS DisplayName\n          FROM `DriverMetadata`\n         WHERE DATE(Driver_ActiveTo) &gt;= DATE_SUB(CURRENT_DATE(), INTERVAL 60 DAY)\n           AND DATE(Driver_ActiveFrom) &lt;= CURRENT_DATE()\n         GROUP BY DriverId\n  ) AS dm\n    ON t.DriverId = dm.DriverId\n ORDER BY t.Last_30_days_events DESC, Change_in_events DESC&quot;,
+  &quot;data_preview&quot;: [
+    {&quot;Driver_name&quot;:&quot;Sam Whitfield&quot;,&quot;Last_30_days_events&quot;:58,&quot;Previous_30_days_events&quot;:48,&quot;Change_in_events&quot;:10,&quot;Change_percent&quot;:22},
+    {&quot;Driver_name&quot;:&quot;Tina Alvarez&quot;,&quot;Last_30_days_events&quot;:47,&quot;Previous_30_days_events&quot;:45,&quot;Change_in_events&quot;:2,&quot;Change_percent&quot;:4},
+    {&quot;Driver_name&quot;:&quot;Marcus Bell&quot;,&quot;Last_30_days_events&quot;:39,&quot;Previous_30_days_events&quot;:42,&quot;Change_in_events&quot;:-3,&quot;Change_percent&quot;:-8},
+    {&quot;Driver_name&quot;:&quot;Grace Kim&quot;,&quot;Last_30_days_events&quot;:28,&quot;Previous_30_days_events&quot;:33,&quot;Change_in_events&quot;:-5,&quot;Change_percent&quot;:-15},
+    {&quot;Driver_name&quot;:&quot;Devon Carte
+… (truncated)</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — graded from the accelerometer · Sam Whitfield has the most severe (9)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;For harsh braking events in the last 30 days, grade each event by its peak deceleration from the accelerometer readings during the event: severe above 0.45 g, moderate 0.3 to 0.45 g, mild below 0.3 g. Return the count of severe, moderate and mild events per driver. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH t_brakes AS (\n    SELECT EventId, DeviceId, UTC_ActiveFrom, UTC_ActiveTo\n      FROM `Events`\n     WHERE Event_ActiveFrom &gt;= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 30 DAY)\n       AND Event_ActiveFrom &lt;  DATETIME_ADD(CURRENT_DATETIME(), INTERVAL 1 DAY)\n       AND LOWER(RuleName) LIKE &#39;%harsh%brak%&#39;\n)\n, t_peak AS (\n    SELECT b.EventId, b.DeviceId, b.UTC_ActiveFrom\n         , MAX(ABS(s.Data)) / 9.80665 AS Peak_g\n      FROM t_brakes b\n      JOIN `StatusData` s\n        ON s.DeviceId = b.DeviceId\n       AND s.StatusDateTime &gt;= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 31 DAY)\n       AND s.DiagnosticId = &#39;DiagnosticAccelerationForwardBrakingId&#39;\n       AND s.UTC_StatusTimestamp BETWEEN TIMESTAMP_SUB(b.UTC_ActiveFrom, INTERVAL 2 SECOND)\n                                     AND TIMESTAMP_ADD(b.UTC_ActiveTo, INTERVAL 2 SECOND)\n     GROUP BY b.EventId, b.DeviceId, b.UTC_ActiveFrom\n)\n, t_driver AS (\n    SELECT p.*, t.DriverId\n      FROM t_peak p\n      LEFT JOIN `Trip` t\n        ON t.DeviceId = p.DeviceId\n       AND t.TripStartDateTime &gt;= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 31 DAY)\n       AND p.UTC_ActiveFrom BETWEEN t.UTC_TripStartTimestamp AND t.UTC_TripEndTimestamp\n)\nSELECT COALESCE(dm.FullName, dm.DisplayName, d.DriverId) AS Driver_name\n     , COUNTIF(d.Peak_g &gt; 0.45) AS Severe\n     , COUNTIF(d.Peak_g BETWEEN 0.3 AND 0.45) AS Moderate\n     , COUNTIF(d.Peak_g &lt; 0.3) AS Mild\n  FROM t_driver d\n  LEFT JOIN `DriverMetadata` dm\n    ON dm.DriverId = d.DriverId\n   AND CURRENT_TIMESTAMP() BETWEEN dm.UTC_ActiveFrom AND dm.UTC_ActiveTo\n GROUP BY Driver_name\n ORDER BY Severe DESC, Driver_name&quot;,
+  &quot;data_preview&quot;: [
+    {&quot;Driver_name&quot;:&quot;Sam Whitfield&quot;,&quot;Severe&quot;:9,&quot;Moderate&quot;:21,&quot;Mild&quot;:28},
+    {&quot;Driver_name&quot;:&quot;Tina Alvarez&quot;,&quot;Severe&quot;:6,&quot;Moderate&quot;:18,&quot;Mild&quot;:23},
+    {&quot;Driver_name&quot;:&quot;Marcus Bell&quot;,&quot;Severe&quot;:5,&quot;Moderate&quot;:14,&quot;Mild&quot;:20},
+    {&quot;Driver_name&quot;:&quot;Grace Kim&quot;,&quot;Severe&quot;:2,&quot;Moderate&quot;:9,&quot;Mild&quot;:17},
+    {&quot;Driver_na
+… (truncated)</pre>
+</details>
+<div class="assistant">
+<p>Here&#39;s the 30-day picture. Fleet-wide harsh braking is actually <strong>down 12%</strong> — so the program&#39;s working overall. But the average hides the one driver you need to look at.</p>
+<p><strong>Harsh braking by driver (severe / moderate / mild):</strong></p>
+<ul><li><strong>Sam Whitfield</strong> (Demo - 33) — <strong>58</strong> events (9 severe, 21 moderate, 28 mild) · <strong>▲ +22%</strong></li><li><strong>Tina Alvarez</strong> (Demo - 22) — 47 (6 / 18 / 23) · ▲ +4%</li><li><strong>Marcus Bell</strong> (Demo - 08) — 39 (5 / 14 / 20) · ▼ -8%</li><li><strong>Grace Kim</strong> (Demo - 10) — 28 (2 / 9 / 17) · ▼ -15%</li><li><strong>Devon Carter</strong> (Demo - 15) — 24 (1 / 8 / 15) · ▼ -3%</li></ul>
+<p>Sam Whitfield is the outlier on every axis that matters: most events, the most <strong>severe</strong> ones (9 hard decelerations over 0.45 g — that&#39;s near-collision braking, not traffic), and the only driver trending the wrong way at <strong>+22%</strong> while the fleet improves. Everyone else on this list is either flat or coming down.</p>
+<p>So this isn&#39;t a fleet talk — it&#39;s one targeted coaching conversation with Sam this week, before a severe brake becomes a rear-end claim. Want me to look at <em>where</em> his severe events happen? If they cluster, it might be a route problem as much as a driving one.</p>
+</div>
+<figure class="chart">
+<figcaption>Severe harsh-braking events (&gt;0.45 g) by driver · last 30 days</figcaption>
+<table>
+<tbody>
+<tr><th>Sam Whitfield</th><td>9</td></tr>
+<tr><th>Tina Alvarez</th><td>6</td></tr>
+<tr><th>Marcus Bell</th><td>5</td></tr>
+<tr><th>Grace Kim</th><td>2</td></tr>
+<tr><th>Devon Carter</th><td>1</td></tr>
+</tbody>
+</table>
+</figure>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-safety-harsh-spain.html">Map where Sam Whitfield&#39;s severe braking events happen — is it a route problem?</a></li>
+<li><a href="ep-agentic-coaching.html">Identify the drivers who need coaching and draft a summary I can send to their manager.</a></li>
+<li><a href="ep-safety-risk.html">Show me the ten riskiest drivers this week and their top events.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

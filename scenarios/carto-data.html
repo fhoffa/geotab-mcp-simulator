@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What if the new hub should serve higher-income areas, or busy shops… — Geotab MCP simulator</title>
+<meta name="description" content="Kontur only counts residents, so for income or shops I need other data. Let me check what&#39;s on your CARTO connection first.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-data.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="What if the new hub should serve higher-income areas, or busy shops… — Geotab MCP simulator">
+<meta property="og:description" content="Kontur only counts residents, so for income or shops I need other data. Let me check what&#39;s on your CARTO connection first.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-data.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"What if the new hub should serve higher-income areas, or busy shops and restaurants, instead of just the most people?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-data.html","description":"Kontur only counts residents, so for income or shops I need other data. Let me check what's on your CARTO connection first.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"What if the new hub should serve higher-income areas, or…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-data.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>What if the new hub should serve higher-income areas, or busy shops and restaurants, instead of just the most people?</h1>
+<p><a class="cta" href="../?n=carto-data">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>carto.explore_data</code>, <code>carto.search_data_observatory</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Kontur only counts residents, so for income or shops I need other data. Let me check what&#39;s on your CARTO connection first.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.explore_data</code> — no match on this connection</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;method&quot;: &quot;search&quot;,
+  &quot;connection_name&quot;: &quot;carto_dw&quot;,
+  &quot;query&quot;: &quot;kontur&quot;
+}</pre>
+<p>Result</p>
+<pre>// 0 results · searched 3 containers: organization data, Data Observatory subscriptions, demo data</pre>
+</details>
+<div class="assistant">
+<p>Nothing is subscribed on your account, but CARTO&#39;s public datasets can be queried directly, which is how I read the Kontur residents. Let me search the catalog for what I want to measure.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.search_data_observatory</code> — 5 matches · best: Households By Income Quintiles (Michael Bauer International)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;method&quot;: &quot;search_variables&quot;,
+  &quot;body&quot;: {
+    &quot;query&quot;: &quot;households by income bracket, census block group&quot;,
+    &quot;params&quot;: {
+      &quot;countries&quot;: [
+        &quot;usa&quot;
+      ]
+    },
+    &quot;neighbors&quot;: 5
+  }
+}</pre>
+<p>Result</p>
+<pre>Households By Income Quintiles · Blockgroups · HH_I4: households in 4th income quintile
+Households By Income Quintiles · PC 5-digit · …
+Parcels · Regrid · census_blockgroup
+// 5 matches</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>carto.search_data_observatory</code> — license: Premium data</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;method&quot;: &quot;get_dataset&quot;,
+  &quot;id&quot;: &quot;mbi_households__60466314&quot;
+}</pre>
+<p>Result</p>
+<pre>{ &quot;name&quot;: &quot;Households By Income Quintiles - United States of America (Blockgroups)&quot;, &quot;licenseName&quot;: &quot;Premium data&quot;, … }
+// premium = needs a commercial arrangement</pre>
+</details>
+<div class="assistant">
+<p>The best match is licensed premium data, so it needs a commercial arrangement with CARTO. Shops and restaurants are free: they&#39;re in CARTO&#39;s public Spatial Features table.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="carto-data-free.html">Premium is out of my budget. Is there something free I can use for income instead?</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

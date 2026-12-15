@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Useful, but honestly Monday-me won&#39;t read five paragraphs. Make it… — Geotab MCP simulator</title>
+<meta name="description" content="Fair — and this is exactly the moment to say so, while we&#39;re still shaping the thing. One catch first: I won&#39;t chart the raw pull. It&#39;s capped at the…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep1-shape-viz.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Useful, but honestly Monday-me won&#39;t read five paragraphs. Make it… — Geotab MCP simulator">
+<meta property="og:description" content="Fair — and this is exactly the moment to say so, while we&#39;re still shaping the thing. One catch first: I won&#39;t chart the raw pull. It&#39;s capped at the…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep1-shape-viz.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Useful, but honestly Monday-me won't read five paragraphs. Make it visual — chart the speeding so I can see the top vehicles at a glance.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep1-shape-viz.html","description":"Fair — and this is exactly the moment to say so, while we're still shaping the thing. One catch first: I won't chart the raw pull. It's capped at the…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Useful, but honestly Monday-me won't read five paragraphs.…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep1-shape-viz.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Useful, but honestly Monday-me won&#39;t read five paragraphs. Make it visual — chart the speeding so I can see the top vehicles at a glance.</h1>
+<p><a class="cta" href="../?n=ep1-shape-viz">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.AskDataAgent</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Fair — and this is exactly the moment to say so, while we&#39;re still shaping the thing.</p>
+<p>One catch first: I won&#39;t chart the raw pull. It&#39;s capped at the newest ~200 rows, so a chart of it would just be a prettier version of a paging artifact. Let me have the data agent aggregate the whole week across the whole fleet, then chart the real ranking.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — whole-fleet aggregate → top 5 cluster 118–142</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;Top 5 vehicles by speeding events, last 7 days? Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH t_counts AS (\n    SELECT DeviceId\n         , COUNT(DISTINCT EventId) AS Speeding_events\n      FROM `Events`\n     WHERE Event_ActiveFrom &gt;= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 7 DAY)\n       AND Event_ActiveFrom &lt;  DATETIME_ADD(CURRENT_DATETIME(), INTERVAL 1 DAY)\n       AND LOWER(RuleName) LIKE &#39;%speeding%&#39;\n     GROUP BY DeviceId\n)\n, t_names AS (\n    SELECT DeviceId\n         , ANY_VALUE(DeviceName) AS DeviceName\n      FROM `LatestVehicleMetadata`\n     GROUP BY DeviceId\n)\nSELECT COALESCE(n.DeviceName, c.DeviceId) AS Vehicle\n     , c.DeviceId\n     , c.Speeding_events\n  FROM t_counts c\n  LEFT JOIN t_names n\n    ON c.DeviceId = n.DeviceId\n ORDER BY c.Speeding_events DESC, Vehicle\n LIMIT 5&quot;,
+  &quot;data_preview&quot;: [
+    {
+      &quot;Vehicle&quot;: &quot;Demo - 16&quot;,
+      &quot;DeviceId&quot;: &quot;b10&quot;,
+      &quot;Speeding_events&quot;: 142
+    },
+    {
+      &quot;Vehicle&quot;: &quot;Demo - 01&quot;,
+      &quot;DeviceId&quot;: &quot;b1&quot;,
+      &quot;Speeding_events&quot;: 134
+    },
+    {
+      &quot;Vehicle&quot;: &quot;Demo - 08&quot;,
+      &quot;DeviceId&quot;: &quot;b8&quot;,
+      &quot;Speeding_events&quot;: 129
+    },
+    {
+      &quot;Vehicle&quot;: &quot;Demo - 15&quot;,
+      &quot;DeviceId&quot;: &quot;bF&quot;,
+      &quot;Speeding_events&quot;: 121
+    },
+    {
+      &quot;Vehicle&quot;: &quot;Demo - 04&quot;,
+      &quot;DeviceId&quot;: &quot;b4&quot;,
+      &quot;Speeding_events&quot;: 118
+    }
+  ],
+  &quot;row_count&quot;: 5,
+  &quot;data_uri&quot;: &quot;https://storage.googleapis.com/ace-cli-sessions-prod-us/query-results/3018a37b-2fc9-477b-a1f4-b1e810341684/turn_0.csv?X-Goog-Algorithm=GOOG4-RSA-SHA256&amp;X-Goog-Expires=86400&amp;X-Goog-Signature=…&quot;,
+  &quot;turn_id&quot;: 0,
+  &quot;columns&quot;: [
+    {
+      &quot;name&quot;: &quot;Vehicle&quot;,
+      &quot;kind&quot;: &quot;text&quot;
+    },
+    {
+      &quot;name&quot;: &quot;DeviceId&quot;,
+      &quot;kind&quot;: &quot;text&quot;
+    },
+    {
+      &quot;name&quot;: &quot;Speeding_events&quot;,
+      &quot;kind&quot;: &quot;number&quot;
+    }
+  ],
+  &quot;freshness&quot;: {
+    &quot;status&quot;: &quot;fresh&quot;,
+    &quot;message&quot;: &quot;&quot;
+  }
+}</pre>
+</details>
+<figure class="chart">
+<figcaption>Top 5 vehicles by speeding events · last 7 days (via data agent)</figcaption>
+<table>
+<tbody>
+<tr><th>Demo - 16</th><td>142</td></tr>
+<tr><th>Demo - 01</th><td>134</td></tr>
+<tr><th>Demo - 08</th><td>129</td></tr>
+<tr><th>Demo - 15</th><td>121</td></tr>
+<tr><th>Demo - 04</th><td>118</td></tr>
+</tbody>
+</table>
+</figure>
+<div class="assistant">
+<p>There&#39;s the picture — and notice it carries the argument the paragraph was making. One bad vehicle would look like a single long bar and a cliff; this is a plateau, five vehicles within about 20 events of each other. &quot;Fleet-wide problem, fix it with policy&quot; — now at a glance instead of in a sentence.</p>
+<p>(I&#39;d skip charting the maintenance side this week: every bar would be zero. When a chart has nothing to say, the sentence &quot;zero active faults&quot; says it better.)</p>
+<p>Keep shaping — what about the words around it? Same six sections, or tighter?</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep1-shape-brief.html">Tighter. Headline on top, then the chart, then three bullets max. And it gets forwarded to my ops manager, so keep it plain and keep driver names out of it.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

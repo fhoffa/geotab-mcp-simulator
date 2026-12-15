@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Group the parked vehicles into hubs. — Geotab MCP simulator</title>
+<meta name="description" content="I&#39;m passing the 28 parked positions straight into a query on your CARTO connection, grouped into H3 hexagons at resolution 8 (about 0.7 km² each). Several…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-hubs.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Group the parked vehicles into hubs. — Geotab MCP simulator">
+<meta property="og:description" content="I&#39;m passing the 28 parked positions straight into a query on your CARTO connection, grouped into H3 hexagons at resolution 8 (about 0.7 km² each). Several…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-hubs.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Group the parked vehicles into hubs.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-hubs.html","description":"I'm passing the 28 parked positions straight into a query on your CARTO connection, grouped into H3 hexagons at resolution 8 (about 0.7 km² each). Several…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Group the parked vehicles into hubs.","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-hubs.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Group the parked vehicles into hubs.</h1>
+<p><a class="cta" href="../?n=carto-hubs">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>carto.execute_query</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>I&#39;m passing the 28 parked positions straight into a query on your CARTO connection, grouped into H3 hexagons at resolution 8 (about 0.7 km² each). Several vehicles in one hexagon often means a shared yard.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>carto.execute_query</code> — 5 multi-vehicle cells · 25 of 28 parked vehicles</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;connection_name&quot;: &quot;carto_dw&quot;,
+  &quot;sql&quot;: &quot;WITH parked AS (\n  SELECT * FROM UNNEST([STRUCT(-115.1… AS lon, 36.17… AS lat), … ])   -- the 28 parked positions from Geotab\n)\nSELECT H3_FROMLONGLAT(lon, lat, 8) AS h3, COUNT(*) AS parked\nFROM parked\nGROUP BY h3\nORDER BY parked DESC&quot;
+}</pre>
+<p>Result</p>
+<pre>&lt;res-8 cell&gt; · 6 parked
+&lt;res-8 cell&gt; · 5 parked
+&lt;res-8 cell&gt; · 5 parked
+&lt;res-8 cell&gt; · 5 parked
+&lt;res-8 cell&gt; · 4 parked
+// + 3 cells with a single vehicle</pre>
+</details>
+<figure class="map">
+<img src="../assets/carto-hubs.webp" alt="Five hubs · parked vehicles per H3 cell" loading="lazy">
+<figcaption>Five hubs · parked vehicles per H3 cell — 25 of 28 parked vehicles sit in five cells</figcaption>
+<p class="note">Drawn by the assistant from this session&#39;s CARTO query results · residents: Kontur Population (H3 res 8) · snapshot 1 Oct 2026, ~02:08 UTC</p>
+</figure>
+<div class="assistant">
+<p><strong>Five hubs.</strong> 25 of the 28 parked vehicles are in one of five spots; the other 3 are parked alone. I&#39;ve named the hubs by where they sit on the map.</p>
+<p>This is one snapshot at about 7 pm, though, so I can&#39;t be sure these are yards. Some could be a customer site or a shared lot. A few weeks of parking data, or your depot list, would settle it.</p>
+<p>With the hubs in place we can plan the next one. I can start with what&#39;s around each hub and how many people each one reaches, or go straight to your customers.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="carto-context.html">What&#39;s around each hub?</a></li>
+<li><a href="carto-trips.html">Skip ahead: I want the next hub to serve my customers. Can my own trips show where they are?</a></li>
+<li><a href="carto-what-is.html">What is CARTO, and what&#39;s it doing here?</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

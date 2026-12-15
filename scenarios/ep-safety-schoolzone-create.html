@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create the school-zone geofences with 15/20 mph speeding alerts so… — Geotab MCP simulator</title>
+<meta name="description" content="I&#39;ll geofence the three schools that already flagged this month — Walter Bracken STEAM, John S. Park Elementary and Las Vegas Academy — at 150 m each,…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-schoolzone-create.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Create the school-zone geofences with 15/20 mph speeding alerts so… — Geotab MCP simulator">
+<meta property="og:description" content="I&#39;ll geofence the three schools that already flagged this month — Walter Bracken STEAM, John S. Park Elementary and Las Vegas Academy — at 150 m each,…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-schoolzone-create.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Create the school-zone geofences with 15/20 mph speeding alerts so this is exact going forward.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-schoolzone-create.html","description":"I'll geofence the three schools that already flagged this month — Walter Bracken STEAM, John S. Park Elementary and Las Vegas Academy — at 150 m each,…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Create the school-zone geofences with 15/20 mph speeding…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-schoolzone-create.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Create the school-zone geofences with 15/20 mph speeding alerts so this is exact going forward.</h1>
+<p class="also">Also asked as: “Create the school-zone geofences with speeding alerts so we catch drop-off speeding live.”</p>
+<p><a class="cta" href="../?n=ep-safety-schoolzone-create">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.ExecuteMultiCall</code>, <code>geotab.Add</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>I&#39;ll geofence the three schools that already flagged this month — Walter Bracken STEAM, John S. Park Elementary and Las Vegas Academy — at 150 m each, with their posted limits. Geotab&#39;s Add creates one entity per call, so I&#39;ll batch the three zones into a single ExecuteMultiCall — one round-trip, three Adds — and get the new zone IDs back in order.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.ExecuteMultiCall</code> — MultiCall · 3× Add(Zone) — geofences created (150 m each)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;calls&quot;: [
+    {
+      &quot;method&quot;: &quot;Add&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;Zone&quot;,
+        &quot;entity&quot;: {
+          &quot;name&quot;: &quot;School Zone — Walter Bracken STEAM&quot;,
+          &quot;radius_m&quot;: 150
+        }
+      }
+    },
+    {
+      &quot;method&quot;: &quot;Add&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;Zone&quot;,
+        &quot;entity&quot;: {
+          &quot;name&quot;: &quot;School Zone — John S. Park Elementary&quot;,
+          &quot;radius_m&quot;: 150
+        }
+      }
+    },
+    {
+      &quot;method&quot;: &quot;Add&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;Zone&quot;,
+        &quot;entity&quot;: {
+          &quot;name&quot;: &quot;School Zone — Las Vegas Academy&quot;,
+          &quot;radius_m&quot;: 150
+        }
+      }
+    }
+  ]
+}</pre>
+<p>Result</p>
+<pre>[
+  &quot;Zoneb…bracken&quot;,
+  &quot;Zoneb…park&quot;,
+  &quot;Zoneb…lva&quot;
+]</pre>
+</details>
+<div class="assistant">
+<p>Zones are in. Now a speeding rule on each at its real posted limit (15 mph for the two elementaries, 20 for the Academy), separate from your fleet-wide limit — again batched, one Add per zone, scoped to the IDs I just got back.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.ExecuteMultiCall</code> — MultiCall · 3× Add(Rule) — one rule per zone at its posted limit</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;calls&quot;: [
+    {
+      &quot;method&quot;: &quot;Add&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;Rule&quot;,
+        &quot;entity&quot;: {
+          &quot;name&quot;: &quot;Speeding — Walter Bracken STEAM&quot;,
+          &quot;zone&quot;: &quot;Zoneb…bracken&quot;,
+          &quot;thresholdMph&quot;: 15
+        }
+      }
+    },
+    {
+      &quot;method&quot;: &quot;Add&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;Rule&quot;,
+        &quot;entity&quot;: {
+          &quot;name&quot;: &quot;Speeding — John S. Park Elementary&quot;,
+          &quot;zone&quot;: &quot;Zoneb…park&quot;,
+          &quot;thresholdMph&quot;: 15
+        }
+      }
+    },
+    {
+      &quot;method&quot;: &quot;Add&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;Rule&quot;,
+        &quot;entity&quot;: {
+          &quot;name&quot;: &quot;Speeding — Las Vegas Academy&quot;,
+          &quot;zone&quot;: &quot;Zoneb…lva&quot;,
+          &quot;thresholdMph&quot;: 20
+        }
+      }
+    }
+  ]
+}</pre>
+<p>Result</p>
+<pre>[
+  &quot;Ruleb…sz-bracken&quot;,
+  &quot;Ruleb…sz-park&quot;,
+  &quot;Ruleb…sz-lva&quot;
+]</pre>
+</details>
+<div class="assistant">
+<p>And routing the alert to one fleet manager so a school-zone breach pings someone in the moment.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — Alert routed to 1 manager</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Notification&quot;,
+  &quot;entity&quot;: {
+    &quot;recipient&quot;: &quot;one fleet manager (by name)&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: &quot;Notificationb…&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>Done — three school-zone geofences, a speeding rule on each at its real posted limit, and live alerts to a manager. From now on, anything over the limit inside one of these is flagged the moment it happens, tagged to the driver.</p>
+<p>Two things you&#39;ve gained: this month&#39;s question (&quot;who sped in a school zone?&quot;) is now an <em>exact, enforcement-grade</em> query instead of a proxy — and you&#39;ll never have to ask it retroactively again, because Marcus or anyone else doing 30 past Bracken at drop-off now triggers an alert that day. Send me the rest of your school list and I&#39;ll clone these across all of them in one pass.</p>
+</div>
+<div class="confirm"><p><strong>Changes applied</strong></p>
+<ul><li>3 school-zone geofences created (150 m) on demo_vegas</li><li>Speeding rules scoped to each zone at its posted limit (15 / 15 / 20 mph)</li><li>Live alert routed to 1 fleet manager</li></ul></div>
+<div class="endcard"><p>Geotab MCP Connector</p><p>From a best-effort proxy to live enforcement, in one ask.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-agentic-coaching.html">Now identify the drivers who need coaching and draft a summary I can send to their manager.</a></li>
+<li><a href="ep-safety-risk.html">Now show me my ten riskiest drivers this week.</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

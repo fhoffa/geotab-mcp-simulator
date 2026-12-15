@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A customer is disputing a late delivery yesterday and it&#39;s logged as… — Geotab MCP simulator</title>
+<meta name="description" content="Let&#39;s start with the GPS log — where was Demo - 12 actually yesterday?">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep13-salesforce.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="A customer is disputing a late delivery yesterday and it&#39;s logged as… — Geotab MCP simulator">
+<meta property="og:description" content="Let&#39;s start with the GPS log — where was Demo - 12 actually yesterday?">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep13-salesforce.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"A customer is disputing a late delivery yesterday and it's logged as an open Salesforce case. Check Demo - 12's actual arrival time at the customer site against the case, and log the proof on the case.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep13-salesforce.html","description":"Let's start with the GPS log — where was Demo - 12 actually yesterday?","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"A customer is disputing a late delivery yesterday and it's…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep13-salesforce.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>A customer is disputing a late delivery yesterday and it&#39;s logged as an open Salesforce case. Check Demo - 12&#39;s actual arrival time at the customer site against the case, and log the proof on the case.</h1>
+<p><a class="cta" href="../?n=ep13-salesforce">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Get</code>, <code>salesforce.get_case</code>, <code>salesforce.add_case_comment</code></p>
+<h2>How the assistant answers</h2>
+<div class="system"><p>This flow spans two connectors: Geotab + Salesforce.</p>
+</div>
+<div class="assistant">
+<p>Let&#39;s start with the GPS log — where was Demo - 12 actually yesterday?</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — Demo - 12 arrived at the customer site 14:32 yesterday</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;LogRecord&quot;,
+  &quot;search&quot;: {
+    &quot;deviceSearch&quot;: {
+      &quot;id&quot;: &quot;ba&quot;
+    },
+    &quot;fromDate&quot;: &quot;yesterday 00:00&quot;,
+    &quot;toDate&quot;: &quot;yesterday 23:59&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>[
+  {
+    &quot;device&quot;: &quot;Demo - 12&quot;,
+    &quot;latitude&quot;: 41.123,
+    &quot;longitude&quot;: 2.456,
+    &quot;dateTime&quot;: &quot;2026-06-18T14:32Z&quot;,
+    &quot;note&quot;: &quot;matches customer site geofence&quot;
+  }
+]</pre>
+</details>
+<div class="assistant">
+<p>Inside the customer&#39;s geofence at 14:32, well before 16:00. Now let me find the case this is actually about.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>salesforce.get_case</code> — Case 00012345 — &quot;Delivery arrived after 16:00&quot; — Open</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;caseNumber&quot;: &quot;00012345&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;caseNumber&quot;: &quot;00012345&quot;,
+  &quot;subject&quot;: &quot;Delivery arrived after 16:00&quot;,
+  &quot;status&quot;: &quot;Open&quot;,
+  &quot;account&quot;: &quot;Test Account Ltd.&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>That&#39;s the one — claiming a late delivery. Logging the GPS timestamp on it as proof.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>salesforce.add_case_comment</code> — Comment logged on Case 00012345</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;caseNumber&quot;: &quot;00012345&quot;,
+  &quot;body&quot;: &quot;Geotab GPS log: Demo - 12 arrived on-site 14:32 (18 Jun), inside the customer geofence — well before the 16:00 the case describes.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;commentId&quot;: &quot;00a…&quot;,
+  &quot;status&quot;: &quot;added&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>Quick summary across both tools: Demo - 12&#39;s GPS log puts it inside the customer&#39;s geofence at 14:32 yesterday, not after 16:00 like the case claims. I found the open case — 00012345, &quot;Delivery arrived after 16:00&quot; — and logged that timestamp as a comment directly on it.</p>
+<p>Whoever picks it up next sees the proof right there, no separate spreadsheet, no &quot;let me go check the tracker.&quot;</p>
+<p>(Demo&#39;s pointed at a test Salesforce org, not a real customer record.)</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep13-close.html">Go ahead and close the case, and let the account rep know it&#39;s resolved.</a></li>
+<li><a href="ep13-leaveopen.html">Leave it logged on the case for now — don&#39;t close it yet.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

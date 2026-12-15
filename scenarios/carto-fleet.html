@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Let&#39;s start. Where is my fleet right now? — Geotab MCP simulator</title>
+<meta name="description" content="I&#39;ll check Geotab&#39;s query guidance first, then count the vehicles and get each one&#39;s latest position.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-fleet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Let&#39;s start. Where is my fleet right now? — Geotab MCP simulator">
+<meta property="og:description" content="I&#39;ll check Geotab&#39;s query guidance first, then count the vehicles and get each one&#39;s latest position.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-fleet.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Let's start. Where is my fleet right now?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-fleet.html","description":"I'll check Geotab's query guidance first, then count the vehicles and get each one's latest position.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Let's start. Where is my fleet right now?","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/carto-fleet.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Let&#39;s start. Where is my fleet right now?</h1>
+<p><a class="cta" href="../?n=carto-fleet">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.GetSkill</code>, <code>geotab.GetCountOf</code>, <code>geotab.Get</code></p>
+<h2>How the assistant answers</h2>
+<div class="system"><p>Two MCP servers connected: <strong>Geotab</strong> (database <code>demo_vegas</code>, a 50-vehicle Las Vegas demo fleet) and <strong>CARTO</strong> (connection <code>carto_dw</code>, which can also query CARTO&#39;s public Kontur Population and Spatial Features datasets).</p>
+</div>
+<div class="assistant">
+<p>I&#39;ll check Geotab&#39;s query guidance first, then count the vehicles and get each one&#39;s latest position.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetSkill</code> — safe-query guidance: count first, then DeviceStatusInfo with a property selector</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;intent&quot;: &quot;Where is my fleet right now? Current position and driving state of every vehicle.&quot;
+}</pre>
+<p>Result</p>
+<pre>// guidance: GetCountOf before large Gets · always set resultsLimit · DeviceStatusInfo = latest GPS + isDriving per device</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetCountOf</code> — 50 vehicles</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Device&quot;
+}</pre>
+<p>Result</p>
+<pre>50</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — 50 positions · 22 driving · 28 parked · all communicating</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;DeviceStatusInfo&quot;,
+  &quot;propertySelector&quot;: {
+    &quot;fields&quot;: [
+      &quot;device&quot;,
+      &quot;latitude&quot;,
+      &quot;longitude&quot;,
+      &quot;isDriving&quot;,
+      &quot;dateTime&quot;,
+      &quot;isDeviceCommunicating&quot;
+    ],
+    &quot;isIncluded&quot;: true
+  },
+  &quot;resultsLimit&quot;: 50
+}</pre>
+<p>Result</p>
+<pre>[ { &quot;device&quot;: { &quot;id&quot;: &quot;b1&quot; }, &quot;latitude&quot;: 36.1…, &quot;longitude&quot;: -115.1…, &quot;isDriving&quot;: true,
+    &quot;dateTime&quot;: &quot;2026-10-01T02:0…Z&quot;, &quot;isDeviceCommunicating&quot;: true }, … ]
+// 50 records · isDriving: 22 true / 28 false · isDeviceCommunicating: 50 true · newest-to-oldest dateTime &lt; 5 min</pre>
+</details>
+<figure class="map">
+<img src="../assets/carto-fleet.webp" alt="Fleet right now · 7:08 pm Las Vegas time (30 Sep)" loading="lazy">
+<figcaption>Fleet right now · 7:08 pm Las Vegas time (30 Sep) — 22 driving (blue) · 28 parked (red dots, bigger = more vehicles)</figcaption>
+<p class="note">Map built in CARTO Builder · © CARTO, © OpenStreetMap contributors · snapshot 1 Oct 2026, ~02:08 UTC</p>
+</figure>
+<div class="assistant">
+<p><strong>50 vehicles: 22 driving, 28 parked</strong>, all around Las Vegas. All 50 reported in the last few minutes, so this is current as of 7:08 pm Las Vegas time (30 Sep).</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="carto-hubs.html">Group the parked vehicles into hubs.</a></li>
+<li><a href="carto-what-is.html">What is CARTO, and what&#39;s it doing here?</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

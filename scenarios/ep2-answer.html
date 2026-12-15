@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our speeding alerts are up this week. Why — is it the whole fleet, or… — Geotab MCP simulator</title>
+<meta name="description" content="Let me pull the raw exception events first and see who&#39;s leading.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep2-answer.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Our speeding alerts are up this week. Why — is it the whole fleet, or… — Geotab MCP simulator">
+<meta property="og:description" content="Let me pull the raw exception events first and see who&#39;s leading.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep2-answer.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Our speeding alerts are up this week. Why — is it the whole fleet, or a few vehicles? Break it down for me.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep2-answer.html","description":"Let me pull the raw exception events first and see who's leading.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Our speeding alerts are up this week. Why — is it the whole…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep2-answer.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Our speeding alerts are up this week. Why — is it the whole fleet, or a few vehicles? Break it down for me.</h1>
+<p class="also">Also asked as: “Drill into Vegas — why is speeding up there?” · “Drill into Vegas first — why is speeding up there?”</p>
+<p><a class="cta" href="../?n=ep2-answer">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Get</code>, <code>geotab.AskDataAgent</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Let me pull the raw exception events first and see who&#39;s leading.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — newest 200 of ~5,645 rows → false &#39;one outlier&#39; impression</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;ExceptionEvent&quot;,
+  &quot;search&quot;: {
+    &quot;fromDate&quot;: &quot;…7 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  },
+  &quot;resultsLimit&quot;: 200
+}</pre>
+<p>Result</p>
+<pre>// only the newest 200 of ~5,645 events (page cap)
+{ &quot;first-page leaders&quot;: [&quot;Demo - 01&quot;, &quot;Demo - 02&quot;] }
+// ⚠ chronological artifact — NOT a whole-fleet ranking</pre>
+</details>
+<div class="assistant">
+<p>On the raw pull, Demo - 01 and Demo - 02 are way out in front. But that&#39;s only the newest 200 of about 5,645 events this week — roughly 3.5% of the data. Before I point a finger at a van, let me have the data agent aggregate the whole week across the whole fleet instead of just the most recent page.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — whole-fleet aggregate → top 5 cluster 118–142, no van running away with it</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;Top 5 vehicles by speeding events, last 7 days? Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH t_counts AS (\n    SELECT DeviceId\n         , COUNT(DISTINCT EventId) AS Speeding_events\n      FROM `Events`\n     WHERE Event_ActiveFrom &gt;= DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 7 DAY)\n       AND Event_ActiveFrom &lt;  DATETIME_ADD(CURRENT_DATETIME(), INTERVAL 1 DAY)\n       AND LOWER(RuleName) LIKE &#39;%speeding%&#39;\n     GROUP BY DeviceId\n)\n, t_names AS (\n    SELECT DeviceId\n         , ANY_VALUE(DeviceName) AS DeviceName\n      FROM `LatestVehicleMetadata`\n     GROUP BY DeviceId\n)\nSELECT COALESCE(n.DeviceName, c.DeviceId) AS Vehicle\n     , c.DeviceId\n     , c.Speeding_events\n  FROM t_counts c\n  LEFT JOIN t_names n\n    ON c.DeviceId = n.DeviceId\n ORDER BY c.Speeding_events DESC, Vehicle\n LIMIT 5&quot;,
+  &quot;data_preview&quot;: [
+    {
+      &quot;Vehicle&quot;: &quot;Demo - 16&quot;,
+      &quot;DeviceId&quot;: &quot;b10&quot;,
+      &quot;Speeding_events&quot;: 142
+    },
+    {
+      &quot;Vehicle&quot;: &quot;Demo - 01&quot;,
+      &quot;DeviceId&quot;: &quot;b1&quot;,
+      &quot;Speeding_events&quot;: 134
+    },
+    {
+      &quot;Vehicle&quot;: &quot;Demo - 08&quot;,
+      &quot;DeviceId&quot;: &quot;b8&quot;,
+      &quot;Speeding_events&quot;: 129
+    },
+    {
+      &quot;Vehicle&quot;: &quot;Demo - 15&quot;,
+      &quot;DeviceId&quot;: &quot;bF&quot;,
+      &quot;Speeding_events&quot;: 121
+    },
+    {
+      &quot;Vehicle&quot;: &quot;Demo - 04&quot;,
+      &quot;DeviceId&quot;: &quot;b4&quot;,
+      &quot;Speeding_events&quot;: 118
+    }
+  ],
+  &quot;row_count&quot;: 5,
+  &quot;data_uri&quot;: &quot;https://storage.googleapis.com/ace-cli-sessions-prod-us/query-results/6807d163-254e-4bb3-aabf-16101ecfc17c/turn_0.csv?X-Goog-Algorithm=GOOG4-RSA-SHA256&amp;X-Goog-Expires=86400&amp;X-Goog-Signature=…&quot;,
+  &quot;turn_id&quot;: 0,
+  &quot;columns&quot;: [
+    {
+      &quot;name&quot;: &quot;Vehicle&quot;,
+      &quot;kind&quot;: &quot;text&quot;
+    },
+    {
+      &quot;name&quot;: &quot;DeviceId&quot;,
+      &quot;kind&quot;: &quot;text&quot;
+    },
+    {
+      &quot;name&quot;: &quot;Speeding_events&quot;,
+      &quot;kind&quot;: &quot;number&quot;
+    }
+  ],
+  &quot;freshness&quot;: {
+    &quot;status&quot;: &quot;fresh&quot;,
+    &quot;message&quot;: &quot;&quot;
+  }
+}</pre>
+</details>
+<div class="assistant">
+<p>So here&#39;s what actually happened. A quick raw pull only returns the newest ~200 events, and those happen to cluster on a couple of vans, which makes it look like Demo - 01 is the problem.</p>
+<p>It isn&#39;t — that&#39;s a paging artifact, not an answer. Those 200 rows are about 3.5% of the 5,645 events this week. Once the data agent counts the whole week across every vehicle, Demo - 01 isn&#39;t even in first place: it&#39;s Demo - 16 at 142, then Demo - 01 at 134, then 129, 121, and 118. That&#39;s real variance, not a tie — but nobody&#39;s running away with it the way an actual outlier would (think 2–3x the next vehicle, not 1.2x).</p>
+<p>So it&#39;s not one van, it&#39;s fleet-wide. The &quot;why&quot; isn&#39;t a person, it&#39;s systemic — shared routes, shared limits, shared expectations. That&#39;s a different fix: not a conversation with one driver, a policy change plus a live guardrail.</p>
+<p>(To be fair, paging through all 5,645 events or just counting per vehicle properly would&#39;ve caught this too — I just shouldn&#39;t have trusted the first page.)</p>
+</div>
+<figure class="chart">
+<figcaption>Top 5 vehicles by speeding events · last 7 days (via data agent)</figcaption>
+<table>
+<tbody>
+<tr><th>Demo - 16</th><td>142</td></tr>
+<tr><th>Demo - 01</th><td>134</td></tr>
+<tr><th>Demo - 08</th><td>129</td></tr>
+<tr><th>Demo - 15</th><td>121</td></tr>
+<tr><th>Demo - 04</th><td>118</td></tr>
+</tbody>
+</table>
+</figure>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep2-action.html">Set up a posted-speed alert across the fleet so events are flagged live from now on, and send it to one fleet manager.</a></li>
+<li><a href="ep10-postedspeed.html">Pull the posted road speeds along Demo - 01&#39;s route.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

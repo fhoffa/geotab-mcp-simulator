@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yes, check that first. — Geotab MCP simulator</title>
+<meta name="description" content="I&#39;ll check the posted limits along the route, any rule that fired during the trip, and the collision rules.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog-checks.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Yes, check that first. — Geotab MCP simulator">
+<meta property="og:description" content="I&#39;ll check the posted limits along the route, any rule that fired during the trip, and the collision rules.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog-checks.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Yes, check that first.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog-checks.html","description":"I'll check the posted limits along the route, any rule that fired during the trip, and the collision rules.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Yes, check that first.","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog-checks.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Yes, check that first.</h1>
+<p class="also">Also asked as: “Actually, check speeding and collisions before I send it.”</p>
+<p><a class="cta" href="../?n=ep-roadlog-checks">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.GetPostedRoadSpeedsForDevice</code>, <code>geotab.Get</code>, <code>geotab.ExecuteMultiCall</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>I&#39;ll check the posted limits along the route, any rule that fired during the trip, and the collision rules.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetPostedRoadSpeedsForDevice</code> — 4 limit changes · 45 → none on file → 35 → 25 mph</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;deviceId&quot;: &quot;b28&quot;,
+  &quot;fromDate&quot;: &quot;2026-12-11T00:50:00Z&quot;,
+  &quot;toDate&quot;: &quot;2026-12-11T01:00:00Z&quot;
+}</pre>
+<p>Result</p>
+<pre>// the whole trip comes back when the range falls inside it
+[
+  { &quot;date&quot;: &quot;2026-12-11T00:47:22.060Z&quot;, &quot;maxSpeed&quot;: 72.42048, &quot;isEstimate&quot;: false },  // 45 mph
+  { &quot;date&quot;: &quot;2026-12-11T00:59:31.060Z&quot;, &quot;maxSpeed&quot;: -1,       &quot;isEstimate&quot;: false },  // no limit on file
+  { &quot;date&quot;: &quot;2026-12-11T00:59:44.060Z&quot;, &quot;maxSpeed&quot;: 56.32704, &quot;isEstimate&quot;: false },  // 35 mph
+  { &quot;date&quot;: &quot;2026-12-11T01:02:54.060Z&quot;, &quot;maxSpeed&quot;: 40.2336,  &quot;isEstimate&quot;: false }   // 25 mph
+]</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — 5 speeding events on this trip · 1 against the posted limit</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;ExceptionEvent&quot;,
+  &quot;search&quot;: {
+    &quot;deviceSearch&quot;: {
+      &quot;id&quot;: &quot;b28&quot;
+    },
+    &quot;fromDate&quot;: &quot;2026-12-11T00:43:45.060Z&quot;,
+    &quot;toDate&quot;: &quot;2026-12-11T01:07:32Z&quot;
+  },
+  &quot;propertySelector&quot;: {
+    &quot;fields&quot;: [
+      &quot;rule&quot;,
+      &quot;activeFrom&quot;,
+      &quot;activeTo&quot;,
+      &quot;distance&quot;,
+      &quot;duration&quot;
+    ]
+  }
+}</pre>
+<p>Result</p>
+<pre>[
+  { &quot;rule&quot;: { &quot;id&quot;: &quot;RuleGpsSpeedingWindowId&quot; }, &quot;activeFrom&quot;: &quot;…00:59:44.060Z&quot;, &quot;duration&quot;: &quot;00:00:16.96&quot; },
+  { &quot;rule&quot;: { &quot;id&quot;: &quot;RuleGpsSpeedingWindowId&quot; }, &quot;activeFrom&quot;: &quot;…01:00:33.258Z&quot;, &quot;duration&quot;: &quot;00:01:12.43&quot; },
+  { &quot;rule&quot;: { &quot;id&quot;: &quot;RulePostedSpeedingId&quot; },    &quot;activeFrom&quot;: &quot;…01:00:56.286Z&quot;, &quot;activeTo&quot;: &quot;…01:01:23.188Z&quot;, &quot;distance&quot;: 0.588 },
+  { &quot;rule&quot;: { &quot;id&quot;: &quot;RuleGpsSpeedingWindowId&quot; }, &quot;activeFrom&quot;: &quot;…01:03:34.765Z&quot;, &quot;duration&quot;: &quot;00:00:13.32&quot; },
+  { &quot;rule&quot;: { &quot;id&quot;: &quot;RuleGpsSpeedingWindowId&quot; }, &quot;activeFrom&quot;: &quot;…01:04:26.765Z&quot;, &quot;duration&quot;: &quot;00:00:12.18&quot; },
+  { &quot;rule&quot;: { &quot;id&quot;: &quot;aDm8jJ7rv1EeTx7Gjq3wTiw&quot; }, &quot;activeFrom&quot;: &quot;2026-11-18T19:01:08Z&quot;, &quot;duration&quot;: &quot;23.06:23:49&quot; }
+]
+// the last one is a custom rule open since 18 Nov: it spans weeks, not this trip</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.ExecuteMultiCall</code> — 0 collision detections anywhere in the fleet, last 30 days</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;calls&quot;: [
+    {
+      &quot;method&quot;: &quot;Get&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;ExceptionEvent&quot;,
+        &quot;search&quot;: {
+          &quot;ruleSearch&quot;: {
+            &quot;id&quot;: &quot;RuleAccidentId&quot;
+          },
+          &quot;fromDate&quot;: &quot;2026-11-12T00:00:00Z&quot;,
+          &quot;toDate&quot;: &quot;2026-12-12T23:59:59Z&quot;
+        }
+      }
+    },
+    {
+      &quot;method&quot;: &quot;Get&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;ExceptionEvent&quot;,
+        &quot;search&quot;: {
+          &quot;ruleSearch&quot;: {
+            &quot;id&quot;: &quot;RuleEnhancedMajorCollisionId&quot;
+          },
+          &quot;fromDate&quot;: &quot;2026-11-12T00:00:00Z&quot;,
+          &quot;toDate&quot;: &quot;2026-12-12T23:59:59Z&quot;
+        }
+      }
+    },
+    {
+      &quot;method&quot;: &quot;Get&quot;,
+      &quot;params&quot;: {
+        &quot;typeName&quot;: &quot;ExceptionEvent&quot;,
+        &quot;search&quot;: {
+          &quot;ruleSearch&quot;: {
+            &quot;id&quot;: &quot;RuleEnhancedMinorCollisionId&quot;
+          },
+          &quot;fromDate&quot;: &quot;2026-11-12T00:00:00Z&quot;,
+          &quot;toDate&quot;: &quot;2026-12-12T23:59:59Z&quot;
+        }
+      }
+    }
+  ]
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: [
+    [],
+    [],
+    []
+  ]
+}</pre>
+</details>
+<div class="assistant">
+<p>One rule fired on the trip: a <strong>posted-speed exception, 17:00:56–17:01:23</strong>, at 77–79 km/h (48–49 mph) where 35 mph is posted, on Rancho Dr where it changes from North to South. Four short GPS-speeding windows also fired (16:59:44, 17:00:33, 17:03:35, 17:04:27). Top speeds of 54–55 mph on the 45 mph stretches of Decatur and Rancho didn&#39;t trigger the posted-speed rule.</p>
+<p>No collision rule fired, for this vehicle or anywhere in the fleet in the last 30 days, so nothing in the data marks an impact. And no driver is assigned to the trip (<code>UnknownDriverId</code>): it shows where the vehicle went, not who drove it.</p>
+</div>
+<figure class="chart">
+<figcaption>Top speed on each stretch · mph (posted limit in brackets)</figcaption>
+<table>
+<tbody>
+<tr><th>Decatur Blvd (45)</th><td>54</td></tr>
+<tr><th>Rancho Dr (45)</th><td>55</td></tr>
+<tr><th>Rancho Dr (35)</th><td>49</td></tr>
+<tr><th>Downtown (25)</th><td>43</td></tr>
+</tbody>
+</table>
+</figure>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-roadlog-packet-full.html">Good. Now write it up, and make it clear which parts are estimates.</a></li>
+<li><a href="ep-roadlog-map.html">Show me the route on a map.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

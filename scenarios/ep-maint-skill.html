@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turn this maintenance triage into a reusable skill my whole shop can… — Geotab MCP simulator</title>
+<meta name="description" content="Packaged it as maintenance-triage — open the card to read it. It carries the judgment that makes this useful: rank by consequence so an overdue brake job…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-skill.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Turn this maintenance triage into a reusable skill my whole shop can… — Geotab MCP simulator">
+<meta property="og:description" content="Packaged it as maintenance-triage — open the card to read it. It carries the judgment that makes this useful: rank by consequence so an overdue brake job…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-skill.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Turn this maintenance triage into a reusable skill my whole shop can run every week.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-skill.html","description":"Packaged it as maintenance-triage — open the card to read it. It carries the judgment that makes this useful: rank by consequence so an overdue brake job…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Turn this maintenance triage into a reusable skill my whole…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-skill.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Turn this maintenance triage into a reusable skill my whole shop can run every week.</h1>
+<p><a class="cta" href="../?n=ep-maint-skill">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>assistant.Create skill</code></p>
+<h2>How the assistant answers</h2>
+<details class="tool" data-write="1">
+<summary>Action: <code>assistant.Create skill</code> — SKILL.md written — severity-by-lamp triage, safety-first, noise-vs-engine, no-PII default</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;name&quot;: &quot;maintenance-triage&quot;
+}</pre>
+<p>Result</p>
+<pre>---
+name: maintenance-triage
+description: &gt;-
+  Turn a pile of Geotab faults and maintenance reminders into a prioritized shop
+  worklist — ranked by consequence, not count — separating red/amber warning lamps
+  from device-connectivity noise, and flagging safety-critical items first.
+---
+
+# Maintenance Triage
+
+## When to use
+When the user asks what&#39;s wrong with the fleet, what&#39;s overdue, or for a shop worklist. Default fault window: last 7 days; service due: the engines&#39; own &#39;Distance remaining until …&#39; counters (configured MyGeotab reminders and ITV dates aren&#39;t reachable through the connector — say so).
+
+## What to produce
+1. Total faults, then split: red-stop / amber-warning / informational-device
+2. The same-day list (red lamp + overdue brake/safety service)
+3. This-week list (amber) and the batch-it noise (device/connectivity)
+End with a prioritized worklist, not a raw dump.
+
+## Grounding rules (avoid these traps)
+- Rank by consequence, not by how overdue/how many: an overdue brake service on a passenger coach jumps the queue over a bigger-distance oil change.
+- Severity lives in the J1939 warning lamp (red/amber), not the raw code count.
+- A huge fault count is often ONE wiring job — device-unplugged/GPS faults cluster on a few units; report it as one fix, not N problems.
+- Geotab Add is one entity per call — batch real writes with ExecuteMultiCall.
+- Confirm against the shop&#39;s own records before sign-off; never invent a fault.
+
+## No-PII default
+- Device names and plates are fine; attribute to a driver only with permission.
+- Never return emails, phone numbers, or employee numbers.
+
+## Suggested tool flow
+GetCountOf FaultData → Get FaultData (redStopLamp, amberWarningLamp) → group by device → AskDataAgent for service counters at or below zero (one question per call) → ExecuteMultiCall to book the criticals.
+
+## Output style
+Plain language, shop-ready. Lead with what comes off the road today. No raw JSON, no PII.
+
+(96 lines total — trimmed preview.)</pre>
+</details>
+<div class="assistant">
+<p>Packaged it as maintenance-triage — open the card to read it. It carries the judgment that makes this useful: rank by consequence so an overdue brake job beats a bigger oil change, read severity off the warning lamp not the raw count, and recognize that 580 device faults are usually one wiring job, not 580 problems.</p>
+<p>Drop it in your shared skills and anyone can say &quot;triage the fleet&quot; and get the same prioritized worklist.</p>
+</div>
+<div class="endcard"><p>Geotab MCP Connector</p><p>Ask once. Automate it. Share it with your whole team.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep8-maintenance.html">I&#39;ve got a pile of faults on the Spain fleet. Is it everywhere, or a few vehicles? Give me a prioritized worklist for the shop.</a></li>
+<li><a href="ep-maint-overdue.html">Which vehicles are overdue for scheduled maintenance right now?</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

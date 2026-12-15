@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alert on both entry and exit, sent to the whole Valencia ops group. — Geotab MCP simulator</title>
+<meta name="description" content="Starting with the zone itself — drawing the ZBE polygon in Geotab.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep3-action-wide.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Alert on both entry and exit, sent to the whole Valencia ops group. — Geotab MCP simulator">
+<meta property="og:description" content="Starting with the zone itself — drawing the ZBE polygon in Geotab.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep3-action-wide.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Alert on both entry and exit, sent to the whole Valencia ops group.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep3-action-wide.html","description":"Starting with the zone itself — drawing the ZBE polygon in Geotab.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Alert on both entry and exit, sent to the whole Valencia…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep3-action-wide.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Alert on both entry and exit, sent to the whole Valencia ops group.</h1>
+<p><a class="cta" href="../?n=ep3-action-wide">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Add</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Starting with the zone itself — drawing the ZBE polygon in Geotab.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — Zone created</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;Zone&quot;,
+  &quot;entity&quot;: {
+    &quot;name&quot;: &quot;ZBE València&quot;,
+    &quot;points&quot;: &quot;…polygon…&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: &quot;Zoneb…zbe-valencia&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>Zone&#39;s in. Now the rule — you wanted both entry and exit covered.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — Entry + exit rule live</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;Rule&quot;,
+  &quot;entity&quot;: {
+    &quot;name&quot;: &quot;ZBE València — entry &amp; exit&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: &quot;Ruleb…zbe-entry-exit&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>And routing the alert to the whole Valencia ops group, not just one manager.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — Alert routed to the whole ops group</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;Notification&quot;,
+  &quot;entity&quot;: {
+    &quot;recipient&quot;: &quot;Valencia ops group&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: &quot;Notificationb…&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>Done — ZBE València zone created, alerts cover both entry and exit, and it&#39;s going to the whole Valencia ops group, not just one person. Anyone on that team will see a vehicle cross the line either direction.</p>
+<p>Same optional next step as before if you want it tighter later: restrict to non-compliant labels only.</p>
+</div>
+<div class="endcard"><p>Geotab MCP Connector</p><p>The news changed. Your fleet already adapted.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep3-map.html">Show me the ZBE zone and the affected vehicles on a map.</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

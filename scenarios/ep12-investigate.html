@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo - 08 keeps showing up in the fault list. Why — dig into it and… — Geotab MCP simulator</title>
+<meta name="description" content="Before I read anything into that, let me check if it&#39;s just exposure — a van on the road more will naturally rack up more faults. Pulling its mileage…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep12-investigate.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Demo - 08 keeps showing up in the fault list. Why — dig into it and… — Geotab MCP simulator">
+<meta property="og:description" content="Before I read anything into that, let me check if it&#39;s just exposure — a van on the road more will naturally rack up more faults. Pulling its mileage…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep12-investigate.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Demo - 08 keeps showing up in the fault list. Why — dig into it and don't stop at the first explanation.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep12-investigate.html","description":"Before I read anything into that, let me check if it's just exposure — a van on the road more will naturally rack up more faults. Pulling its mileage…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Demo - 08 keeps showing up in the fault list. Why — dig…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep12-investigate.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Demo - 08 keeps showing up in the fault list. Why — dig into it and don&#39;t stop at the first explanation.</h1>
+<p class="also">Also asked as: “Don&#39;t stop there — why does Demo - 08 keep faulting? Dig into it.” · “Demo - 08 keeps showing up in the device faults — why? Dig into it and don&#39;t stop at the first explanation.” · “Demo - 08 keeps showing up — why? Dig into it and don&#39;t stop at the first explanation.”</p>
+<p><a class="cta" href="../?n=ep12-investigate">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Get</code></p>
+<h2>How the assistant answers</h2>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — Demo - 08 — 14 faults in 30 days, 9 of them the same code</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;FaultData&quot;,
+  &quot;search&quot;: {
+    &quot;deviceSearch&quot;: {
+      &quot;id&quot;: &quot;b6&quot;
+    },
+    &quot;fromDate&quot;: &quot;…30 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>[
+  {
+    &quot;diagnostic&quot;: &quot;DeviceHasBeenUnpluggedId&quot;,
+    &quot;count&quot;: 9
+  },
+  {
+    &quot;diagnostic&quot;: &quot;GpsAntennaShortCircuitId&quot;,
+    &quot;count&quot;: 3
+  },
+  {
+    &quot;diagnostic&quot;: &quot;AllPowerRemovedId&quot;,
+    &quot;count&quot;: 2
+  }
+]</pre>
+</details>
+<div class="assistant">
+<p>Before I read anything into that, let me check if it&#39;s just exposure — a van on the road more will naturally rack up more faults. Pulling its mileage against the fleet average.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — Demo - 08 — 2,140 mi in 30 days vs. fleet avg 5,800 mi</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;Trip&quot;,
+  &quot;search&quot;: {
+    &quot;deviceSearch&quot;: {
+      &quot;id&quot;: &quot;b6&quot;
+    },
+    &quot;fromDate&quot;: &quot;…30 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;device&quot;: &quot;Demo - 08&quot;,
+  &quot;distance_mi&quot;: 2140,
+  &quot;fleetAvg_mi&quot;: 5800
+}</pre>
+</details>
+<div class="assistant">
+<p>Opposite of what I expected — Demo - 08 has driven less than a third of the fleet average this month. Fewer miles but more faults rules exposure out, if anything.</p>
+<p>Next guess: harsh driving forcing false positives on engine sensors. Let me check its exception events.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — Demo - 08 — 3 harsh-braking events in 30 days (fleet avg: 2.5)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;ExceptionEvent&quot;,
+  &quot;search&quot;: {
+    &quot;deviceSearch&quot;: {
+      &quot;id&quot;: &quot;b6&quot;
+    },
+    &quot;ruleSearch&quot;: {
+      &quot;id&quot;: &quot;HarshBrakingId&quot;
+    },
+    &quot;fromDate&quot;: &quot;…30 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;device&quot;: &quot;Demo - 08&quot;,
+  &quot;harshEvents&quot;: 3,
+  &quot;fleetAvg&quot;: 2.5
+}</pre>
+</details>
+<div class="assistant">
+<p>That&#39;s a wash too — close to fleet average, nothing pointing to rough handling. So it&#39;s not driver behavior either.</p>
+<p>Back to the fault breakdown: 9 of the 14 are the exact same code, device unplugged. Let me pull the dates and see if they cluster.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — all 9 dated after 22 May — none before</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;FaultData&quot;,
+  &quot;search&quot;: {
+    &quot;deviceSearch&quot;: {
+      &quot;id&quot;: &quot;b6&quot;
+    },
+    &quot;diagnosticSearch&quot;: {
+      &quot;id&quot;: &quot;DeviceHasBeenUnpluggedId&quot;
+    },
+    &quot;fromDate&quot;: &quot;…30 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>[
+  {
+    &quot;dateTime&quot;: &quot;2026-05-22T…&quot;
+  },
+  {
+    &quot;dateTime&quot;: &quot;2026-05-24T…&quot;
+  },
+  {
+    &quot;dateTime&quot;: &quot;2026-05-29T…&quot;
+  },
+  {
+    &quot;dateTime&quot;: &quot;2026-06-02T…&quot;
+  },
+  &quot;… 5 more, all after 22 May&quot;
+]</pre>
+</details>
+<div class="assistant">
+<p>There it is — all 9 &quot;device unplugged&quot; faults start on May 22nd, none before. That&#39;s not random wear, that&#39;s one point in time where something changed. Looks like a loose power connector or harness — an intermittent disconnect, not nine separate unrelated incidents.</p>
+<p>So it took three rounds to get here: not exposure, not the driver, just one connector since one date. Worth having the shop check the harness rather than chasing each fault individually.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep5-answer.html">Pull Demo - 08&#39;s fault details, draft an email to the garage about the loose power connector, and put a tentative service slot on my calendar for tomorrow morning.</a></li>
+<li><a href="ep8-maintenance.html">Now show me the maintenance worklist for this fleet.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

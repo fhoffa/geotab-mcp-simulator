@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pull the posted road speed along Demo - 08&#39;s actual route so we can… — Geotab MCP simulator</title>
+<meta name="description" content="Before anyone coaches Marcus, let&#39;s make sure the numbers hold up. I&#39;ll pull the posted road speed along Demo - 08&#39;s actual route on the morning of the…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-postedspeed-08.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Pull the posted road speed along Demo - 08&#39;s actual route so we can… — Geotab MCP simulator">
+<meta property="og:description" content="Before anyone coaches Marcus, let&#39;s make sure the numbers hold up. I&#39;ll pull the posted road speed along Demo - 08&#39;s actual route on the morning of the…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-postedspeed-08.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Pull the posted road speed along Demo - 08's actual route so we can coach on facts.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-postedspeed-08.html","description":"Before anyone coaches Marcus, let's make sure the numbers hold up. I'll pull the posted road speed along Demo - 08's actual route on the morning of the…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Pull the posted road speed along Demo - 08's actual route…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-postedspeed-08.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Pull the posted road speed along Demo - 08&#39;s actual route so we can coach on facts.</h1>
+<p><a class="cta" href="../?n=ep-safety-postedspeed-08">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.GetPostedRoadSpeedsForDevice</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Before anyone coaches Marcus, let&#39;s make sure the numbers hold up. I&#39;ll pull the posted road speed along Demo - 08&#39;s actual route on the morning of the worst event, segment by segment — so the conversation is &quot;on this 15 mph stretch past Bracken at 07:50 you were at 34,&quot; not &quot;you were speeding somewhere.&quot;</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetPostedRoadSpeedsForDevice</code> — per-segment posted limits past Walter Bracken STEAM · 15–35 mph</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;deviceId&quot;: &quot;b8 (Demo - 08)&quot;,
+  &quot;fromDate&quot;: &quot;07:30&quot;,
+  &quot;toDate&quot;: &quot;08:10&quot;
+}</pre>
+<p>Result</p>
+<pre>[
+  { &quot;date&quot;: &quot;…07:48&quot;, &quot;maxSpeed_kmh&quot;: 56.33, &quot;isEstimate&quot;: false },  // 35 mph (arterial approach)
+  { &quot;date&quot;: &quot;…07:50&quot;, &quot;maxSpeed_kmh&quot;: 24.14, &quot;isEstimate&quot;: false },  // 15 mph (school zone, posted)
+  { &quot;date&quot;: &quot;…07:51&quot;, &quot;maxSpeed_kmh&quot;: 24.14, &quot;isEstimate&quot;: false },  // 15 mph (school zone, posted)
+  { &quot;date&quot;: &quot;…07:53&quot;, &quot;maxSpeed_kmh&quot;: 48.28, &quot;isEstimate&quot;: false }   // 30 mph (residential)
+]</pre>
+</details>
+<div class="assistant">
+<p>It holds up — and it&#39;s not ambiguous. At <strong>07:50 and 07:51 the posted limit is a confirmed 15 mph</strong> (24 km/h, not an estimate) on the segment that runs right past Walter Bracken STEAM. Demo - 08&#39;s GPS speed on those same two segments was <strong>34 mph</strong> — more than double the posted school-zone limit, at morning drop-off.</p>
+<p>The approach segment a minute earlier is a 35 mph arterial, so this isn&#39;t a case of a driver carrying honest highway speed into a badly-signed zone — the limit drops to 15 exactly where the school is, and the speed didn&#39;t. That&#39;s a clean, defensible coaching fact: same driver, real road, posted limit on file, no estimate to argue with.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-agentic-coaching.html">Identify the drivers who need coaching and draft a summary I can send to their manager.</a></li>
+<li><a href="ep-safety-schoolzone-create.html">Create the school-zone geofences with 15/20 mph speeding alerts so this is exact going forward.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

@@ -14,6 +14,7 @@ Key files:
 - `data/i18n/es-ES.js` — sparse Spain-Spanish layer merged over es-419 (only the fields whose wording differs)
 - `scripts/check-graph.js` — graph integrity checker (loads both data files and both translation overlays)
 - `docs/CONVERSATION-MAP.md` — human-readable graph map
+- `scripts/build-pages.js` — writes `scenarios/*.html` (one static, crawlable page per question, plus an index) and `sitemap.xml` from the graph. Machine-written: never edit those by hand; CI regenerates them on PRs from this repo, or run `node scripts/build-pages.js` locally after changing `data/conversations.js`. `scenarios/pages.css` is hand-maintained.
 
 ## Development expectations
 
@@ -21,6 +22,8 @@ Key files:
 - Preserve the static-site/GitHub Pages deployment model: `main` branch, repository root.
 - Prefer data-driven scenario changes in `data/conversations.js`; avoid hardcoding scenario content in `app.js`.
 - When editing conversation flows, keep node ids, `next`, and `choices[].next` references valid.
+- Node ids are public URLs (`scenarios/<id>.html`, `?n=<id>`) that search engines index. Avoid renaming them; when you must, add the old → new id to `MOVED` in `scripts/build-pages.js` so the old page redirects to the new one. A removed node's page becomes a redirect stub automatically; don't delete stubs.
+- A new event type needs a case in `renderEvent()` in `scripts/build-pages.js` as well as in `check-graph.js`; the page build fails until it has one.
 - Treat the simulator’s demo fleet data as public demo data only; do not add real customer data, private notes, secrets, tokens, or credentials.
 - Keep the UI provider-neutral: Claude can be recommended as the clearest starting MCP client when alternatives stay visible, but the simulator itself should use Geotab/simulator language, a distinct palette/icon/type system, and copy that avoids claiming to be or imitating any chatbot brand.
 - Skills framing: this repo does **not** ship official/installable skills. `skills/geotab-weekly-review/SKILL.md` is a worked example serving one lesson — *have conversations first, then package the ones you repeat into skills relevant to your own fleet*. Never present it as an artifact to install as-is. Ready-to-follow shared skills (e.g. the MotherDuck warehouse skill) live in the companion `github.com/fhoffa/geotab-vibe-guide`.

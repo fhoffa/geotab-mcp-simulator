@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Package this into a reusable skill that rebuilds the ROI case from… — Geotab MCP simulator</title>
+<meta name="description" content="Packaged it as quarterly-roi-case — open the card to see it. The value isn&#39;t the arithmetic, it&#39;s the discipline baked in: low end of every range, the…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roi-skill.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Package this into a reusable skill that rebuilds the ROI case from… — Geotab MCP simulator">
+<meta property="og:description" content="Packaged it as quarterly-roi-case — open the card to see it. The value isn&#39;t the arithmetic, it&#39;s the discipline baked in: low end of every range, the…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roi-skill.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Package this into a reusable skill that rebuilds the ROI case from live data every quarter.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roi-skill.html","description":"Packaged it as quarterly-roi-case — open the card to see it. The value isn't the arithmetic, it's the discipline baked in: low end of every range, the…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Package this into a reusable skill that rebuilds the ROI…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roi-skill.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Package this into a reusable skill that rebuilds the ROI case from live data every quarter.</h1>
+<p><a class="cta" href="../?n=ep-roi-skill">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>assistant.Create skill</code></p>
+<h2>How the assistant answers</h2>
+<details class="tool" data-write="1">
+<summary>Action: <code>assistant.Create skill</code> — SKILL.md written — conservative lever model, honest caveats, no double-count</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;name&quot;: &quot;quarterly-roi-case&quot;
+}</pre>
+<p>Result</p>
+<pre>---
+name: quarterly-roi-case
+description: &gt;-
+  Build a defensible, conservative fleet ROI case from a Geotab MCP connection —
+  total recoverable cost by lever (fuel, collision, maintenance, idling) with the
+  fix for each — and state the caveats so it survives the room.
+---
+
+# Quarterly ROI Case
+
+## When to use
+When the user asks where the fleet is leaking money, for an ROI/business case, or a one-pager for their boss. Scope to ONE fleet&#39;s actual fuel spend.
+
+## What to produce
+1. Total annual recoverable + per-vehicle figure
+2. The levers: speeding→fuel, collision &amp; insurance, maintenance &amp; downtime, idling — each with its fix
+3. The recommendation: which one initiative captures most of it
+End with the caveats, stated up front, so it reads as pressure-tested.
+
+## Grounding rules (avoid these traps)
+- Use the LOW end of every range — an ROI that oversells gets torn apart.
+- The collision line is an expected value, not a banked saving — label it.
+- Don&#39;t double-count the fuel/idling overlap (the speeding line already absorbs the driving-style fuel gain).
+- Hardware/subscription is sunk — this is operating-cost recovery on top, not a hardware pitch.
+- Tie every number to a real source figure (actual fuel spend, measured idle hours), never a round guess.
+
+## No-PII default
+- Aggregate figures only; name drivers only with permission, and never in a doc headed upstairs.
+
+## Suggested tool flow
+AskDataAgent fuel by type → safety scorecard (collision risk) → maintenance/downtime → idling hours → sum conservatively, then draft the one-pager.
+
+## Output style
+Board-ready: headline number, four levers, one recommendation, caveats. No jargon, no PII.
+
+(92 lines total — trimmed preview.)</pre>
+</details>
+<div class="assistant">
+<p>Packaged it as quarterly-roi-case — open the card to see it. The value isn&#39;t the arithmetic, it&#39;s the discipline baked in: low end of every range, the collision line flagged as expected value not cash, no double-counting fuel and idling, and every number tied to a real source figure. That&#39;s the version that gets a yes.</p>
+<p>Run it each quarter and you get the same defensible case from fresh data, without rebuilding the model.</p>
+</div>
+<div class="endcard"><p>Geotab MCP Connector</p><p>Ask once. Automate it. Share it with your whole team.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-roi-onepager.html">Turn this into a one-page business case I can forward to my boss.</a></li>
+<li><a href="ep-roi.html">Where is my fleet leaking money — total the recoverable savings and build me the ROI case.</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

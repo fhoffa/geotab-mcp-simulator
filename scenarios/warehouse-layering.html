@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>This works, but before I schedule it daily, follow this skill and… — Geotab MCP simulator</title>
+<meta name="description" content="Following the geotab-motherduck-warehouse skill you pointed me at. The one-table load worked, but three problems show up the moment you run it again…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-layering.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="This works, but before I schedule it daily, follow this skill and… — Geotab MCP simulator">
+<meta property="og:description" content="Following the geotab-motherduck-warehouse skill you pointed me at. The one-table load worked, but three problems show up the moment you run it again…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-layering.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"This works, but before I schedule it daily, follow this skill and show me why one raw table isn't production-ready: [https://github.com/fhoffa/geotab-vibe-guide/blob/main/skills/geotab-motherduck-warehouse/SKILL.md](https://github.com/fhoffa/geotab-vibe-guide/blob/main/skills/geotab-motherduck-warehouse/SKILL.md)","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-layering.html","description":"Following the geotab-motherduck-warehouse skill you pointed me at. The one-table load worked, but three problems show up the moment you run it again…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"This works, but before I schedule it daily, follow this…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-layering.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>This works, but before I schedule it daily, follow this skill and show me why one raw table isn&#39;t production-ready: [https://github.com/fhoffa/geotab-vibe-guide/blob/main/skills/geotab-motherduck-warehouse/SKILL.md](https://github.com/fhoffa/geotab-vibe-guide/blob/main/skills/geotab-motherduck-warehouse/SKILL.md)</h1>
+<p><a class="cta" href="../?n=warehouse-layering">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>motherduck.query_rw</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Following the <a href="https://github.com/fhoffa/geotab-vibe-guide/blob/main/skills/geotab-motherduck-warehouse/SKILL.md" rel="noopener">geotab-motherduck-warehouse skill</a> you pointed me at. The one-table load worked, but three problems show up the moment you run it again tomorrow:</p>
+<ul><li>The signed CSV URL expires, so you need a durable copy of exactly what the data agent returned.</li><li>The agent writes fresh SQL every call, and its choices drift (look-back, timestamp column, an added filter), so repeated loads need dedup and provenance.</li><li>Raw CSV columns are strings; analytics need typed timestamps, numbers and stable keys.</li></ul>
+<p>So we refactor the simple <code>gps_points</code> table into layers: <strong>bronze</strong> keeps the raw/replayable rows, <strong>silver</strong> is typed and deduped, and <strong>gold</strong> is the business-ready table.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>motherduck.query_rw</code> — simple table refactored into bronze + silver</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;sql&quot;: &quot;CREATE SCHEMA IF NOT EXISTS bronze; CREATE SCHEMA IF NOT EXISTS silver; CREATE SCHEMA IF NOT EXISTS gold; CREATE OR REPLACE TABLE bronze.gps_raw AS SELECT *, &#39;bootstrap&#39; AS _batch_id, now() AS _loaded_at, &#39;agent_csv&#39; AS _source_channel, &#39;gs://…/query-results/&lt;uuid&gt;/turn_0.csv&#39; AS _source_uri FROM geotab_demo_spain.gps_points; CREATE OR REPLACE TABLE silver.planet_gps_pings AS SELECT DISTINCT DeviceId, DeviceName, DeviceTimeZoneId, try_cast(Latitude AS DOUBLE) AS latitude, try_cast(Longitude AS DOUBLE) AS longitude, try_cast(GpsDateTime AS TIMESTAMP) AS gps_datetime_utc, try_cast(Speed AS DOUBLE) AS speed_kmh FROM bronze.gps_raw WHERE DeviceId IS NOT NULL AND GpsDateTime IS NOT NULL;&quot;
+}</pre>
+<p>Result</p>
+<pre>bronze.gps_raw keeps 157,419 raw rows · silver.planet_gps_pings keeps typed/deduped rows</pre>
+</details>
+<div class="assistant">
+<p>Refactored — <strong>bronze</strong> keeps the raw replay copy, <strong>silver</strong> holds the typed, deduped rows. Same data, now safe to reload daily.</p>
+</div>
+<div class="warehouse"><p><strong>MotherDuck</strong> — The simulator introduces bronze/silver/gold only after the simple CSV-to-table path works.</p>
+<dl><dt>Bronze</dt><dd>raw replay</dd><dt>Silver</dt><dd>typed rows</dd><dt>Gold</dt><dd>later marts</dd><dt>Why</dt><dd>repeatable loads</dd></dl>
+<p class="note">👉 In the Warehouse panel you can now see the bronze/silver/gold split. Bronze/silver/gold is not ceremony — it fixes URL expiry, overlap, type casting, dedup and provenance.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="warehouse-incremental.html">Now show the daily incremental refresh with watermarks and dedup.</a></li>
+<li><a href="./">Take me back to the main simulator.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

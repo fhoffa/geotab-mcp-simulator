@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pull the critical fault details for the 3 red-lamp units, draft an… — Geotab MCP simulator</title>
+<meta name="description" content="These are the three red-stop-lamp faults from the triage — the ones that should come off the road today. Pulling each vehicle&#39;s details so the garage…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-severity-book.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Pull the critical fault details for the 3 red-lamp units, draft an… — Geotab MCP simulator">
+<meta property="og:description" content="These are the three red-stop-lamp faults from the triage — the ones that should come off the road today. Pulling each vehicle&#39;s details so the garage…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-severity-book.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Pull the critical fault details for the 3 red-lamp units, draft an email to the garage, and put tentative service slots on my calendar for tomorrow morning.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-severity-book.html","description":"These are the three red-stop-lamp faults from the triage — the ones that should come off the road today. Pulling each vehicle's details so the garage…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Pull the critical fault details for the 3 red-lamp units,…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-severity-book.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Pull the critical fault details for the 3 red-lamp units, draft an email to the garage, and put tentative service slots on my calendar for tomorrow morning.</h1>
+<p><a class="cta" href="../?n=ep-maint-severity-book">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Get</code>, <code>gmail.create_draft</code>, <code>google-calendar.create_event</code></p>
+<h2>How the assistant answers</h2>
+<div class="system"><p>This flow spans three connectors: Geotab + Gmail + Google Calendar.</p>
+</div>
+<div class="assistant">
+<p>These are the three red-stop-lamp faults from the triage — the ones that should come off the road today. Pulling each vehicle&#39;s details so the garage knows the fault and the asset before it arrives.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — Demo - 12 (Actros) · Demo - 28 (MAN coach) · Demo - 31 (MAN coach)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;Device&quot;,
+  &quot;search&quot;: {
+    &quot;ids&quot;: [
+      &quot;b12&quot;,
+      &quot;b28&quot;,
+      &quot;b31&quot;
+    ]
+  },
+  &quot;propertySelector&quot;: {
+    &quot;fields&quot;: [
+      &quot;name&quot;,
+      &quot;licensePlate&quot;
+    ]
+  }
+}</pre>
+<p>Result</p>
+<pre>[
+  {
+    &quot;name&quot;: &quot;Demo - 12&quot;,
+    &quot;licensePlate&quot;: &quot;2210-ACT&quot;,
+    &quot;fault&quot;: &quot;Brake system air pressure low&quot;
+  },
+  {
+    &quot;name&quot;: &quot;Demo - 28&quot;,
+    &quot;licensePlate&quot;: &quot;3380-MAN&quot;,
+    &quot;fault&quot;: &quot;Engine coolant temperature high&quot;
+  },
+  {
+    &quot;name&quot;: &quot;Demo - 31&quot;,
+    &quot;licensePlate&quot;: &quot;3410-MAN&quot;,
+    &quot;fault&quot;: &quot;SCR aftertreatment — derate imminent&quot;
+  }
+]</pre>
+</details>
+<div class="assistant">
+<p>Got all three. Drafting one email to the garage covering the trio — Demo - 12 (brake air pressure), Demo - 28 (coolant temp), Demo - 31 (SCR derate) — and leaving it in Drafts for your review.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>gmail.create_draft</code> — Draft saved (NOT sent)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;to&quot;: &quot;garage@test-mailbox.example&quot;,
+  &quot;subject&quot;: &quot;URGENT — 3 red-lamp units off the road: Demo - 12 (brakes), Demo - 28 (coolant), Demo - 31 (SCR derate)&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;draftId&quot;: &quot;r-…&quot;,
+  &quot;status&quot;: &quot;in Drafts, awaiting your review&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>Saved, not sent. Now holding three tentative slots for tomorrow morning so all three are booked the moment you send.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>google-calendar.create_event</code> — 3 tentative service slots — tomorrow AM</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;title&quot;: &quot;Critical service — Demo - 12 / 28 / 31 (red-lamp)&quot;,
+  &quot;when&quot;: &quot;tomorrow 08:00–10:00&quot;,
+  &quot;status&quot;: &quot;tentative&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;eventId&quot;: &quot;…&quot;,
+  &quot;status&quot;: &quot;tentative&quot;,
+  &quot;count&quot;: 3
+}</pre>
+</details>
+<div class="assistant">
+<p>Here&#39;s the result across three tools. The <strong>3 red-stop-lamp units</strong> — <strong>Demo - 12</strong> (Actros, brake air pressure low, Pau Serra), <strong>Demo - 28</strong> (MAN coach, coolant high, Lucía Mena), <strong>Demo - 31</strong> (MAN coach, SCR derate imminent, Roberto Vila) — each have a real reason to stop before their next run. I drafted one garage email covering all three (in Drafts, marked urgent) and held three tentative slots for tomorrow morning.</p>
+<p>The 14 amber-lamp items can wait for this week&#39;s scheduled shop time, and the 580 informational device faults are the Sprinter harness job — not part of this booking.</p>
+<p>(This demo points at a test mailbox and calendar, never a real recipient.)</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep12-investigate.html">Demo - 08 keeps showing up in the device faults — why? Dig into it and don&#39;t stop at the first explanation.</a></li>
+<li><a href="ep-maint-overdue.html">Which vehicles are overdue for scheduled maintenance right now?</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

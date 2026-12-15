@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A job just came in near downtown Las Vegas — which vehicle is closest… — Geotab MCP simulator</title>
+<meta name="description" content="Pulled live positions for the whole fleet rather than just guessing. Demo - 45 is closest — about 1.0 mile from downtown — and it&#39;s parked, so it&#39;s…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-dispatch.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="A job just came in near downtown Las Vegas — which vehicle is closest… — Geotab MCP simulator">
+<meta property="og:description" content="Pulled live positions for the whole fleet rather than just guessing. Demo - 45 is closest — about 1.0 mile from downtown — and it&#39;s parked, so it&#39;s…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-dispatch.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"A job just came in near downtown Las Vegas — which vehicle is closest and actually available right now?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-dispatch.html","description":"Pulled live positions for the whole fleet rather than just guessing. Demo - 45 is closest — about 1.0 mile from downtown — and it's parked, so it's…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"A job just came in near downtown Las Vegas — which vehicle…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-dispatch.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>A job just came in near downtown Las Vegas — which vehicle is closest and actually available right now?</h1>
+<p><a class="cta" href="../?n=ep-dispatch">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Get</code></p>
+<h2>How the assistant answers</h2>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — 50 live positions · 21 driving, 29 parked right now</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;DeviceStatusInfo&quot;,
+  &quot;propertySelector&quot;: {
+    &quot;fields&quot;: [
+      &quot;device&quot;,
+      &quot;latitude&quot;,
+      &quot;longitude&quot;,
+      &quot;speed&quot;,
+      &quot;isDriving&quot;
+    ]
+  },
+  &quot;resultsLimit&quot;: 50
+}</pre>
+<p>Result</p>
+<pre>[
+  { &quot;device&quot;: { &quot;id&quot;: &quot;b1&quot; },  &quot;name&quot;: &quot;Demo - 01&quot;, &quot;latitude&quot;: 36.1662, &quot;longitude&quot;: -115.1689, &quot;speed&quot;: 59,  &quot;isDriving&quot;: true  },
+  { &quot;device&quot;: { &quot;id&quot;: &quot;b2D&quot; }, &quot;name&quot;: &quot;Demo - 45&quot;, &quot;latitude&quot;: 36.1661, &quot;longitude&quot;: -115.1577, &quot;speed&quot;: 0,   &quot;isDriving&quot;: false },
+  { &quot;device&quot;: { &quot;id&quot;: &quot;b32&quot; }, &quot;name&quot;: &quot;Demo - 50&quot;, &quot;latitude&quot;: 36.1659, &quot;longitude&quot;: -115.1584, &quot;speed&quot;: 0,   &quot;isDriving&quot;: false },
+  … (47 more)
+]</pre>
+</details>
+<div class="assistant">
+<p>Pulled live positions for the whole fleet rather than just guessing.</p>
+<p>Demo - 45 is closest — about 1.0 mile from downtown — and it&#39;s parked, so it&#39;s actually free. Demo - 50 is a close second at 1.1 miles, also parked. Demo - 01 is nearer than most but already driving at 59 mph, so closest isn&#39;t the same as available — it&#39;s out.</p>
+<p>Both candidates&#39; positions are seconds old (last ping ~20s before this query), so dispatch off the live fix, not a cached map.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-dispatch-chart.html">Show me each vehicle&#39;s distance from the job as a chart.</a></li>
+<li><a href="ep-dispatch-map.html">Show me where these vehicles are on a map.</a></li>
+<li><a href="ep-dispatch-send-45.html">Send Demo - 45 to the job.</a></li>
+<li><a href="ep-dispatch-send-50.html">Actually, send Demo - 50 to the job.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

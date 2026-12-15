@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The street names would help. They want something they can read… — Geotab MCP simulator</title>
+<meta name="description" content="MyGeotab has an address lookup, GetAddresses. I&#39;ll send it the points where the trip stops and turns.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog-addresses.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="The street names would help. They want something they can read… — Geotab MCP simulator">
+<meta property="og:description" content="MyGeotab has an address lookup, GetAddresses. I&#39;ll send it the points where the trip stops and turns.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog-addresses.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"The street names would help. They want something they can read without opening a map.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog-addresses.html","description":"MyGeotab has an address lookup, GetAddresses. I'll send it the points where the trip stops and turns.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"The street names would help. They want something they can…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-roadlog-addresses.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>The street names would help. They want something they can read without opening a map.</h1>
+<p class="also">Also asked as: “Can you add the street names?”</p>
+<p><a class="cta" href="../?n=ep-roadlog-addresses">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.ExecuteMultiCall</code>, <code>geotab.AskDataAgent</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>MyGeotab has an address lookup, <code>GetAddresses</code>. I&#39;ll send it the points where the trip stops and turns.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.ExecuteMultiCall</code> — refused · GetAddresses is not a tool on this connector</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;calls&quot;: [
+    {
+      &quot;method&quot;: &quot;GetAddresses&quot;,
+      &quot;params&quot;: {
+        &quot;coordinates&quot;: [
+          {
+            &quot;x&quot;: -115.209114,
+            &quot;y&quot;: 36.2725906
+          },
+          {
+            &quot;x&quot;: -115.206909,
+            &quot;y&quot;: 36.2700539
+          },
+          {
+            &quot;x&quot;: -115.207191,
+            &quot;y&quot;: 36.2634239
+          },
+          &quot;… 17 more&quot;
+        ],
+        &quot;movingAddresses&quot;: true
+      }
+    }
+  ]
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: -32001,
+    &quot;message&quot;: &quot;Method &#39;GetAddresses&#39; at index 0 is not a registered tool on this server; use one of the tools listed by this server&quot;,
+    &quot;data&quot;: {
+      &quot;http_status&quot;: 403,
+      &quot;reason&quot;: &quot;forbidden&quot;
+    }
+  }
+}</pre>
+</details>
+<div class="assistant">
+<p>This connector doesn&#39;t offer that one. I&#39;ll ask the Geotab data agent instead.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — timed out at 60 s · outcome unknown</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;What is the street address of the stop point of trip b7EA1E of vehicle Demo - 40? Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>Error: tool &quot;AskDataAgent&quot; timed out after 60s. The outcome is unknown: the call may have finished, may still be running, or may never have started. Check what it did before you repeat it.</pre>
+</details>
+<div class="assistant">
+<p>Timed out: the agent&#39;s warehouse has no address table. It does have a road map, so I&#39;ll ask for the nearest named road at each point, a few minutes of the trip per question to stay inside its 60-second limit.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — 49 points · a parking lot, then N Decatur Blvd</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;For each GPS log record of vehicle Demo - 40 between 2026-12-11 00:43:45 and 00:52:00 UTC, reverse geocode the point to the nearest street name, and return the UTC timestamp, speed, street name and distance to the street in meters, ordered by time. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH t_device AS (\n    SELECT DeviceId, ANY_VALUE(DeviceName) AS DeviceName\n      FROM `LatestVehicleMetadata`\n     WHERE DeviceName = &#39;Demo - 40&#39;\n     GROUP BY DeviceId\n)\n, t_gps AS (\n    SELECT t_g.DeviceId, t_d.DeviceName, t_g.Id, t_g.UTC_GpsTimestamp, t_g.Speed, t_g.GeoPoint\n      FROM `GpsLogs` t_g\n      JOIN t_device t_d ON t_g.DeviceId = t_d.DeviceId\n     WHERE t_g.GpsDateTime &gt;= DATETIME(&#39;2026-12-10 00:00:00&#39;) AND t_g.GpsDateTime &lt; DATETIME(&#39;2026-12-13 00:00:00&#39;)\n       AND t_g.UTC_GpsTimestamp &gt;= TIMESTAMP(&#39;2026-12-11 00:43:45&#39;) AND t_g.UTC_GpsTimestamp &lt;= TIMESTAMP(&#39;2026-12-11 00:52:00&#39;)\n)\n, t_nearest AS (\n    SELECT t_g.DeviceId, t_g.Id, t_bm.RoadName, ST_DISTANCE(t_g.GeoPoint, t_bm.Geography) AS Distance_to_street_m\n      FROM t_gps t_g\n      JOIN `BaseMap` t_bm ON ST_DWITHIN(t_g.GeoPoint, t_bm.Geography, 100)\n     WHERE t_bm.RoadName IS NOT NULL\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY t_g.DeviceId, t_g.Id ORDER BY ST_DISTANCE(t_g.GeoPoint, t_bm.Geography)) = 1\n)\nSELECT t_g.DeviceName, t_g.UTC_GpsTimestamp AS UTC_timestamp, t_g.Speed, t_n.RoadName AS Street_name\n     , ROUND(t_n.Distance_to_street_m, 1) AS Distance_to_street_m\n  FROM t_gps t_g\n  LEFT JOIN t_nearest t_n ON t_g.DeviceId = t_n.DeviceId AND t_g.Id = t_n.Id\n ORDER BY t_g.UTC_GpsTimestamp&quot;,
+  &quot;data_preview&quot;: [
+    {&quot;DeviceName&quot;:&quot;Demo - 40&quot;,&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T00:43:45.060000+00:00&quot;,&quot;Speed&quot;:0,&quot;Street_name&quot;:null,&quot;Distance_to_street_m&quot;:null},
+    {&quot;DeviceName&quot;:&quot;Demo - 40&quot;,&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T00:45:17.060000+00:00&quot;,&quot;Speed&quot;:22,&quot;Street_name&quot;:&quot;Drifting Creek Avenue&quot;,&quot;Distance_to_street_m&quot;:78},
+    {&quot;DeviceName&quot;:&quot;Demo - 40&quot;,&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T00:45:53.060000+00:00&quot;,&quot;Speed&quot;:18,&quot;Street_name&quot;:&quot;North Decatur Boulevard&quot;,&quot;Distance_to_street_m&quot;:87.1},
+    {&quot;DeviceName&quot;:&quot;Demo - 40&quot;,&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T00:47:22.060000+00:00&quot;,&quot;Speed&quot;:37,&quot;Street_name&quot;:&quot;North Decatur Boulevard&quot;,&quot;Distance_to_street_m&quot;:1.5},
+    {&quot;Device
+… (truncated)</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — 37 points · N Decatur Blvd, then N Rancho Dr from 16:55:44</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;Using the road base map (not the snapped table), for each GPS log record of vehicle Demo - 40 between 2026-12-11 00:52:00 and 00:59:00 UTC, find the nearest named road within 100 meters and return the UTC timestamp, speed, road name and distance to the road in meters, ordered by time. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH t_device AS (\n    SELECT DISTINCT DeviceId\n      FROM `LatestVehicleMetadata`\n     WHERE DeviceName = &#39;Demo - 40&#39;\n)\n, t_gps AS (\n    SELECT g.DeviceId, g.Id AS GpsId, g.UTC_GpsTimestamp, g.Speed, g.GeoPoint\n      FROM `GpsLogs` g\n      JOIN t_device d ON g.DeviceId = d.DeviceId\n     WHERE g.GpsDateTime &gt;= DATETIME(&#39;2026-12-10 00:00:00&#39;) AND g.GpsDateTime &lt; DATETIME(&#39;2026-12-12 23:59:59&#39;)\n       AND g.UTC_GpsTimestamp &gt;= TIMESTAMP(&#39;2026-12-11 00:52:00&#39;) AND g.UTC_GpsTimestamp &lt;= TIMESTAMP(&#39;2026-12-11 00:59:00&#39;)\n       AND g.GeoPoint IS NOT NULL\n)\nSELECT t_g.UTC_GpsTimestamp AS UTC_timestamp, t_g.Speed AS Speed, t_bm.RoadName AS Road_name\n     , ROUND(ST_DISTANCE(t_g.GeoPoint, t_bm.Geography), 1) AS Distance_to_road_meters\n  FROM t_gps t_g\n  JOIN `BaseMap` t_bm ON ST_DWITHIN(t_g.GeoPoint, t_bm.Geography, 100)\n WHERE t_bm.RoadName IS NOT NULL AND t_bm.RoadName != &#39;&#39;\nQUALIFY ROW_NUMBER() OVER (PARTITION BY t_g.DeviceId, t_g.GpsId, t_g.UTC_GpsTimestamp ORDER BY ST_DISTANCE(t_g.GeoPoint, t_bm.Geography), t_bm.EdgeId) = 1\n ORDER BY UTC_timestamp&quot;,
+  &quot;data_preview&quot;: [
+    {&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T00:52:06.060000+00:00&quot;,&quot;Speed&quot;:63,&quot;Road_name&quot;:&quot;North Decatur Boulevard&quot;,&quot;Distance_to_road_meters&quot;:8.3},
+    {&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T00:55:34.060000+00:00&quot;,&quot;Speed&quot;:0,&quot;Road_name&quot;:&quot;North Decatur Boulevard&quot;,&quot;Distance_to_road_meters&quot;:1.5},
+    {&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T00:55:44.060000+00:00&quot;,&quot;Speed&quot;:29,&quot;Road_name&quot;:&quot;North Rancho Drive&quot;,&quot;Distance_to_road_meters&quot;:7.3},
+    {&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T00:56:03.060000+00:00&quot;,&quot;Speed&quot;:65,&quot;Road_name&quot;:&quot;North Rancho Drive&quot;,&quot;Distance_to_road_meters&quot;:8.1},
+    {&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T00:58:21.060000+00:00&quot;,&quot;Speed&quot;:76,&quot;Road_name&quot;:&quot;North Rancho Drive&quot;,&quot;Distance_to_road_meters&quot;:4.2},
+    … (15 more preview rows)
+  ],
+  &quot;row_count&quot;: 37,
+  &quot;data_uri&quot;: &quot;https://storage.googleapis.com/ace-cli-sessions-prod-us/query-results/92d37dce-eeef-4824-a949-d565c03ae7b3/turn_0.csv?X-Goog-Al
+… (truncated)</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — 18 points · N Rancho Dr, S Rancho Dr from 17:01:16</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;For each GPS log record of vehicle Demo - 40 between 2026-12-11 00:59:00 and 01:02:00 UTC, reverse geocode the point to the nearest street name, and return the UTC timestamp, speed, street name and distance to the street in meters, ordered by time. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH t_device AS (\n    SELECT DISTINCT DeviceId, DeviceName\n      FROM `LatestVehicleMetadata`\n     WHERE DeviceName = &#39;Demo - 40&#39;\n)\n, t_gps AS (\n    SELECT g.DeviceId, d.DeviceName, g.Id AS GpsId, g.UTC_GpsTimestamp, g.Speed, g.GeoPoint\n      FROM `GpsLogs` g\n      JOIN t_device d ON g.DeviceId = d.DeviceId\n     WHERE g.GpsDateTime &gt;= DATETIME(&#39;2026-12-10 00:00:00&#39;) AND g.GpsDateTime &lt; DATETIME(&#39;2026-12-13 00:00:00&#39;)\n       AND g.UTC_GpsTimestamp &gt;= TIMESTAMP(&#39;2026-12-11 00:59:00 UTC&#39;) AND g.UTC_GpsTimestamp &lt;= TIMESTAMP(&#39;2026-12-11 01:02:00 UTC&#39;)\n       AND g.GeoPoint IS NOT NULL\n)\n, t_candidates AS (\n    SELECT t_g.DeviceId, t_g.DeviceName, t_g.GpsId, t_g.UTC_GpsTimestamp, t_g.Speed, t_bm.RoadName\n         , ST_DISTANCE(t_g.GeoPoint, t_bm.Geography) AS Distance_to_street_m\n      FROM t_gps t_g\n      JOIN `BaseMap` t_bm ON ST_DWITHIN(t_g.GeoPoint, t_bm.Geography, 500)\n     WHERE t_bm.RoadName IS NOT NULL\n)\nSELECT DeviceName, UTC_GpsTimestamp AS UTC_timestamp, Speed, RoadName AS Street_name, ROUND(Distance_to_street_m, 1) AS Distance_to_street_m\n  FROM t_candidates\nQUALIFY ROW_NUMBER() OVER (PARTITION BY DeviceId, GpsId ORDER BY Distance_to_street_m ASC, RoadName) = 1\n ORDER BY UTC_timestamp&quot;,
+  &quot;data_preview&quot;: [
+    {&quot;DeviceName&quot;:&quot;Demo - 40&quot;,&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T00:59:31.060000+00:00&quot;,&quot;Speed&quot;:72,&quot;Street_name&quot;:&quot;North Rancho Drive&quot;,&quot;Distance_to_street_m&quot;:4.3},
+    {&quot;DeviceName&quot;:&quot;Demo - 40&quot;,&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T01:00:58.060000+00:00&quot;,&quot;Speed&quot;:77,&quot;Street_name&quot;:&quot;North Rancho Drive&quot;,&quot;Distance_to_street_m&quot;:2.3},
+    {&quot;DeviceName&quot;:&quot;Demo - 40&quot;,&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T01:01:10.060000+00:00&quot;,&quot;Speed&quot;:79,&quot;Street_name&quot;:&quot;North Rancho Drive&quot;,&quot;Distance_to_street_m&quot;:3.2},
+    {&quot;DeviceName&quot;:&quot;Demo - 40&quot;,&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T01:01:16.060000+00:00&quot;,&quot;Speed&quot;:79,&quot;Street_name&quot;:&quot;South Rancho Drive&quot;,&quot;Distance_to_street_m&quot;:3.7},
+    {&quot;DeviceName&quot;:&quot;Demo - 40&quot;,&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T01:01:58.060000+00:00&quot;,&quot;Sp
+… (truncated)</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — 46 points · Alta Dr, W Bonneville Ave, Las Vegas Premium Outlets Dr</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;Using the road base map (not the snapped table), for each GPS log record of vehicle Demo - 40 between 2026-12-11 01:02:00 and 01:07:32 UTC, find the nearest named road within 100 meters and return the UTC timestamp, speed, road name and distance to the road in meters, ordered by time. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH t_device AS (\n    SELECT DISTINCT DeviceId\n      FROM `LatestVehicleMetadata`\n     WHERE DeviceName = &#39;Demo - 40&#39;\n)\n, t_gps AS (\n    SELECT g.Id, g.DeviceId, g.UTC_GpsTimestamp, g.Speed, g.GeoPoint\n      FROM `GpsLogs` g\n      JOIN t_device d ON g.DeviceId = d.DeviceId\n     WHERE g.GpsDateTime &gt;= DATETIME(&#39;2026-12-10 00:00:00&#39;) AND g.GpsDateTime &lt; DATETIME(&#39;2026-12-13 00:00:00&#39;)\n       AND g.UTC_GpsTimestamp &gt;= TIMESTAMP(&#39;2026-12-11 01:02:00&#39;) AND g.UTC_GpsTimestamp &lt;= TIMESTAMP(&#39;2026-12-11 01:07:32&#39;)\n       AND g.GeoPoint IS NOT NULL\n)\nSELECT t_g.UTC_GpsTimestamp AS UTC_timestamp, t_g.Speed AS Speed, t_bm.RoadName AS Road_name\n     , ROUND(ST_DISTANCE(t_g.GeoPoint, t_bm.Geography), 1) AS Distance_to_road_meters\n  FROM t_gps t_g\n  JOIN `BaseMap` t_bm ON ST_DWITHIN(t_bm.Geography, t_g.GeoPoint, 100)\n WHERE t_bm.RoadName IS NOT NULL\nQUALIFY ROW_NUMBER() OVER (PARTITION BY t_g.Id, t_g.DeviceId, t_g.UTC_GpsTimestamp ORDER BY ST_DISTANCE(t_g.GeoPoint, t_bm.Geography), t_bm.EdgeId) = 1\n ORDER BY UTC_timestamp&quot;,
+  &quot;data_preview&quot;: [
+    {&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T01:02:50.060000+00:00&quot;,&quot;Speed&quot;:0,&quot;Road_name&quot;:&quot;South Rancho Drive&quot;,&quot;Distance_to_road_meters&quot;:8.3},
+    {&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T01:02:57.060000+00:00&quot;,&quot;Speed&quot;:39,&quot;Road_name&quot;:&quot;Alta Drive&quot;,&quot;Distance_to_road_meters&quot;:2.9},
+    {&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T01:04:36.060000+00:00&quot;,&quot;Speed&quot;:70,&quot;Road_name&quot;:&quot;Alta Drive&quot;,&quot;Distance_to_road_meters&quot;:3.5},
+    {&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T01:05:26.060000+00:00&quot;,&quot;Speed&quot;:52,&quot;Road_name&quot;:&quot;West Bonneville Avenue&quot;,&quot;Distance_to_road_meters&quot;:0.2},
+    {&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T01:05:54.060000+00:00&quot;,&quot;Speed&quot;:15,&quot;Road_name&quot;:&quot;Las Vegas Premium Outlets Drive&quot;,&quot;Distance_to_road_meters&quot;:6.1},
+    {&quot;UTC_TIMESTAMP&quot;:&quot;2026-12-11T01:07:31.060000+00:00&quot;,&quot;Speed&quot;:0,&quot;Road_name&quot;:&quot;West Bonneville Avenue&quot;,&quot;Distance_to_road_meters&quot;:31.3},
+    … (14 more preview rows)
+  ],
+  &quot;row_count&quot;: 46,
+  &quot;data_uri&quot;: &quot;https://storage.googleapis.com/ace-c
+… (truncated)</pre>
+</details>
+<div class="assistant">
+<p>Here&#39;s the route, road by road (local time):</p>
+<ol><li><strong>16:43:45–16:45:47</strong> · In a parking lot (left unnamed) · 15 points, up to 31 km/h · 60–89 m from the road</li><li><strong>16:45:53–16:55:41</strong> · North Decatur Boulevard · 51 points, up to 87 km/h · 0.2–87 m from the road</li><li><strong>16:55:44–17:01:10</strong> · North Rancho Drive · 31 points, up to 88 km/h · 0.8–8 m from the road · includes 1 point at 16:57:30 nearest Smoke Ranch Road (a crossing)</li><li><strong>17:01:16–17:02:54</strong> · South Rancho Drive · 10 points, up to 79 km/h · 3–8 m from the road</li><li><strong>17:02:57–17:05:18</strong> · Alta Drive · 22 points, up to 70 km/h · 0.3–7 m from the road</li><li><strong>17:05:26–17:05:43</strong> · West Bonneville Avenue · 4 points, up to 57 km/h · 0.2–9 m from the road · includes 1 point at 17:05:30 nearest the I-15 express lanes (a crossing)</li><li><strong>17:05:46–17:07:31</strong> · Las Vegas Premium Outlets Drive · 17 points, up to 24 km/h · 3–31 m from the road</li></ol>
+<p>These are <strong>estimates, not records</strong>: the nearest named road to each point, and the distance says how close, not that the vehicle was on it. That&#39;s why I&#39;ve left the start unnamed: those points are in a parking lot 60–90 m from any street. The two crossings are single points nearest a cross street, not turns. (The four calls returned 150 rows; three of them drop points with no named road in range, so that count isn&#39;t checked against the 152 GPS points.)</p>
+<p>Before you send this, want me to check whether any speeding or collision rule fired on the trip? The investigator will probably ask.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-roadlog-checks.html">Yes, check that first.</a></li>
+<li><a href="ep-roadlog-packet.html">No need. Just write it up, and make it clear which parts are estimates.</a></li>
+<li><a href="ep-roadlog-map.html">Show me the route on a map.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

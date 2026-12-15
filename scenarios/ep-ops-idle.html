@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Show me which routes had the longest idle times last week. — Geotab MCP simulator</title>
+<meta name="description" content="Let me rank last week&#39;s idling by driver, and convert the hours into the thing that actually lands in a budget meeting — fuel burned and dollars, for zero…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-ops-idle.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Show me which routes had the longest idle times last week. — Geotab MCP simulator">
+<meta property="og:description" content="Let me rank last week&#39;s idling by driver, and convert the hours into the thing that actually lands in a budget meeting — fuel burned and dollars, for zero…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-ops-idle.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Show me which routes had the longest idle times last week.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-ops-idle.html","description":"Let me rank last week's idling by driver, and convert the hours into the thing that actually lands in a budget meeting — fuel burned and dollars, for zero…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Show me which routes had the longest idle times last week.","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-ops-idle.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Show me which routes had the longest idle times last week.</h1>
+<p><a class="cta" href="../?n=ep-ops-idle">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.AskDataAgent</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Let me rank last week&#39;s idling by driver, and convert the hours into the thing that actually lands in a budget meeting — fuel burned and dollars, for zero miles moved.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — 118 idle-hours fleet · ≈59 gal · ≈$210/wk ($10.9k/yr) · top 5 = 40%</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;Last 7 days: total engine idle hours fleet-wide and by driver (top 5), with estimated fuel wasted in gallons, dollars, and CO2. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH t_fleet AS (\n    SELECT SUM(IdleDuration_Seconds) AS IdleSeconds\n         , SUM(IdleFuel_Litres) AS IdleFuelLitres\n      FROM `VehicleKPI_Daily`\n     WHERE Local_Date &gt;= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)\n       AND Local_Date &lt; CURRENT_DATE()\n)\n, t_driver AS (\n    SELECT DriverId\n         , SUM(IdleDuration_Seconds) AS IdleSeconds\n      FROM `DriverKPI_Daily`\n     WHERE Local_Date &gt;= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)\n       AND Local_Date &lt; CURRENT_DATE()\n     GROUP BY DriverId\n)\n, t_top AS (\n    SELECT DriverId, IdleSeconds\n      FROM t_driver\n     WHERE IdleSeconds &gt; 0\n     ORDER BY IdleSeconds DESC\n     LIMIT 5\n)\n, t_rate AS (\n    SELECT SAFE_DIVIDE(IdleFuelLitres, IdleSeconds / 3600) AS LitresPerIdleHour\n      FROM t_fleet\n)\n, t_rows AS (\n    SELECT &#39;Fleet total&#39; AS Scope\n         , CAST(ROUND(f.IdleSeconds) AS INT64) AS Idle_time\n         , f.IdleFuelLitres * 0.264172 AS Fuel_Gallons\n      FROM t_fleet f\n    UNION ALL\n    SELECT COALESCE(dm.FullName, t.DriverId) AS Scope\n         , CAST(ROUND(t.IdleSeconds) AS INT64) AS Idle_time\n         , (t.IdleSeconds / 3600) * r.LitresPerIdleHour * 0.264172 AS Fuel_Gallons\n      FROM t_top t\n      CROSS JOIN t_rate r\n      LEFT JOIN `DriverMetadata` dm\n        ON dm.DriverId = t.DriverId\n       AND dm.UTC_ActiveTo &gt;= TIMESTAMP(DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY))\n       AND dm.UTC_ActiveFrom &lt; TIMESTAMP(CURRENT_DATE())\n)\nSELECT Scope\n     , Idle_time\n     , ROUND(Fuel_Gallons, 2) AS Estimated_fuel_wasted_gallons\n     , ROUND(Fuel_Gallons * 3.50, 2) AS Estimated_cost_dollars\n     , ROUND(Fuel_Gallons * 8.89, 2) AS Estimated_CO2_kg\n  FROM t_rows\n ORDER BY (Scope = &#39;Fleet total&#39;) DESC, Idle_time DESC&quot;,
+  &quot;data_preview&quot;: [
+    {
+      &quot;SCOPE&quot;: &quot;Fleet total&quot;,
+      &quot;Idle_time&quot;: 424800,
+      &quot;Estimated_fuel_wasted_gallons&quot;: 59,
+      &quot;Estimated_cost_dollars&quot;: 210,
+      &quot;Estimated_CO2_kg&quot;: 525
+    },
+    {
+      &quot;SCOPE&quot;: &quot;
+… (truncated)</pre>
+</details>
+<div class="assistant">
+<p>Last week the fleet idled <strong>118 hours</strong> — about <strong>59 gallons, ~$210, and half a tonne of CO₂ — burned going nowhere.</strong> Annualized that&#39;s roughly <strong>$10.9k a year</strong> straight out the tailpipe at a standstill.</p>
+<p>Top idlers (these five are ~40% of it):</p>
+<ul><li><strong>Hannah Brooks</strong> (Demo - 17) — 6.1 h</li><li><strong>Eddie Vance</strong> (Demo - 29) — 5.4 h</li><li><strong>Sam Whitfield</strong> (Demo - 33) — 4.8 h</li><li><strong>Rosa Mendez</strong> (Demo - 41) — 4.3 h</li><li><strong>Will Dawson</strong> (Demo - 05) — 3.9 h</li></ul>
+<p>In Las Vegas heat most of this is AC-on-while-parked — understandable, but it&#39;s invisible today because nothing flags it in the moment; it only ever surfaces in a report like this one, after the fuel&#39;s gone.</p>
+<p>The fix is one rule: flag any idle past 10 minutes and nudge the driver live. Fleets that do this typically cut idle 20–30% in the first month — call it <strong>$2–3k/year recovered</strong> here, plus the emissions win, for a rule that takes me ten seconds to create. Want it on?</p>
+</div>
+<figure class="chart">
+<figcaption>Idle hours by driver · last 7 days (top 5)</figcaption>
+<table>
+<tbody>
+<tr><th>Hannah Brooks</th><td>6.1</td></tr>
+<tr><th>Eddie Vance</th><td>5.4</td></tr>
+<tr><th>Sam Whitfield</th><td>4.8</td></tr>
+<tr><th>Rosa Mendez</th><td>4.3</td></tr>
+<tr><th>Will Dawson</th><td>3.9</td></tr>
+</tbody>
+</table>
+</figure>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-ops-idle-alert.html">Set up an idling alert for anything over 10 minutes and route it to a manager.</a></li>
+<li><a href="ep-ops-fuel.html">What is my average fuel economy by vehicle type this month?</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

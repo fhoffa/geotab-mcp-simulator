@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The big table is status_data. Can I sample or downsample it to stay… — Geotab MCP simulator</title>
+<meta name="description" content="Yes — but where you downsample decides whether you can ever change your mind. The API Adapter offers ingest-time sampling: a minimum interval of 1–3600 s…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-downsample.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="The big table is status_data. Can I sample or downsample it to stay… — Geotab MCP simulator">
+<meta property="og:description" content="Yes — but where you downsample decides whether you can ever change your mind. The API Adapter offers ingest-time sampling: a minimum interval of 1–3600 s…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-downsample.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"The big table is status_data. Can I sample or downsample it to stay on the free tier?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-downsample.html","description":"Yes — but where you downsample decides whether you can ever change your mind. The API Adapter offers ingest-time sampling: a minimum interval of 1–3600 s…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"The big table is status_data. Can I sample or downsample it…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-downsample.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>The big table is status_data. Can I sample or downsample it to stay on the free tier?</h1>
+<p><a class="cta" href="../?n=warehouse-downsample">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>motherduck.query_rw</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Yes — but <em>where</em> you downsample decides whether you can ever change your mind.</p>
+<p>The API Adapter offers ingest-time sampling: a minimum interval of 1–3600 s per device for LogRecords and StatusData. Effective, and its own docs carry the warning that matters: <strong>what you discard at ingest can never be backfilled.</strong> Pick a 60 s floor today, need 10 s granularity next quarter — that history is gone.</p>
+<p>The warehouse version of the same lever is safer: <strong>keep bronze complete, downsample in the silver derive or the gold mart.</strong> Storage is the cheap part (~54 bytes per ping, remember) — what you&#39;re really tuning is mart size and scan cost:</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>motherduck.query_rw</code> — 30-second floor applied in the mart — bronze untouched</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;sql&quot;: &quot;CREATE OR REPLACE TABLE gold.status_track AS SELECT * FROM silver.status_data QUALIFY row_number() OVER (PARTITION BY DeviceId, DiagnosticId, time_bucket(INTERVAL 30 SECOND, status_datetime_utc) ORDER BY status_datetime_utc) = 1;&quot;
+}</pre>
+<p>Result</p>
+<pre>silver.status_data 1.9M rows → gold.status_track 412K rows (−78%) · bronze.status_data_raw still complete at 1.9M</pre>
+</details>
+<div class="assistant">
+<p>A 78% smaller mart for dashboards and daily questions, while <strong>every original row is still one <code>CREATE TABLE</code> away</strong> — change the floor to 10 s next quarter and rebuild.</p>
+<p>One honest caveat before you lean on that reversibility: it only lasts as long as bronze does. If you later add a <strong>bronze pruning window</strong> (say, a 7–30 day rolling window) to cap storage, then for pruned history the downsample becomes exactly as permanent as the adapter&#39;s. So the order of decisions matters: <strong>pick your granularity floor before pruning catches up</strong> with the history you care about.</p>
+<p>For this 50-vehicle fleet none of it is forced — the whole warehouse is 35.2 MiB against 10 GB free. This lever exists for the day the fleet is 10× and <code>status_data</code> is the reason the storage line moved.</p>
+</div>
+<div class="warehouse"><p><strong>MotherDuck</strong> — The mart gets smaller; bronze stays complete — so the decision stays reversible until you start pruning bronze.</p>
+<dl><dt>status_data</dt><dd>1.9M rows</dd><dt>Track mart</dt><dd>412K (−78%)</dd><dt>Bronze</dt><dd>untouched</dd><dt>Reversible</dt><dd>until pruning</dd></dl>
+<p class="note">The adapter samples at ingest and can never backfill; the warehouse samples in the derive and can. Same lever, opposite regret profile.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="warehouse-answers.html">Show what new fleet questions this warehouse can answer now.</a></li>
+<li><a href="warehouse-costs.html">Show the cost estimate again.</a></li>
+<li><a href="./">Take me back to the main simulator.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

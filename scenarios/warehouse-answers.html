@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Show what new fleet questions this warehouse can answer now. — Geotab MCP simulator</title>
+<meta name="description" content="Once trips, exceptions, faults, status data and dimensions are in the same warehouse, the questions get bigger than any single MCP call. Now the assistant…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-answers.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Show what new fleet questions this warehouse can answer now. — Geotab MCP simulator">
+<meta property="og:description" content="Once trips, exceptions, faults, status data and dimensions are in the same warehouse, the questions get bigger than any single MCP call. Now the assistant…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-answers.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Show what new fleet questions this warehouse can answer now.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-answers.html","description":"Once trips, exceptions, faults, status data and dimensions are in the same warehouse, the questions get bigger than any single MCP call. Now the assistant…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Show what new fleet questions this warehouse can answer now.","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-answers.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Show what new fleet questions this warehouse can answer now.</h1>
+<p><a class="cta" href="../?n=warehouse-answers">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>motherduck.query</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Once trips, exceptions, faults, status data and dimensions are in the same warehouse, the questions get bigger than any single MCP call. Now the assistant can join across history:</p>
+<ul><li><strong>Utilization:</strong> Which vehicles are under-used after accounting for trips, GPS and groups?</li><li><strong>Safety:</strong> Which drivers are risky because of exceptions per mile, not just raw event counts?</li><li><strong>Maintenance:</strong> Which fault clusters correlate with downtime, engine hours and vehicle type?</li><li><strong>Cost:</strong> Where do idling, routing and speeding compound into fuel waste?</li></ul>
+<p>That&#39;s the real story: the Geotab MCP connector is great for live questions, and MotherDuck turns those MCP extracts into durable, queryable institutional memory.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>motherduck.query</code> — 3 answer-ready marts queried</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;sql&quot;: &quot;SELECT * FROM gold.fleet_ops_overview; SELECT * FROM gold.driver_coaching_queue ORDER BY risk_score DESC LIMIT 5; SELECT * FROM gold.shop_worklist ORDER BY priority LIMIT 5;&quot;
+}</pre>
+<p>Result</p>
+<pre>fleet_ops_overview: 50 vehicles · driver_coaching_queue: 14 drivers · shop_worklist: 9 vehicles · idling_cost_daily refreshed</pre>
+</details>
+<div class="assistant">
+<p>There it is — a <strong>coaching queue of 14 drivers</strong> and a <strong>shop worklist of 9 vehicles</strong>, both built from history no single live call could assemble. From here you&#39;d turn these into <strong>internal dashboards</strong> for your team — MotherDuck has notebooks and dashboards built in, so you can chart and share them right where the data lives. Worth exploring their features at <a href="https://motherduck.com" rel="noopener">motherduck.com</a>.</p>
+</div>
+<div class="warehouse"><p><strong>MotherDuck</strong> — Gold marts turn the operational mirror into repeatable briefs, dashboards and agent skills.</p>
+<dl><dt>Ops overview</dt><dd>1 row</dd><dt>Coaching queue</dt><dd>14 drivers</dd><dt>Shop worklist</dt><dd>9 vehicles</dd><dt>Refresh path</dt><dd>scheduled</dd></dl>
+<p class="note">The final teaching moment: MCP is the access layer; MotherDuck is the memory layer; gold marts are the product surface.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="warehouse-enrichment.html">Can I put faults on a map? I don&#39;t remember fault rows having coordinates.</a></li>
+<li><a href="warehouse-quality.html">Show the warehouse quality checks again.</a></li>
+<li><a href="warehouse-intro.html">Replay the MotherDuck warehouse story from setup.</a></li>
+<li><a href="./">Take me back to the fleet simulator.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

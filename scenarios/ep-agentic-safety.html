@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assess my fleet for the top three safety risks and suggest corrective… — Geotab MCP simulator</title>
+<meta name="description" content="This is an assessment, not a single lookup — so let me gather every safety signal across the fleet, score the drivers, check exposure around sensitive…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-agentic-safety.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Assess my fleet for the top three safety risks and suggest corrective… — Geotab MCP simulator">
+<meta property="og:description" content="This is an assessment, not a single lookup — so let me gather every safety signal across the fleet, score the drivers, check exposure around sensitive…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-agentic-safety.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Assess my fleet for the top three safety risks and suggest corrective actions.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-agentic-safety.html","description":"This is an assessment, not a single lookup — so let me gather every safety signal across the fleet, score the drivers, check exposure around sensitive…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Assess my fleet for the top three safety risks and suggest…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-agentic-safety.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Assess my fleet for the top three safety risks and suggest corrective actions.</h1>
+<p><a class="cta" href="../?n=ep-agentic-safety">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.GetCountOf</code>, <code>geotab.AskDataAgent</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>This is an assessment, not a single lookup — so let me gather every safety signal across the fleet, score the drivers, check exposure around sensitive areas, then rank the top three risks and pair each with a concrete fix and a number.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetCountOf</code> — 4,811 exception events this week (≈20,600 / 30 days)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;ExceptionEvent&quot;,
+  &quot;search&quot;: {
+    &quot;fromDate&quot;: &quot;…7 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: 4811
+}</pre>
+</details>
+<div class="assistant">
+<p>Nearly 5,000 this week. Now the shape of it — scoring drivers and checking where the severe events land.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — score 78 (▼6%) · 90% speeding · 3 multi-factor drivers</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;Fleet safety this week: the share of events by type (speeding, harsh braking, harsh acceleration, seatbelt), the fleet weighted safety score this week and last week, and the drivers with three or more different event types. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH ev AS (\n  SELECT\n    COUNTIF(LOWER(e.RuleName) LIKE &#39;%speeding%&#39;) AS speeding,\n    COUNTIF(LOWER(e.RuleName) LIKE &#39;%harsh%brak%&#39;) AS braking,\n    COUNTIF(LOWER(e.RuleName) LIKE &#39;%harsh%accel%&#39;) AS accel,\n    COUNTIF(LOWER(e.RuleName) LIKE &#39;%seat%belt%&#39;) AS seatbelt\n  FROM `Events` e\n  WHERE e.Event_ActiveFrom &gt;= DATETIME(DATE_TRUNC(CURRENT_DATE(), WEEK))\n    AND e.Event_ActiveFrom &lt; DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK))\n    AND (LOWER(e.RuleName) LIKE &#39;%speeding%&#39;\n      OR LOWER(e.RuleName) LIKE &#39;%harsh%brak%&#39;\n      OR LOWER(e.RuleName) LIKE &#39;%harsh%accel%&#39;\n      OR LOWER(e.RuleName) LIKE &#39;%seat%belt%&#39;)\n),\ndist AS (\n  SELECT DeviceId, Local_Date, SUM(Distance_Km) AS Distance_Km\n  FROM `VehicleKPI_Daily`\n  WHERE Local_Date &gt;= DATE_SUB(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK)\n    AND Local_Date &lt; DATE_ADD(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK)\n  GROUP BY DeviceId, Local_Date\n),\nscore AS (\n  SELECT\n    SAFE_DIVIDE(SUM(IF(s.UTC_Date &gt;= DATE_TRUNC(CURRENT_DATE(), WEEK), s.Safety_Rank * d.Distance_Km, NULL)),\n                SUM(IF(s.UTC_Date &gt;= DATE_TRUNC(CURRENT_DATE(), WEEK), d.Distance_Km, NULL))) AS this_week_score,\n    SAFE_DIVIDE(SUM(IF(s.UTC_Date &lt; DATE_TRUNC(CURRENT_DATE(), WEEK), s.Safety_Rank * d.Distance_Km, NULL)),\n                SUM(IF(s.UTC_Date &lt; DATE_TRUNC(CURRENT_DATE(), WEEK), d.Distance_Km, NULL))) AS last_week_score\n  FROM `VehicleSafety_Daily` s\n  JOIN dist d ON d.DeviceId = s.DeviceId AND d.Local_Date = s.UTC_Date\n  WHERE s.UTC_Date &gt;= DATE_SUB(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK)\n    AND s.UTC_Date &lt; DATE_ADD(DATE_TRUNC(CURRENT_DATE(), WEEK), INTERVAL 1 WEEK)\n    AND s.Safety_Rank IS NOT NULL AND d.Distance_Km &gt; 0\n),\ndrv AS (\n  SELECT de.DriverId,\n         COUNT(DISTINCT CASE\n           WHEN LOWER(de.RuleName) LIKE &#39;%speeding%&#39; THEN &#39;speeding&#39;\n           WHEN LOWER(de.RuleName) LIKE &#39;%harsh%brak%&#39; THEN &#39;b
+… (truncated)</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — 7 events on ≤20 mph school streets · 3 drivers</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;This month, speeding events on road segments with a posted speed limit of 20 mph or lower, by driver: the street name, the posted limit, the worst speed and the local time of the worst one. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH t_events AS (\n    SELECT EventId\n         , DeviceId\n         , UTC_ActiveFrom\n         , UTC_ActiveTo\n      FROM `Events`\n     WHERE Event_ActiveFrom &gt;= DATETIME(DATE_TRUNC(CURRENT_DATE(), MONTH))\n       AND Event_ActiveFrom &lt;  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND LOWER(RuleName) LIKE &#39;%speeding%&#39;\n)\n, t_edges AS (\n    SELECT t_e.EventId\n         , t_e.DeviceId\n         , t_s.RoadName\n         , t_s.SpeedLimit\n         , t_s.MaxSpeed\n         , t_s.UTC_EdgeTimestampFrom\n         , t_s.EdgeFrom_TimeZoneId\n         , t_s.DeviceTimeZoneId\n         , t_s.EdgeTraversal_DateTimeFrom\n      FROM t_events t_e\n      JOIN `Snapped` t_s\n        ON t_s.DeviceId = t_e.DeviceId\n       AND t_s.TripStartDateTime &gt;= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n       AND t_s.TripStartDateTime &lt;  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n       AND t_s.UTC_EdgeTimestampFrom &lt;= t_e.UTC_ActiveTo\n       AND t_s.UTC_EdgeTimestampTo   &gt;= t_e.UTC_ActiveFrom\n     WHERE t_s.SpeedLimit &lt;= 32.1869\n       AND t_s.SpeedLimit &gt; 0\n       AND t_s.MaxSpeed &gt; t_s.SpeedLimit\n)\n, t_driver_edges AS (\n    SELECT t_d.DriverId\n         , t_d.DeviceId\n         , t_d.RoadName\n         , t_d.SpeedLimit\n         , t_d.MaxSpeed\n         , t_d.EdgeTraversal_DateTimeFrom\n         , t_d.EventId\n      FROM (\n        SELECT t_x.*\n             , t_t.DriverId\n          FROM t_edges t_x\n          JOIN `Trip` t_t\n            ON t_t.DeviceId = t_x.DeviceId\n           AND t_t.TripStartDateTime &gt;= DATETIME(DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 DAY))\n           AND t_t.TripStartDateTime &lt;  DATETIME(DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))\n           AND t_x.UTC_EdgeTimestampFrom BETWEEN t_t.UTC_TripStartTimestamp AND t_t.UTC_TripEndTimestamp\n      ) t_d\n     WHERE t_d.DriverId IS NOT NULL\n       AND
+… (truncated)</pre>
+</details>
+<div class="assistant">
+<p>Here&#39;s the assessment — top three safety risks, ranked by what they&#39;ll actually cost you, each with the corrective action I&#39;d take:</p>
+<p><strong>1. Systemic speeding — the dominant, fleet-wide risk.</strong> 90% of ~4,800 weekly events, and the top ten drivers sit within 5% of each other — a tight cluster with no outlier is the signature of a <em>system</em> (shared routes, limits, expectations), not a few bad actors. It&#39;s dragging your fleet safety score to 78, below the 82 benchmark and down 6% this week.<br>→ <em>Fix:</em> a fleet-wide posted-speed rule + live alert + a written speed policy. This is also your biggest <em>fuel</em> lever (~$2.5–3k/mo) — one move, two budgets.</p>
+<p><strong>2. Three multi-factor drivers who need a conversation this week.</strong> Most of the fleet is speeding-only, but <strong>Marcus Bell</strong> (speed + braking + seatbelt — the combination most predictive of an at-fault crash), <strong>Tina Alvarez</strong> (31 harsh accelerations) and <strong>Sam Whitfield</strong> (9 severe brakes, 40% at one intersection) stand apart.<br>→ <em>Fix:</em> targeted 1:1 coaching for these three — the cheapest risk you&#39;ll buy down all quarter, given an at-fault collision runs well into five figures loaded.</p>
+<p><strong>3. School-zone exposure at drop-off/dismissal.</strong> 7 speeding events this month on school-grade segments, across Marcus Bell, Devon Carter and Chloe Tran — every one during school hours. Low count, very high consequence (and reputational).<br>→ <em>Fix:</em> drop school-zone geofences with their posted limits so these are flagged live, and coach the three named drivers now.</p>
+<p>If you do just #1 and #2 this week, you move the fleet score, the fuel bill and your single worst collision exposure at the same time. Want me to start — the live speed alert, or the coaching notes?</p>
+</div>
+<figure class="chart">
+<figcaption>This week&#39;s exception mix · where the risk actually is</figcaption>
+<table>
+<tbody>
+<tr><th>Speeding</th><td>90</td></tr>
+<tr><th>Harsh braking</th><td>6</td></tr>
+<tr><th>Harsh accel</th><td>3</td></tr>
+<tr><th>Seatbelt</th><td>1</td></tr>
+</tbody>
+</table>
+</figure>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep2-action.html">Do #1 — set up the fleet-wide posted-speed alert and send it to one fleet manager.</a></li>
+<li><a href="ep-agentic-coaching.html">Identify the drivers who need coaching and draft a summary I can send to their manager.</a></li>
+<li><a href="ep-safety-schoolzone-create.html">Create the school-zone geofences with speeding alerts so we catch drop-off speeding live.</a></li>
+<li><a href="ep-roi.html">What&#39;s all this worth — total the recoverable savings and build me the ROI case.</a></li>
+<li><a href="ep-safety-risk.html">Who are my ten riskiest drivers this week, and their top events?</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

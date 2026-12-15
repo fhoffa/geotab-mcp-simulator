@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What is my average fuel economy by vehicle type this month? — Geotab MCP simulator</title>
+<meta name="description" content="Fuel economy reads from each vehicle&#39;s engine data. This fleet is two body types — 35 Ford Transit 250 cargo vans and 15 F-150 pickups — so let me split…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-ops-fuel.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="What is my average fuel economy by vehicle type this month? — Geotab MCP simulator">
+<meta property="og:description" content="Fuel economy reads from each vehicle&#39;s engine data. This fleet is two body types — 35 Ford Transit 250 cargo vans and 15 F-150 pickups — so let me split…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-ops-fuel.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"What is my average fuel economy by vehicle type this month?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-ops-fuel.html","description":"Fuel economy reads from each vehicle's engine data. This fleet is two body types — 35 Ford Transit 250 cargo vans and 15 F-150 pickups — so let me split…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"What is my average fuel economy by vehicle type this month?","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-ops-fuel.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>What is my average fuel economy by vehicle type this month?</h1>
+<p><a class="cta" href="../?n=ep-ops-fuel">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.AskDataAgent</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Fuel economy reads from each vehicle&#39;s engine data. This fleet is two body types — 35 Ford Transit 250 cargo vans and 15 F-150 pickups — so let me split consumption and distance that way, and put a dollar figure on it. Two numbers your data doesn&#39;t hold, so I&#39;ll supply them and say so: a fuel price ($3.50 a gallon) and the rated mpg, which I&#39;ll take from the EPA combined rating for each model.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — Vans 18.2 mpg · pickups 15.1 · ≈$41.5k est. spend · 3 outliers identified</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;This month, average fuel economy (mpg) by vehicle type, estimated fuel spend at $3.50 a gallon, and the 3 vehicles furthest below their type&#39;s average, with their drivers. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH t_meta AS (\n    SELECT DeviceId\n         , ANY_VALUE(DeviceName) AS DeviceName\n         , ANY_VALUE(COALESCE(VehicleType, &#39;Unknown&#39;)) AS VehicleType\n      FROM `LatestVehicleMetadata`\n     GROUP BY DeviceId\n)\n, t_device AS (\n    SELECT k.DeviceId\n         , SUM(0.621 * k.FuelEnergyDistance_Km) AS Miles\n         , SUM(0.264 * k.TotalFuel_Litres) AS Gallons\n      FROM `VehicleKPI_Daily` k\n     WHERE k.Local_Date &gt;= DATE_TRUNC(CURRENT_DATE(), MONTH)\n       AND k.Local_Date &lt; DATE_ADD(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH)\n       AND k.TotalFuel_Litres &gt; 0\n       AND k.FuelEnergyDistance_Km &gt; 0\n     GROUP BY k.DeviceId\n)\n, t_dev_type AS (\n    SELECT d.DeviceId\n         , COALESCE(m.DeviceName, d.DeviceId) AS DeviceName\n         , COALESCE(m.VehicleType, &#39;Unknown&#39;) AS VehicleType\n         , d.Miles\n         , d.Gallons\n         , SAFE_DIVIDE(d.Miles, d.Gallons) AS MPG\n      FROM t_device d\n      LEFT JOIN t_meta m ON d.DeviceId = m.DeviceId\n)\n, t_type AS (\n    SELECT VehicleType\n         , SAFE_DIVIDE(SUM(Miles), SUM(Gallons)) AS Type_MPG\n         , SUM(Gallons) AS Type_Gallons\n         , COUNT(*) AS Vehicle_Count\n      FROM t_dev_type\n     GROUP BY VehicleType\n)\n, t_worst AS (\n    SELECT v.DeviceId, v.DeviceName, v.VehicleType, v.MPG, t.Type_MPG\n         , t.Type_MPG - v.MPG AS Gap_MPG\n         , ROW_NUMBER() OVER (ORDER BY t.Type_MPG - v.MPG DESC) AS rn\n      FROM t_dev_type v\n      JOIN t_type t ON v.VehicleType = t.VehicleType\n     WHERE v.MPG IS NOT NULL AND t.Type_MPG IS NOT NULL\n)\n, t_drivers AS (\n    SELECT tr.DeviceId\n         , STRING_AGG(DISTINCT COALESCE(dm.FullName, dm.DisplayName, tr.DriverId), &#39;, &#39;) AS Drivers\n      FROM `Trip` tr\n      LEFT JOIN `DriverMetadata` dm\n        ON tr.DriverId = dm.DriverId\n       AND tr.UTC_TripStartTimestamp BETWEEN dm.UTC_ActiveFrom AND dm.UTC_ActiveTo\n     WHERE tr.TripStartDateTime &gt;= DATE_TRUNC(CURRENT_DATE(), MONTH)\n
+… (truncated)</pre>
+</details>
+<div class="assistant">
+<p>Here&#39;s the month. The 35 Transit vans average <strong>18.2 mpg</strong> (rated 19.5), the 15 F-150 pickups <strong>15.1</strong> (rated 16), and the fleet blends to <strong>17.3</strong>. Total fuel spend is about <strong>$41.5k</strong>.</p>
+<p>But the average is the boring part. Look at <em>who&#39;s</em> below it: the three vans dragging the van fleet down — <strong>Marcus Bell at 14.9 mpg (-18%)</strong>, Devon Carter at 15.6, Priya Nair at 16.0 — are the <strong>exact same names at the top of your speeding and risk lists.</strong> That&#39;s not a coincidence: hard speed and harsh events burn fuel. Your worst safety drivers are also your worst fuel drivers.</p>
+<p>Which means one intervention pays three ways. The posted-speed policy you&#39;d run for safety also recovers fuel: closing the gap between your fleet (17.3) and its rated economy is worth roughly <strong>6–8%, on the order of $2.5–3k a month</strong> — and it lands hardest on the same handful of drivers. Safety, fuel, and emissions, one lever.</p>
+<p>(And the vans&#39; tight, short urban duty cycle is exactly the profile that makes them your EV-conversion candidates — happy to make that case next.)</p>
+</div>
+<figure class="chart">
+<figcaption>Average fuel economy by vehicle type · this month (mpg, vs rated)</figcaption>
+<table>
+<tbody>
+<tr><th>Transit 250 — actual</th><td>18.2</td></tr>
+<tr><th>Transit 250 — rated</th><td>19.5</td></tr>
+<tr><th>F-150 — actual</th><td>15.1</td></tr>
+<tr><th>F-150 — rated</th><td>16</td></tr>
+</tbody>
+</table>
+</figure>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep9-ev-vegas.html">Which of these vehicles are candidates for EV replacement based on daily mileage patterns?</a></li>
+<li><a href="ep-ops-idle.html">Show me which routes had the longest idle times last week.</a></li>
+<li><a href="ep2-action.html">Set up a posted-speed alert across the fleet and send it to one fleet manager.</a></li>
+<li><a href="ep-roi.html">Roll this into the full picture — where is the fleet leaking money overall?</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

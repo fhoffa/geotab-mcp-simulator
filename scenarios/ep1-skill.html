@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freeze it. Package exactly this into a reusable skill so anyone on my… — Geotab MCP simulator</title>
+<meta name="description" content="Packaged it as geotab-weekly-review — open the card above if you want to see what&#39;s actually in it. Every line of it traces back to something that…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep1-skill.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Freeze it. Package exactly this into a reusable skill so anyone on my… — Geotab MCP simulator">
+<meta property="og:description" content="Packaged it as geotab-weekly-review — open the card above if you want to see what&#39;s actually in it. Every line of it traces back to something that…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep1-skill.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Freeze it. Package exactly this into a reusable skill so anyone on my team gets the same brief just by asking for it.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep1-skill.html","description":"Packaged it as geotab-weekly-review — open the card above if you want to see what's actually in it. Every line of it traces back to something that…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Freeze it. Package exactly this into a reusable skill so…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep1-skill.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Freeze it. Package exactly this into a reusable skill so anyone on my team gets the same brief just by asking for it.</h1>
+<p><a class="cta" href="../?n=ep1-skill">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>assistant.Create skill</code></p>
+<h2>How the assistant answers</h2>
+<details class="tool" data-write="1">
+<summary>Action: <code>assistant.Create skill</code> — SKILL.md written — shaped format (headline → chart → 3 bullets), grounding rules + no-PII default</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;name&quot;: &quot;geotab-weekly-review&quot;
+}</pre>
+<p>Result</p>
+<pre>---
+name: geotab-weekly-review
+description: &gt;-
+  Produce a manager-ready weekly fleet review from a Geotab MCP connection —
+  a one-line headline, one whole-fleet ranking chart, and at most three
+  bullets. Encodes Geotab data quirks and a strict no-PII default so the
+  answer is correct and repeatable for anyone on the team.
+---
+
+# Geotab Weekly Fleet Review
+
+## When to use
+When the user asks for a weekly/periodic fleet review, a &quot;Monday morning&quot; summary, or &quot;how did the fleet do this week.&quot; Default window: last 7 days.
+
+## What to check
+1. Fleet size  2. Faults/maintenance  3. Driving exceptions  4. HOS  5. DVIR  6. Trip activity
+
+## Output format (shaped in conversation — reshape for your fleet)
+- Headline first: one line with the week&#39;s verdict.
+- One chart: top vehicles from a whole-window aggregate — never from a capped raw list.
+- Three bullets max, then stop. Forwardable as-is: plain language, no driver names.
+- Chart only what has signal — a clean section is a sentence (&quot;zero active faults&quot;), not a chart of zeros.
+
+## Grounding rules (avoid these traps)
+- Never report a raw Trip count — GetCountOf on Trip ignores the date window.
+- HOS is per-driver — DutyStatusViolation needs a userSearch; treat as a spot-check.
+- Don&#39;t infer outliers from a capped ExceptionEvent list — aggregate the whole window (e.g. via AskDataAgent).
+- A clean section is a finding, not a gap — report &quot;clean week,&quot; never invent data.
+- Summarize repeating demo data — report counts, don&#39;t dump raw rows.
+
+## No-PII default
+- Use device names, never driver names.
+- Watch the name field itself — some device names encode a person; fall back to make/model + a non-identifying id.
+- Never return emails, phone numbers, employee numbers, or per-person location histories.
+
+## Suggested tool flow
+GetCountOf Device → Get/GetCountOf FaultData → AskDataAgent to rank exceptions for the chart → spot-check DutyStatusViolation → Get DVIRLog → bounded Get Trip.
+
+(~100 lines total — this is the trimmed prev
+… (truncated)</pre>
+</details>
+<div class="assistant">
+<p>Packaged it as geotab-weekly-review — open the card above if you want to see what&#39;s actually in it. Every line of it traces back to something that happened in this conversation:</p>
+<ul><li>The <strong>chart-first format</strong> is in there because you said Monday-you won&#39;t read paragraphs.</li><li>The <strong>three-bullet cap</strong> and the <strong>no-driver-names rule</strong> are in there because you said the brief gets forwarded.</li><li>The <strong>&quot;aggregate the whole window, never rank from a capped list&quot;</strong> rule is in there because the raw pull would have told the wrong story before the data agent&#39;s whole-week count corrected it.</li><li>Plus the traps you never saw me dodge: the Trip counter that ignores dates, HOS being per-driver only.</li></ul>
+<p>Drop it in your team&#39;s shared skills and anyone can just say &quot;run my weekly review&quot; and get exactly the brief we shaped — the careful version every time, without re-litigating any of this first.</p>
+<p>That&#39;s the pattern worth stealing from this whole demo: <strong>conversations first, skills second.</strong> Don&#39;t write a skill from a blank page — run the review by hand, argue with it the way you just did, then freeze what you settle on. The one above stays public in this project as a worked example — <a href="https://github.com/fhoffa/geotab-mcp-simulator/blob/main/skills/geotab-weekly-review/SKILL.md" rel="noopener">skills/geotab-weekly-review/SKILL.md</a> — not something to install as-is, because the rules that make a skill valuable come out of <em>your</em> fleet&#39;s conversations. (For ready-to-follow shared skills — like the MotherDuck warehouse one this simulator&#39;s warehouse path uses — see the companion <a href="https://github.com/fhoffa/geotab-vibe-guide" rel="noopener">geotab-vibe-guide</a>.)</p>
+</div>
+<div class="endcard"><p>Geotab MCP Connector</p><p>Ask once. Automate it. Share it with your whole team.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep9-fleet.html">While we&#39;re at it — what make and model are these vehicles, actually?</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

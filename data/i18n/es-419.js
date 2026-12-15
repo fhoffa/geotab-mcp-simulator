@@ -77,6 +77,7 @@ window.SIM_I18N["es-419"] = {
     "landing.ctaWarehouse": "Construir un almacén en MotherDuck",
     "landing.ctaReal": "¿Listo para conectar tu cuenta real?",
     "landing.foot": "¿Ya te sientes cómodo con MCP? Entra directo abajo.",
+    "landing.browse": "¿Prefieres leer primero? <a href=\"scenarios/\">Mira todas las preguntas y respuestas</a> como páginas (en inglés).",
     "settings.title": "Ajustes",
     "settings.note": "Ajusta cómo se comporta el simulador. Aquí pueden vivir más controles a medida que crezca la demo.",
     "settings.playback": "Reproducción",

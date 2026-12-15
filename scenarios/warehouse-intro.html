@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teach me how to build a Geotab warehouse in MotherDuck using MCP… — Geotab MCP simulator</title>
+<meta name="description" content="Is this even a good idea? Yes — once your questions get bigger than a single API call. The live MCP connector is great at point questions about current…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-intro.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Teach me how to build a Geotab warehouse in MotherDuck using MCP… — Geotab MCP simulator">
+<meta property="og:description" content="Is this even a good idea? Yes — once your questions get bigger than a single API call. The live MCP connector is great at point questions about current…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-intro.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Teach me how to build a Geotab warehouse in MotherDuck using MCP calls — setup, first load, and incremental refresh.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-intro.html","description":"Is this even a good idea? Yes — once your questions get bigger than a single API call. The live MCP connector is great at point questions about current…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Teach me how to build a Geotab warehouse in MotherDuck…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-intro.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Teach me how to build a Geotab warehouse in MotherDuck using MCP calls — setup, first load, and incremental refresh.</h1>
+<p class="also">Also asked as: “Go back to the warehouse intro.” · “Replay the MotherDuck setup from the beginning.” · “Replay the MotherDuck warehouse story from setup.”</p>
+<p><a class="cta" href="../?n=warehouse-intro">▶ Play this step in the simulator</a></p>
+<h2>How the assistant answers</h2>
+<div class="system"><p>Starting from an already-connected Geotab MCP server and a MotherDuck Lite account.</p>
+</div>
+<div class="assistant">
+<p><strong>Is this even a good idea? Yes — once your questions get bigger than a single API call.</strong></p>
+<p>The live MCP connector is great at point questions about current state. A warehouse is for the analytical ones: <strong>joining trips + faults + exceptions + GPS together</strong>, joining all of that <strong>against your own data</strong> — fuel cards, maintenance ERP, payroll, weather — aggregating the <strong>whole fleet at once</strong>, slicing by group or vehicle type, and yes, trends over time too. You ask them <strong>repeatedly and cheaply</strong> without re-pulling from the live API, on data you <strong>own and control</strong>, so you can hang dashboards, scheduled briefs and agent skills off it. The connector is the access layer; MotherDuck is the durable memory layer. (If you want the battle-tested, non-MCP route instead, Geotab&#39;s open-source <strong>MyGeotab API Adapter</strong> has replicated fleet data into Postgres/SQL Server for years — ask <em>“Is this what Geotab recommends?”</em> below.)</p>
+<p>Here&#39;s the genuinely cool part: <strong>the assistant orchestrates the entire pipeline with MCP calls</strong> — no ETL service, no Airflow, no glue code. It asks Geotab (MCP) for the data and tells MotherDuck (MCP) to load, transform and schedule it. Extract, load, transform, refresh — all just tool calls in this chat. Geotab&#39;s data agent (<code>AskDataAgent</code>) even hands back a <strong>signed CSV URL</strong> for every answer, and MotherDuck reads it <em>directly</em>, so nothing is ever downloaded.</p>
+<p>And we pick <strong>MotherDuck specifically for its free tier</strong>: a 50-vehicle fleet runs at <strong>$0</strong> for years, so you can stand this whole thing up without a budget conversation.</p>
+<p>So here&#39;s the plan: one concrete loop first — ask for raw GPS rows, load the signed CSV into <code>gps_points</code>, query it. Once that works, the reason for bronze/silver/gold becomes obvious: repeatable loads, typed rows, dedup, provenance, quality checks, and cost controls.</p>
+</div>
+<div class="warehouse"><p><strong>MotherDuck</strong> — The first mental model is just: a CSV result becomes stored warehouse rows.</p>
+<dl><dt>Source</dt><dd>demo_spain</dd><dt>First table</dt><dd>gps_points</dd><dt>Architecture</dt><dd>not yet</dd><dt>Goal</dt><dd>see rows land</dd></dl>
+<p class="note">👉 Open the Warehouse panel at the top of the chat — it tracks every table as we build it (empty for now). Bronze/silver/gold is intentionally not introduced yet; it will make more sense after the direct load works.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="warehouse-setup.html">I already connected the Geotab MCP and created a free-tier MotherDuck account. Build me a warehouse starting with GPS points.</a></li>
+<li><a href="warehouse-geotab-recommendation.html">Is this what Geotab recommends?</a></li>
+<li><a href="warehouse-what-is.html">Before we start — what actually is MotherDuck?</a></li>
+<li><a href="./">Take me back to the main simulator.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>

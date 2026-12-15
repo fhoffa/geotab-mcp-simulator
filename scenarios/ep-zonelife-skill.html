@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Should I wait for Geotab to build a guardrail like this into the… — Geotab MCP simulator</title>
+<meta name="description" content="Good question to end on, and you don&#39;t have to pick one — but there&#39;s no reason to sit and wait. The gap we just found came from testing the real behavior…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-skill.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Should I wait for Geotab to build a guardrail like this into the… — Geotab MCP simulator">
+<meta property="og:description" content="Good question to end on, and you don&#39;t have to pick one — but there&#39;s no reason to sit and wait. The gap we just found came from testing the real behavior…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-skill.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Should I wait for Geotab to build a guardrail like this into the connector, or can we just package this check into a skill ourselves right now?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-skill.html","description":"Good question to end on, and you don't have to pick one — but there's no reason to sit and wait. The gap we just found came from testing the real behavior…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Should I wait for Geotab to build a guardrail like this…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-skill.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Should I wait for Geotab to build a guardrail like this into the connector, or can we just package this check into a skill ourselves right now?</h1>
+<p><a class="cta" href="../?n=ep-zonelife-skill">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>assistant.Create skill</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Good question to end on, and you don&#39;t have to pick one — but there&#39;s no reason to sit and wait. The gap we just found came from testing the real behavior in this exact conversation, which is the same raw material every skill in this project gets built from. Packaging it now.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>assistant.Create skill</code> — SKILL.md written — pre-delete ExceptionEvent check, human sign-off on any non-zero count</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;name&quot;: &quot;geotab-safe-delete&quot;
+}</pre>
+<p>Result</p>
+<pre>---
+name: geotab-safe-delete
+description: &gt;-
+  Guardrail for removing a MyGeotab Rule or Zone through the MCP connector.
+  Checks how much ExceptionEvent history is attached before calling Remove,
+  and pauses for human sign-off on anything that isn&#39;t disposable test data —
+  since native MyGeotab warns about this and the connector doesn&#39;t.
+---
+
+# Safe Delete for Rules &amp; Zones
+
+## When to use
+Before calling `Remove` on a `Rule` or `Zone` through the MCP connector — any time the target isn&#39;t obviously disposable test data.
+
+## What to check first
+1. Deleting a `Rule`: `GetCountOf(ExceptionEvent, search:{ruleSearch:{id:&lt;ruleId&gt;}})` — read-only, safe to run on anything.
+2. Deleting a `Zone`: `ExceptionEvent` has no zone filter, only `ruleSearch`/`deviceSearch`. Find the rule(s) that reference the zone first (`Get(Rule)`, matching `condition.zone.id`), then run the same count for each rule id found.
+3. Count is 0 (across all matching rules) → proceed, it&#39;s genuinely disposable.
+4. Count is anything else → stop. Tell the human the number and what it means (historical exceptions that get invalidated, not archived), and wait for explicit go-ahead before calling `Remove`.
+
+## Why this exists
+Editing or removing a Rule invalidates the exceptions it generated — expected behavior, not a malfunction — but it isn&#39;t logged as its own audit event, and native MyGeotab&#39;s warning dialog before a rule delete doesn&#39;t extend to the MCP connector. This skill puts that pause back in.
+
+## Suggested tool flow
+If deleting a Zone: Get(Rule) to find the rule(s) referencing it (condition.zone.id) → GetCountOf(ExceptionEvent, ruleSearch:{id:...}) per rule found → report the total → wait for sign-off if non-zero → Remove(Rule) → Remove(Zone) → Get by id to confirm a hard delete, not a retire.
+
+(41 lines total — trimmed preview.)</pre>
+</details>
+<div class="assistant">
+<p>Packaged it as geotab-safe-delete — open the card to see what&#39;s in it. It&#39;s small on purpose: one check, one rule for what to do with the result. Same caveat as the weekly-review skill earlier in this demo: this stays here as a <strong>worked example</strong>, not something to install as-is — package your own version from a real conversation on your own fleet, since that&#39;s where a skill actually worth trusting comes from.</p>
+<p>On waiting versus building: if Geotab ships an equivalent confirmation at the API or connector level later, that&#39;s strictly better — a first-party guardrail beats a client-side one, and a skill like this would retire in its favor. But that&#39;s not a reason to sit on the gap in the meantime. This one came from testing the real behavior right here, same pattern as every skill in this project — conversations first, skills second. You don&#39;t need a vendor roadmap to fix something you can just fix; you just shouldn&#39;t mistake a demo artifact for a deployed guardrail.</p>
+</div>
+<div class="endcard"><p>Geotab MCP Connector</p><p>Ask once. Automate it. Share it with your whole team.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 126 questions in all.</p></footer>
+</body>
+</html>
