@@ -15,7 +15,7 @@ Every number lives in `SAMPLE_DATA.altitude` (`data/sample-data.js`) and is copi
 
 - **Road:** a 0.35-mile northeastbound (inbound) stretch of I-280 (John F Foran Freeway) near Ocean Avenue, San Francisco. The map pin is a schematic locator at `37.727, -122.447`, not surveyed geometry.
 - **Default weekday story:** dated hourly rows, Mon–Fri, Jan. 6–Feb. 16, 2025, excluding Jan. 20 (Martin Luther King Jr. Day) → 29 weekdays × 12 daytime hours (07:00–18:00 starts, winter Pacific) = 348 rows, 29/29 usable rows per hour. Each hour's metrics are averaged with equal weight per dated row.
-- **Optional weather branch:** all 7 days of the week (`daysOfWeek: []`), 414 daytime hours with ≥ 20 sampled passes, matched to [NOAA NCEI Global Hourly / ISD](https://www.ncei.noaa.gov/access/services/data/v1) observations at SFO (station 724940-23234, ~8.6 miles south). An hour with ≥ 0.5 mm is paired with the nearest dry same-weekday, same-hour within 14 days, requiring 0.0 mm (not trace) for that hour and the two before it; Jan. 20 is excluded as a dry control → 21 pairs across 6 wet dates and 4 clusters. Station reports at HH:56 UTC are aligned to the Pacific hour end; winter PST alignment is supported by a ±1 hour sensitivity check, DST behavior is unverified.
+- **Optional weather branch:** all 7 days of the week (`daysOfWeek: []`), 414 daytime hours with ≥ 20 sampled passes, matched to [NOAA NCEI Global Hourly / ISD](https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database) observations at SFO (station 724940-23234, ~8.6 miles south). An hour with ≥ 0.5 mm is paired with the nearest dry same-weekday, same-hour within 14 days, requiring 0.0 mm (not trace) for that hour and the two before it; Jan. 20 is excluded as a dry control → 21 pairs across 6 wet dates and 4 clusters. Station reports at HH:56 UTC are aligned to the Pacific hour end; winter PST alignment is supported by a ±1 hour sensitivity check, DST behavior is unverified.
 - **Allowed in the repo/UI:** the public road name and schematic locator, reviewed aggregate counts/means/average hourly p50 and p85, sanitized single-row excerpts (`2025-01-31T08:00:00`), the `<example-segment-id>` placeholder, the 21-pair NOAA aggregates and the Jan. 24/31 example pair.
 - **Never in the repo/UI/screenshots:** real segment or encoded zone IDs, `isPurchased`, posted speed limits, `travelSpeedPctOverSpeedLimit`, returned road geometry, account/customer/vehicle/person identifiers, credentials, job IDs, operational URLs, pagination tokens, raw captures, the private matching input or the full NOAA station series. `scripts/check-altitude.js` enforces this allowlist.
 
@@ -43,7 +43,7 @@ flowchart TD
 
 ## API mechanics shown
 
-- Geography job: `POST /api/v2/zones/segments` with `asOfDate`, one coordinate and `isMetric:false`; the result excerpt keeps only the placeholder segment `code`.
+- Geography job: `POST /api/v2/zones/segments` with `asOfDate`, one coordinate, `isMetric:false`, a 0.15-mile `radius`, `excludeServiceRoads:true` and major `roadTypes`; the result excerpt keeps only the placeholder segment `code`.
 - Traffic job: `POST /api/v2/traffic/speed-trend` with `aggregationUnit:"hour"`, `daysOfWeek:[2,3,4,5,6]`, `percentiles:[50,85]` and one directional segment. Dated hourly rows, not a pooled "typical day."
 - Poll `GET /api/v2/jobs/{id}` until done, then retrieve the result URL; follow result pagination, including the `Link` header with `rel="next"`. Job IDs shown are placeholders.
 
@@ -53,7 +53,9 @@ flowchart TD
 - [Read road-segment results](https://altitudehelp.geotab.com/api-guide/zones/getroadsegments)
 - [Start dated speed-trend jobs](https://altitudehelp.geotab.com/api-guide/traffic/createspeedtrendjob)
 - [Read speed-trend results](https://altitudehelp.geotab.com/api-guide/traffic/getspeedtrend)
-- [NOAA NCEI Global Hourly (ISD) data access](https://www.ncei.noaa.gov/access/services/data/v1) — station observations; no NOAA endorsement implied.
+- [NOAA Integrated Surface Database (Global Hourly)](https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database) — station observations; no NOAA endorsement implied.
+- [ISD format documentation](https://www.ncei.noaa.gov/pub/data/noaa/isd-format-document.pdf) — `AA1` precipitation groups, condition and quality codes.
+- [NCEI Data Access service documentation](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation) — the `GET /access/services/data/v1` request shown in the tool card.
 
 ## Locator map
 

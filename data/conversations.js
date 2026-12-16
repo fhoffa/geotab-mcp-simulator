@@ -7098,7 +7098,8 @@ var altitudePin = {
     (altitudeMercator(altitudeLocator.north) - altitudeMercator(altitudeLocator.south)),
 };
 var altitudeSegmentRequest = {
-  asOfDate: Ad.asOfDate, isMetric: false,
+  asOfDate: Ad.asOfDate, isMetric: false, radius: Ad.segmentSearch.radiusMiles,
+  excludeServiceRoads: Ad.segmentSearch.excludeServiceRoads, roadTypes: Ad.segmentSearch.roadTypes,
   coordinates: [{ latitude: Ad.latitude, longitude: Ad.longitude }],
 };
 var altitudeSegmentResult = {
@@ -7118,11 +7119,8 @@ var altitudeSpeedTrendRow = {
 };
 var altitudeNoaaExcerpt = {
   station: AdN.station, reportType: "FM-15",
-  observations: [
-    { pacificHourEnd: AdX.wet.date + "T" + AdX.hourEnd, utc: AdX.wet.date + "T" + AdX.wet.reportUtc.replace("Z", ":00Z"), precipitationMm: AdX.wet.mm, trace: false },
-  ].concat(AdX.guard.map(function (g) {
-    return { pacificHourEnd: AdX.dry.date + "T" + g.end, utc: g.utc, precipitationMm: g.mm, trace: false };
-  })),
+  stationObservation: AdX.stationObservation,
+  stationDryChecks: AdX.stationDryChecks,
 };
 function altitudeBars(key, highlight) {
   return Ad.hourlyBins.map(function (b) {
@@ -7226,10 +7224,10 @@ window.ALTITUDE_CONVERSATIONS = {
       id: "altitude-weather", title: "Matching traffic to airport precipitation",
       events: [
         { type: "assistant", text: "To explore whether wet weather lined up with slower crossings on this same " + Ad.lengthMiles + "-mile stretch of " + Ad.road + ", we pair Altitude's hourly traffic with a separate public source: **NOAA weather observations at " + AdN.stationName + "**, about **" + AdN.distanceMiles + " miles south**.\n\nThis optional check looks across **all winter days** (weekdays and weekends, " + adRange + "; " + AdN.eligibleTrafficHours + " daytime hours with at least " + AdN.minPasses + " sampled passes). Each hour where SFO recorded at least **" + AdN.thresholdMm + " mm** of precipitation is paired with the nearest dry **same-weekday, same-hour** within " + AdN.maxDaysApart + " days—requiring **0.0 mm (not trace)** for that hour and the two hours before it, with " + adShortDate(adExcluded.date) + " (" + adExcluded.name + ") excluded as a dry control." },
-        { type: "tool", server: "web", name: "GET https://www.ncei.noaa.gov/access/services/data/v1",
+        { type: "tool", server: "web", name: "GET /access/services/data/v1",
           args: { dataset: "global-hourly", stations: AdN.station, startDate: Ad.dateFrom, endDate: AdN.fetchEnd, format: "json" },
           summary: "Prerecorded NOAA/SFO excerpt · Jan. 24 vs. Jan. 31, " + AdX.interval + " PST",
-          result: "// Selected, normalized fields only (FM-15 one-hour AA1 accumulations, quality codes 1/5, condition 3 excluded).\n// Padded through " + AdN.fetchEnd + " UTC so the final Pacific hours aren't cut off. The full station series is never loaded here.\n" + JSON.stringify(altitudeNoaaExcerpt, null, 2) },
+          result: "// NOAA NCEI Data Access service (host www.ncei.noaa.gov). Selected, normalized fields only (FM-15 one-hour AA1 accumulations, quality codes 1/5, condition 3 excluded).\n// Padded through " + AdN.fetchEnd + " UTC so the final Pacific hours aren't cut off. The full station series is never loaded here.\n" + JSON.stringify(altitudeNoaaExcerpt, null, 2) },
         { type: "timeline",
           title: "Same Friday hour, one week apart (one example pair)",
           ariaLabel: "One example pair. Both rows compare " + AdX.interval + " on Fridays: SFO recorded " + adMm(AdX.wet.mm) + " on " + AdX.wet.date + " and " + adMm(AdX.dry.mm) + " on " + AdX.dry.date + ". The earlier dry boxes are checks, not compared traffic hours.",

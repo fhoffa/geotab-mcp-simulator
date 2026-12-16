@@ -143,7 +143,12 @@ assert(fs.statSync(path.join(root, "assets/map-sf-altitude.webp")).size < 300000
 // NOAA: only a handful of selected observations, never the station series.
 const noaaTool = tools.find(e => e.server === "web");
 assert(noaaTool.result.length < 4000, "NOAA excerpt must stay small");
-assert.strictEqual(JSON.parse(noaaTool.result.split("\n").filter(l => !l.startsWith("//")).join("\n")).observations.length, 4);
+const noaaBody = JSON.parse(noaaTool.result.split("\n").filter(l => !l.startsWith("//")).join("\n"));
+deq(noaaBody.stationObservation, { hourEnd: "2025-01-31T11:00:00-08:00", precipitationMm: 0.8, trace: false, conditionCode: "9", qualityCode: "5", sourceTimestampUtc: "2025-01-31T18:56:00Z", sourceField: "AA1" });
+deq(noaaBody.stationDryChecks.map(c => [c.hourEnd, c.precipitationMm, c.trace, c.sourceTimestampUtc]), [
+  ["2025-01-24T09:00:00-08:00", 0, false, "2025-01-24T16:56:00Z"],
+  ["2025-01-24T10:00:00-08:00", 0, false, "2025-01-24T17:56:00Z"],
+  ["2025-01-24T11:00:00-08:00", 0, false, "2025-01-24T18:56:00Z"]]);
 
 // ------------------------------------------------ graph shape and storyboard
 assert.strictEqual(graph.start, "altitude");
@@ -183,7 +188,8 @@ const F = d.locator, merc = lat => Math.asinh(Math.tan(lat * Math.PI / 180)), pi
 close(pin.x / 100 * (F.east - F.west) + F.west, d.longitude, 1e-9, "pin x");
 close(merc(F.north) - pin.y / 100 * (merc(F.north) - merc(F.south)), merc(d.latitude), 1e-9, "pin y");
 const geo = tools.find(e => e.name === "POST /api/v2/zones/segments");
-deq(Object.keys(geo.args).sort(), ["asOfDate", "coordinates", "isMetric"]);
+deq(plain(geo.args), { asOfDate: "2025-02-16", isMetric: false, radius: 0.15, excludeServiceRoads: true,
+  roadTypes: ["motorway", "trunk", "primary", "secondary", "tertiary"], coordinates: [{ latitude: 37.727, longitude: -122.447 }] });
 assert.strictEqual(geo.args.asOfDate, "2025-02-16");
 assert.strictEqual(geo.args.isMetric, false);
 assert.strictEqual(geo.args.coordinates.length, 1);
@@ -255,7 +261,8 @@ allEvents.filter(e => e.type === "chart" || e.type === "dotplot").forEach(e => {
 const weather = events("altitude-weather");
 ["San Francisco International Airport (SFO)", "8.6 miles south", "all winter days", "weekdays and weekends", "0.5 mm",
   "same-weekday, same-hour", "0.0 mm (not trace)", "Martin Luther King Jr. Day"].forEach(s => assert(weather[0].text.includes(s), s));
-assert.strictEqual(noaaTool.name, "GET https://www.ncei.noaa.gov/access/services/data/v1");
+assert.strictEqual(noaaTool.name, "GET /access/services/data/v1");
+assert(noaaTool.result.includes("host www.ncei.noaa.gov"));
 deq(JSON.parse(JSON.stringify(noaaTool.args)), { dataset: "global-hourly", stations: "72494023234", startDate: "2025-01-06", endDate: "2025-02-17", format: "json" });
 const timeline = weather.find(e => e.type === "timeline");
 assert.strictEqual(timeline.title, "Same Friday hour, one week apart (one example pair)");

@@ -763,6 +763,8 @@ window.SAMPLE_DATA.altitude = {
   latitude: 37.727, longitude: -122.447,
   exampleSegmentId: "<example-segment-id>",
   asOfDate: "2025-02-16", mapSnapshot: "2025-02-01",
+  // Road-segment lookup parameters shown in the prerecorded request.
+  segmentSearch: { radiusMiles: 0.15, excludeServiceRoads: true, roadTypes: ["motorway", "trunk", "primary", "secondary", "tertiary"] },
   dateFrom: "2025-01-06", dateTo: "2025-02-16", timezone: "America/Los_Angeles",
   // Mon–Fri in the API's 1 = Sunday convention.
   daysOfWeek: [2, 3, 4, 5, 6],
@@ -822,9 +824,16 @@ window.SAMPLE_DATA.altitude = {
       wet: { date: "2025-01-31", mm: 0.8, reportUtc: "18:56Z", passes: 54, speed: 56.89, crossing: 22.15, p85: 24.61 },
       dry: { date: "2025-01-24", mm: 0.0, passes: 44, speed: 61.59, crossing: 20.46, p85: 23.15 },
       guard: [
-        { interval: "08:00–09:00", end: "09:00", mm: 0.0, utc: "2025-01-24T16:56:00Z" },
-        { interval: "09:00–10:00", end: "10:00", mm: 0.0, utc: "2025-01-24T17:56:00Z" },
-        { interval: "10:00–11:00", end: "11:00", mm: 0.0, utc: "2025-01-24T18:56:00Z" },
+        { interval: "08:00–09:00", end: "09:00", mm: 0.0 },
+        { interval: "09:00–10:00", end: "10:00", mm: 0.0 },
+        { interval: "10:00–11:00", end: "11:00", mm: 0.0 },
+      ],
+      // Verbatim timelineExample station records from the NOAA fixture (AA1, normalized).
+      stationObservation: { hourEnd: "2025-01-31T11:00:00-08:00", precipitationMm: 0.8, trace: false, conditionCode: "9", qualityCode: "5", sourceTimestampUtc: "2025-01-31T18:56:00Z", sourceField: "AA1" },
+      stationDryChecks: [
+        { hourEnd: "2025-01-24T09:00:00-08:00", precipitationMm: 0.0, trace: false, conditionCode: "9", qualityCode: "5", sourceTimestampUtc: "2025-01-24T16:56:00Z", sourceField: "AA1" },
+        { hourEnd: "2025-01-24T10:00:00-08:00", precipitationMm: 0.0, trace: false, conditionCode: "9", qualityCode: "5", sourceTimestampUtc: "2025-01-24T17:56:00Z", sourceField: "AA1" },
+        { hourEnd: "2025-01-24T11:00:00-08:00", precipitationMm: 0.0, trace: false, conditionCode: "9", qualityCode: "5", sourceTimestampUtc: "2025-01-24T18:56:00Z", sourceField: "AA1" },
       ],
     },
   },
