@@ -282,7 +282,9 @@ const rainRowResult = nodeTools("altitude-weather").find(e => e.name === "GET /a
 const rainRow = JSON.parse(rainRowResult.result.split("\n").filter(l => !l.startsWith("//")).join("\n"))[0];
 deq(plain(rainRow), { aggregationPeriodFrom: "2025-01-31T10:00:00", corridorDirection: 1, cardinalDirection: "NE", corridorLength: 0.35,
   observedCount: 54, travelSpeedAvg: 56.89, travelTimeAvg: 22.15, travelTimePercentiles: [{ percentile: 85, value: 24.61 }] });
-deq(nodeTools("altitude-weather").map(e => e.server), ["altitude-api", "altitude-api", "altitude-api", "web"]);
+// Weather first (which hours were wet), then the traffic request whose row is that wet hour.
+deq(nodeTools("altitude-weather").map(e => e.server), ["web", "altitude-api", "altitude-api", "altitude-api"]);
+assert(!/\bYes\b/.test(events("altitude-weather-result")[0].text.split("\n")[0]), "Payoff states the association, not a causal yes");
 assert.strictEqual(noaaTool.name, "GET /access/services/data/v1");
 assert(noaaTool.result.includes("host www.ncei.noaa.gov"));
 deq(JSON.parse(JSON.stringify(noaaTool.args)), { dataset: "global-hourly", stations: "72494023234", startDate: "2025-01-06", endDate: "2025-02-17", format: "json" });
@@ -293,7 +295,7 @@ assert.strictEqual(timeline.guard, X.guard);
 ["0.8 mm on Jan. 31", "56.89 mph", "22.15 s", "54 passes", "0.0 mm on Jan. 24", "61.59 mph", "20.46 s", "44 passes"].forEach(s => assert(timeline.summary.includes(s), s));
 ["one example pair", "not the 21-pair average", "HH:56 UTC", "DST behavior is unverified", "8.6 miles"].forEach(s => assert((timeline.note + timeline.title).includes(s), s));
 const result = events("altitude-weather-result");
-assert(result[0].text.startsWith("**Yes—rainy hours ran noticeably slower on this stretch.**"));
+assert(result[0].text.startsWith("**Rainy hours ran noticeably slower on this stretch.**"));
 ["21 matched hour pairs", "6 wet dates", "4 precipitation clusters", "10.94 mph slower", "8.89 seconds longer", "12.62 seconds"].forEach(s => assert(result[0].text.includes(s), s));
 const wetDot = result.find(e => e.type === "dotplot");
 deq(Array.from(wetDot.items, i => Array.from(i.values)), [[22.13, 31.02], [26.06, 38.68]]);

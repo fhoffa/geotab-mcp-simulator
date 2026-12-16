@@ -7247,12 +7247,12 @@ window.ALTITUDE_CONVERSATIONS = {
       events: [
         { type: "assistant", text: "To check rain against traffic on this same " + Ad.lengthMiles + "-mile stretch of " + Ad.road + ", we combine two sources. Geotab Altitude supplies dated hourly traffic for **every day of the week** (weekdays and weekends, " + adRange + "; " + AdN.eligibleTrafficHours + " daytime hours with at least " + AdN.minPasses + " sampled passes). **NOAA weather observations at " + AdN.stationName + "**, about **" + AdN.distanceMiles + " miles south**, tell us which of those hours were wet.\n\nEach hour where SFO recorded at least **" + AdN.thresholdMm + " mm** of precipitation is paired with the nearest dry **same-weekday, same-hour** within " + AdN.maxDaysApart + " days—requiring **0.0 mm (not trace)** for that hour and the two hours before it, with " + adShortDate(adExcluded.date) + " (" + adExcluded.name + ") excluded as a dry control. Matching like with like keeps the morning rush from passing for a rain effect." },
       ].concat(
-        altitudeJob("/api/v2/traffic/speed-trend", altitudeRainTrendRequest, "speed-trend-all-days", [altitudeRainTrendRow], "Prerecorded example · the wet example hour as a dated row (selected fields)"),
         [{ type: "tool", server: "web", name: "GET /access/services/data/v1",
           args: { dataset: "global-hourly", stations: AdN.station, startDate: Ad.dateFrom, endDate: AdN.fetchEnd, format: "json" },
           summary: "Prerecorded NOAA/SFO excerpt · Jan. 24 vs. Jan. 31, " + AdX.interval + " PST",
-          result: "// NOAA NCEI Data Access service (host www.ncei.noaa.gov). Selected, normalized fields only (FM-15 one-hour AA1 accumulations, quality codes 1/5, condition 3 excluded).\n// Padded through " + AdN.fetchEnd + " UTC so the final Pacific hours aren't cut off. The full station series is never loaded here.\n" + JSON.stringify(altitudeNoaaExcerpt, null, 2) },
-        { type: "timeline",
+          result: "// NOAA NCEI Data Access service (host www.ncei.noaa.gov). Selected, normalized fields only (FM-15 one-hour AA1 accumulations, quality codes 1/5, condition 3 excluded).\n// Padded through " + AdN.fetchEnd + " UTC so the final Pacific hours aren't cut off. The full station series is never loaded here.\n" + JSON.stringify(altitudeNoaaExcerpt, null, 2) }],
+        altitudeJob("/api/v2/traffic/speed-trend", altitudeRainTrendRequest, "speed-trend-all-days", [altitudeRainTrendRow], "Prerecorded example · the wet example hour as a dated row (selected fields)"),
+        [{ type: "timeline",
           title: "Same Friday hour, one week apart (one example pair)",
           ariaLabel: "One example pair. Both rows compare " + AdX.interval + " on Fridays: SFO recorded " + adMm(AdX.wet.mm) + " on " + AdX.wet.date + " and " + adMm(AdX.dry.mm) + " on " + AdX.dry.date + ". The earlier dry boxes are checks, not compared traffic hours.",
           summary: "Both rows compare " + AdX.interval + " PST on Fridays. SFO recorded " + adMm(AdX.wet.mm) + " on Jan. 31 (" + adF(AdX.wet.speed) + " mph, " + adF(AdX.wet.crossing) + " s, " + AdX.wet.passes + " passes) vs. " + adMm(AdX.dry.mm) + " on Jan. 24 (" + adF(AdX.dry.speed) + " mph, " + adF(AdX.dry.crossing) + " s, " + AdX.dry.passes + " passes). The two earlier Jan. 24 boxes only confirm the dry day wasn't just drying out.",
@@ -7266,7 +7266,7 @@ window.ALTITUDE_CONVERSATIONS = {
     "altitude-weather-result": {
       id: "altitude-weather-result", title: AdN.pairs + " matched pairs: slower when SFO recorded precipitation",
       events: [
-        { type: "assistant", text: "**Yes—rainy hours ran noticeably slower on this stretch.**\n\nAcross **" + AdN.pairs + " matched hour pairs** (spanning **" + AdN.wetDates + " wet dates** and **" + AdN.clusters + " precipitation clusters**, including heavier February storm hours), northeastbound " + Ad.road + " averaged **" + adF(Math.abs(AdN.diff.speed)) + " mph slower** and took **" + adF(AdN.diff.crossing) + " seconds longer** to cross when SFO recorded ≥ " + AdN.thresholdMm + " mm of precipitation. The slower-end crossing time (avg. hourly p85) stretched by **" + adF(AdN.diff.p85) + " seconds**—nearly 50% longer." },
+        { type: "assistant", text: "**Rainy hours ran noticeably slower on this stretch.**\n\nAcross **" + AdN.pairs + " matched hour pairs** (spanning **" + AdN.wetDates + " wet dates** and **" + AdN.clusters + " precipitation clusters**, including heavier February storm hours), northeastbound " + Ad.road + " averaged **" + adF(Math.abs(AdN.diff.speed)) + " mph slower** and took **" + adF(AdN.diff.crossing) + " seconds longer** to cross when SFO recorded ≥ " + AdN.thresholdMm + " mm of precipitation. The slower-end crossing time (avg. hourly p85) stretched by **" + adF(AdN.diff.p85) + " seconds**—nearly 50% longer." },
         { type: "dotplot", title: Ad.road + " crossing time · " + AdN.pairs + " matched pairs (seconds)",
           ariaLabel: "Crossing time in seconds across " + AdN.pairs + " matched pairs. Mean crossing time: comparable dry " + adF(AdN.dry.crossing) + ", precipitation at SFO " + adF(AdN.wet.crossing) + ". Average hourly p85 crossing: comparable dry " + adF(AdN.dry.p85) + ", precipitation at SFO " + adF(AdN.wet.p85) + ".",
           series: [{ label: "Comparable dry", color: Ad.colors.base }, { label: "Precipitation at SFO (≥" + AdN.thresholdMm + " mm)", color: Ad.colors.highlight }],
@@ -7285,7 +7285,7 @@ window.ALTITUDE_CONVERSATIONS = {
         { type: "assistant", text: "Keep the scope clear: **" + AdN.pairs + " pairs across " + AdN.wetDates + " wet dates** show a clear winter association, not proof that rain alone caused every slowdown—and airport measurements " + AdN.distanceMiles + " miles away can differ from the exact freeway pavement." },
       ],
       choices: [
-        { label: "Is rain the whole story? Check the daily rush", next: "altitude-hours" },
+        { label: "What else slows this stretch? See the daily rush", next: "altitude-hours" },
         { label: "What should I keep in mind before acting on this?", next: "altitude-limits" },
       ],
     },

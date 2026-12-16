@@ -2846,7 +2846,7 @@ window.ALTITUDE_ES_TEXT = function (dec) {
     wetLabel: "Precipitación en SFO (" + mm(X.wet.mm) + ")",
     dryLabel: "Control seco emparejado (" + mm(X.dry.mm) + ")",
     timelineNote: "Este único par muestra precipitación ligera (" + mm(X.wet.mm) + ") para ilustrar cómo funciona el emparejamiento; no es el promedio de " + N.pairs + " pares. Los reportes de SFO llegan a las HH:56 UTC, se convierten a la hora del Pacífico en invierno y se alinean con el final de la hora. La estación está a ~" + num(N.distanceMiles) + " millas de la " + Ad.road + "; la alineación en PST invernal tiene respaldo empírico, mientras que el comportamiento con horario de verano (DST) no está verificado.",
-    result: "**Sí: las horas con lluvia fueron notablemente más lentas en este tramo.**\n\nEn **" + N.pairs + " pares de horas emparejadas** (que abarcan **" + N.wetDates + " fechas con lluvia** y **" + N.clusters + " episodios de precipitación**, incluidas horas de tormenta más intensas en febrero), la " + Ad.road + " en dirección noreste promedió **" + f2(Math.abs(N.diff.speed)) + " mph menos** y tardó **" + f2(N.diff.crossing) + " segundos más** en cruzarse cuando SFO registró ≥ " + mm(N.thresholdMm) + " de precipitación. El tiempo de cruce del extremo lento (p85 horario promedio) se alargó **" + f2(N.diff.p85) + " segundos**, casi un 50 % más.",
+    result: "**Las horas con lluvia fueron notablemente más lentas en este tramo.**\n\nEn **" + N.pairs + " pares de horas emparejadas** (que abarcan **" + N.wetDates + " fechas con lluvia** y **" + N.clusters + " episodios de precipitación**, incluidas horas de tormenta más intensas en febrero), la " + Ad.road + " en dirección noreste promedió **" + f2(Math.abs(N.diff.speed)) + " mph menos** y tardó **" + f2(N.diff.crossing) + " segundos más** en cruzarse cuando SFO registró ≥ " + mm(N.thresholdMm) + " de precipitación. El tiempo de cruce del extremo lento (p85 horario promedio) se alargó **" + f2(N.diff.p85) + " segundos**, casi un 50 % más.",
     resultTitle: "Tiempo de cruce en la " + Ad.road + " · " + N.pairs + " pares emparejados (segundos)",
     resultAria: "Tiempo de cruce en segundos en " + N.pairs + " pares emparejados. Tiempo medio de cruce: seco comparable " + f2(N.dry.crossing) + ", precipitación en SFO " + f2(N.wet.crossing) + ". Cruce p85 horario promedio: seco comparable " + f2(N.dry.p85) + ", precipitación en SFO " + f2(N.wet.p85) + ".",
     resultSeries: ["Seco comparable", "Precipitación en SFO (≥" + mm(N.thresholdMm) + ")"],
@@ -2964,13 +2964,13 @@ window.SIM_I18N["es-419"].altitude.nodes = {
     ],
   },
   "altitude-weather": {
-    h: "edf3fd02",
+    h: "7c442e08",
     events: [
       /*0 assistant*/ { text: altitudeEsT.weather },
-      /*1 tool*/ { summary: "Ejemplo grabado · trabajo aceptado" },
-      /*2 tool*/ { summary: "Ejemplo grabado · el sondeo llega a DONE" },
-      /*3 tool*/ { summary: "Ejemplo grabado · la hora húmeda de ejemplo como fila con fecha (campos seleccionados)" },
-      /*4 tool*/ { summary: "Extracto grabado de NOAA/SFO · 24 de enero frente a 31 de enero, " + altitudeEsAd.noaa.example.interval + " PST" },
+      /*1 tool*/ { summary: "Extracto grabado de NOAA/SFO · 24 de enero frente a 31 de enero, " + altitudeEsAd.noaa.example.interval + " PST" },
+      /*2 tool*/ { summary: "Ejemplo grabado · trabajo aceptado" },
+      /*3 tool*/ { summary: "Ejemplo grabado · el sondeo llega a DONE" },
+      /*4 tool*/ { summary: "Ejemplo grabado · la hora húmeda de ejemplo como fila con fecha (campos seleccionados)" },
       /*5 timeline*/ { title: "La misma hora del viernes, con una semana de diferencia (un par de ejemplo)",
         ariaLabel: altitudeEsT.timelineAria,
         summary: altitudeEsT.timelineSummary,
@@ -2981,7 +2981,7 @@ window.SIM_I18N["es-419"].altitude.nodes = {
     choices: [{ label: "Comparar los " + altitudeEsAd.noaa.pairs + " pares emparejados" }],
   },
   "altitude-weather-result": {
-    h: "dabb2d59",
+    h: "306a3e3a",
     events: [
       /*0 assistant*/ { text: altitudeEsT.result },
       /*1 dotplot*/ { title: altitudeEsT.resultTitle,
@@ -2996,7 +2996,7 @@ window.SIM_I18N["es-419"].altitude.nodes = {
       /*3 assistant*/ { text: altitudeEsT.scope },
     ],
     choices: [
-      { label: "¿La lluvia lo explica todo? Revisa la hora pico diaria" },
+      { label: "¿Qué más frena este tramo? Mira la hora pico diaria" },
       { label: "¿Qué debo tener en cuenta antes de actuar?" },
     ],
   },

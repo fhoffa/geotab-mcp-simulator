@@ -1275,7 +1275,7 @@ window.SIM_I18N["es-ES"].altitude.nodes = {
     ],
   },
   "altitude-weather": {
-    h: "edf3fd02",
+    h: "7c442e08",
     events: [
       { text: altitudeEsEsT.weather },
       null, null, null, null,
@@ -1284,7 +1284,7 @@ window.SIM_I18N["es-ES"].altitude.nodes = {
     ],
   },
   "altitude-weather-result": {
-    h: "dabb2d59",
+    h: "306a3e3a",
     events: [
       { text: altitudeEsEsT.result },
       { ariaLabel: altitudeEsEsT.resultAria, series: altitudeEsEsT.resultSeries },
