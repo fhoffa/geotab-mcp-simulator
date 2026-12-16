@@ -7064,7 +7064,7 @@ var adFastest = Ad.hourlyBins.reduce(function (best, b) { return b.speed > best.
 var adPmBump = Ad.hourlyBins.filter(function (b) { return b.hour === "16:00–17:00"; })[0];
 var adExcluded = Ad.excludedDates[0];
 function adShortDate(iso, opts) {
-  return new Date(iso + "T12:00:00").toLocaleDateString("en-US", Object.assign({ month: "short", day: "numeric", timeZone: "UTC" }, opts || {})).replace(/^(Jan|Feb|Dec|Nov|Oct|Sep|Aug)\b/, "$1.");
+  return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", Object.assign({ month: "short", day: "numeric", timeZone: "UTC" }, opts || {})).replace(/^(Jan|Feb|Dec|Nov|Oct|Sep|Aug)\b/, "$1.");
 }
 var adRange = adShortDate(Ad.dateFrom) + "–" + adShortDate(Ad.dateTo, { year: "numeric" });   // Jan. 6–Feb. 16, 2025
 var adExampleDay = new Date(AdRow.aggregationPeriodFrom.slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });

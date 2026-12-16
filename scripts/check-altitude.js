@@ -365,4 +365,14 @@ assert(/^altitude\(\?:-\|\$\)/.test((read("index.html").match(/\/\^(altitude\(\?
 assert(!/map-canvas-altitude-speed-map/.test(read("styles.css")), "Retired speed-map CSS removed");
 assert(/\.altitude-dot \{[^}]*min-width: 40px;[^}]*width: auto;[^}]*padding: 0 6px;/.test(read("styles.css")), "Dot pills fit 5-character decimals");
 
+// Dates must not depend on the visitor's time zone (UTC+14 and UTC−12 shift naive parses by a day).
+["Pacific/Kiritimati", "Etc/GMT+12"].forEach(tz => {
+  const probe = "const vm=require('vm'),fs=require('fs'),p=require('path');const c=vm.createContext({window:{}});" +
+    "['data/sample-data.js','data/conversations.js'].forEach(f=>vm.runInContext(fs.readFileSync(p.join(" + JSON.stringify(root) + ",f),'utf8'),c));" +
+    "const n=c.window.ALTITUDE_CONVERSATIONS.nodes;process.stdout.write(JSON.stringify([n.altitude.events[0].text,n['altitude-hours'].events[4].title]));";
+  const [intro, title] = JSON.parse(require("child_process").execFileSync(process.execPath, ["-e", probe], { env: Object.assign({}, process.env, { TZ: tz }) }).toString());
+  assert(intro.includes("Jan. 6–Feb. 16, 2025"), tz + " shifts the date range: " + intro);
+  assert.strictEqual(title, "Friday, Jan. 31, 2025 · 08:00–09:00 PST", tz + " shifts the hour-card date");
+});
+
 console.log("[check-altitude] fixture parity, crossing-time math, privacy allowlist, locale caveats and graph isolation passed.");
