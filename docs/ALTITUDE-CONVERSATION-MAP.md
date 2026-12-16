@@ -10,34 +10,32 @@ Every number lives in `SAMPLE_DATA.altitude` (`data/sample-data.js`) and is copi
 
 | Fixture | SHA-256 | Used by |
 |---|---|---|
-| `weekday-replay.public-candidate.json` | `fee8a68a33152e95536e2631cfd498d431f9584cac1131056362d5b71068c204` | default story |
-| `matched-replay.noaa.public-candidate.json` | `9ab1b385f7182b02abac117373e9507bf03bd05ccd49489649d6aad7f02dc38e` | optional weather branch |
+| `weekday-replay.public-candidate.json` | `fee8a68a33152e95536e2631cfd498d431f9584cac1131056362d5b71068c204` | rush-hour follow-up |
+| `matched-replay.noaa.public-candidate.json` | `9ab1b385f7182b02abac117373e9507bf03bd05ccd49489649d6aad7f02dc38e` | headline rain story |
 
 - **Road:** a 0.35-mile northeastbound (inbound) stretch of I-280 (John F Foran Freeway) near Ocean Avenue, San Francisco. The map pin is a schematic locator at `37.727, -122.447`, not surveyed geometry.
-- **Default weekday story:** dated hourly rows, Mon–Fri, Jan. 6–Feb. 16, 2025, excluding Jan. 20 (Martin Luther King Jr. Day) → 29 weekdays × 12 daytime hours (07:00–18:00 starts, winter Pacific) = 348 rows, 29/29 usable rows per hour. Each hour's metrics are averaged with equal weight per dated row.
-- **Optional weather branch:** all 7 days of the week (`daysOfWeek: []`), 414 daytime hours with ≥ 20 sampled passes, matched to [NOAA NCEI Global Hourly / ISD](https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database) observations at SFO (station 724940-23234, ~8.6 miles south). An hour with ≥ 0.5 mm is paired with the nearest dry same-weekday, same-hour within 14 days, requiring 0.0 mm (not trace) for that hour and the two before it; Jan. 20 is excluded as a dry control → 21 pairs across 6 wet dates and 4 clusters. Station reports at HH:56 UTC are aligned to the Pacific hour end; winter PST alignment is supported by a ±1 hour sensitivity check, DST behavior is unverified.
+- **Rush-hour follow-up (weekdays):** dated hourly rows, Mon–Fri, Jan. 6–Feb. 16, 2025, excluding Jan. 20 (Martin Luther King Jr. Day) → 29 weekdays × 12 daytime hours (07:00–18:00 starts, winter Pacific) = 348 rows, 29/29 usable rows per hour. Each hour's metrics are averaged with equal weight per dated row.
+- **Headline rain story:** the Altitude request is the fixture's display request (`daysOfWeek: []`, 07:00–18:59, p85 only), across all 7 days of the week, 414 daytime hours with ≥ 20 sampled passes, matched to [NOAA NCEI Global Hourly / ISD](https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database) observations at SFO (station 724940-23234, ~8.6 miles south). An hour with ≥ 0.5 mm is paired with the nearest dry same-weekday, same-hour within 14 days, requiring 0.0 mm (not trace) for that hour and the two before it; Jan. 20 is excluded as a dry control → 21 pairs across 6 wet dates and 4 clusters. Station reports at HH:56 UTC are aligned to the Pacific hour end; winter PST alignment is supported by a ±1 hour sensitivity check, DST behavior is unverified.
 - **Allowed in the repo/UI:** the public road name and schematic locator, reviewed aggregate counts/means/average hourly p50 and p85, sanitized single-row excerpts (`2025-01-31T08:00:00`), the `<example-segment-id>` placeholder, the 21-pair NOAA aggregates and the Jan. 24/31 example pair.
 - **Never in the repo/UI/screenshots:** real segment or encoded zone IDs, `isPurchased`, posted speed limits, `travelSpeedPctOverSpeedLimit`, returned road geometry, account/customer/vehicle/person identifiers, credentials, job IDs, operational URLs, pagination tokens, raw captures, the private matching input or the full NOAA station series. `scripts/check-altitude.js` enforces this allowlist.
 
 ## What it teaches
 
-The page opens with an off-the-chat welcome card (an `intro` event: what the walkthrough covers, a prerecorded disclosure, and an invitation), with the first question waiting as the only chip. The surprise then arrives in three clicks: pin the road → peek at one deceiving Friday morning → reveal that **8–9 a.m. is the slowest hour (39.68 mph, 40.81 s) while 9–10 a.m. has the most sampled passes (+39%) and runs 16 mph faster.** The reader then chooses whether to see all 12 hours, branch into the NOAA/SFO precipitation check, or jump straight to limitations.
+The page opens with an off-the-chat welcome card (an `intro` event) asking **"Does rain slow down a San Francisco freeway?"**, with a prerecorded disclosure and an invitation; the first question waits as the only chip. The answer arrives in three clicks: pin the road → find the rainy hours at SFO and match each to a dry same-weekday, same-hour (one Jan. 24 vs. Jan. 31 example on a timeline) → reveal that **across 21 matched pairs, rainy hours ran 10.94 mph slower and took 8.89 s longer to cross (p85 +12.62 s).** The reader then asks whether rain is the whole story—which leads to the weekday rush-hour follow-up (one deceiving Friday morning, then **8–9 a.m. slowest at 39.68 mph while 9–10 a.m. has 39% more sampled passes**)—or jumps straight to limitations.
 
 - Plain English in chat bubbles; API mechanics (`segmentsDirectional`, `aggregationPeriodFrom`, `AA1`, `FM-15`) stay inside expandable tool cards.
 - Every visual carries one unit — passes and seconds are never on the same axis.
 - Required guardrails stay visible in EN, es-419 and es-ES: sampled passes ≠ total traffic; average hourly p85 ≠ pooled percentile; schematic locator; SFO is an ~8.6 mi station proxy; descriptive, not causal; winter PST / unverified DST; Altitude + NOAA + OpenStreetMap attribution.
 - Multi-day averages obey Jensen's inequality: mean crossing time ≥ length ÷ mean speed × 3600 (e.g. 40.81 s vs. 31.75 s at 8 a.m.). Only single dated rows satisfy `d / v × 3600 ≈ t`.
-- The default path is weather-free: `altitude → altitude-locate → altitude-hours → altitude-contrast → altitude-profile → altitude-limits → altitude-next`. `altitude-weather` and `altitude-weather-result` are optional.
+- Rain leads: `altitude → altitude-locate → altitude-weather → altitude-weather-result`. The rush-hour follow-up (`altitude-hours → altitude-contrast → altitude-profile`) is weather-free, and matching same weekday + same hour keeps the commute from passing for a rain effect.
 
 ```mermaid
 flowchart TD
-  A[altitude] --> L[altitude-locate] --> H[altitude-hours] --> C[altitude-contrast ★]
-  C --> P[altitude-profile]
-  C --> W[altitude-weather]
-  C --> X[altitude-limits]
-  P --> W
+  A[altitude] --> L[altitude-locate] --> W[altitude-weather] --> R[altitude-weather-result ★]
+  R --> H[altitude-hours] --> C[altitude-contrast] --> P[altitude-profile]
+  R --> X[altitude-limits]
+  C --> X
   P --> X
-  W --> R[altitude-weather-result] --> X
   X --> N[altitude-next]
 ```
 
@@ -88,11 +86,11 @@ Run `node scripts/check-graph.js` to validate **both** graphs, locales and the A
 | id | title | database | leads to |
 |---|---|---|---|
 | `altitude` | A real Altitude walkthrough, not MCP | — | `altitude-locate` |
-| `altitude-locate` | Pin one short stretch and one direction | — | `altitude-hours` |
+| `altitude-locate` | Pin one short stretch and one direction | — | `altitude-weather` |
 | `altitude-hours` | Why one morning can fool you | — | `altitude-contrast` |
-| `altitude-contrast` | Slowest hour ≠ most sampled passes | — | `altitude-profile`, `altitude-weather`, `altitude-limits` |
-| `altitude-profile` | The full 12-hour weekday pattern | — | `altitude-weather`, `altitude-limits` |
-| `altitude-weather` | Matching traffic to airport precipitation | — | `altitude-weather-result` |
-| `altitude-weather-result` | 21 matched pairs: slower when SFO recorded precipitation | — | `altitude-limits` |
+| `altitude-contrast` | Slowest hour ≠ most sampled passes | — | `altitude-profile`, `altitude-limits` |
+| `altitude-profile` | The full 12-hour weekday pattern | — | `altitude-limits` |
+| `altitude-weather` | Matching rainy hours to dry ones | — | `altitude-weather-result` |
+| `altitude-weather-result` | 21 matched pairs: slower when SFO recorded precipitation | — | `altitude-hours`, `altitude-limits` |
 | `altitude-limits` | What this does—and does not—prove | — | `altitude-next` |
 | `altitude-next` | Try it on another road or direction | — | restart |

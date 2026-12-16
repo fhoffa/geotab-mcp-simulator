@@ -1239,20 +1239,20 @@ window.SIM_I18N["es-ES"].altitude.ui = {
 var altitudeEsEsT = window.ALTITUDE_ES_TEXT(",");
 window.SIM_I18N["es-ES"].altitude.nodes = {
   "altitude": {
-    h: "fcf9418f",
+    h: "34546bea",
     events: [
       { body: altitudeEsEsT.introBody },
     ],
   },
   "altitude-locate": {
-    h: "f5870639",
+    h: "efe78e9f",
     events: [
       { text: altitudeEsEsT.locate },
       { summary: altitudeEsEsT.mapSummary },
     ],
   },
   "altitude-hours": {
-    h: "f7a9e25d",
+    h: "2f0449f9",
     events: [
       null, null, null, null,
       { fields: altitudeEsEsT.hourFields },
@@ -1260,7 +1260,7 @@ window.SIM_I18N["es-ES"].altitude.nodes = {
     ],
   },
   "altitude-contrast": {
-    h: "db7623ff",
+    h: "4ee5310c",
     events: [
       { text: altitudeEsEsT.contrast },
       { ariaLabel: altitudeEsEsT.contrastAria },
@@ -1268,23 +1268,23 @@ window.SIM_I18N["es-ES"].altitude.nodes = {
     ],
   },
   "altitude-profile": {
-    h: "d8822ed7",
+    h: "927df0d5",
     events: [
       { text: altitudeEsEsT.profile },
       { note: altitudeEsEsT.profileCrossNote },
     ],
   },
   "altitude-weather": {
-    h: "c106e257",
+    h: "edf3fd02",
     events: [
       { text: altitudeEsEsT.weather },
-      null,
+      null, null, null, null,
       { ariaLabel: altitudeEsEsT.timelineAria, summary: altitudeEsEsT.timelineSummary,
         wetLabel: altitudeEsEsT.wetLabel, dryLabel: altitudeEsEsT.dryLabel, note: altitudeEsEsT.timelineNote },
     ],
   },
   "altitude-weather-result": {
-    h: "be1cfb4e",
+    h: "dabb2d59",
     events: [
       { text: altitudeEsEsT.result },
       { ariaLabel: altitudeEsEsT.resultAria, series: altitudeEsEsT.resultSeries },
@@ -1293,7 +1293,7 @@ window.SIM_I18N["es-ES"].altitude.nodes = {
     ],
   },
   "altitude-limits": {
-    h: "67dc8184",
+    h: "1864a0ef",
     events: [
       null,
       // Fields replace es-419's whole array: keep its labels, swap in the comma decimals.

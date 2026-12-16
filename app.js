@@ -80,7 +80,7 @@
     "empty.kicker": "Prerecorded Altitude walkthrough",
     "empty.title": "Explore an aggregate traffic question.",
     "empty.body": "Choose prompts to replay historical aggregate results using documented API requests.",
-    "footer.note": "<strong>Prerecorded API walkthrough.</strong> Historical aggregate traffic data: Geotab Altitude. Optional station observations: NOAA NCEI Global Hourly / ISD (no endorsement implied). Basemap © OpenStreetMap contributors (ODbL). No live API connection or credentials. This separate API lesson is not an MCP connector.",
+    "footer.note": "<strong>Prerecorded API walkthrough.</strong> Historical aggregate traffic data: Geotab Altitude. Station observations: NOAA NCEI Global Hourly / ISD (no endorsement implied). Basemap © OpenStreetMap contributors (ODbL). No live API connection or credentials. This separate API lesson is not an MCP connector.",
     "tool.calling": "Showing {name}…",
     "tool.aria": "Recorded API step {name} — show example request and response",
     "tool.hint": "These are <strong>recorded API examples</strong>, not live calls. Expand a card to inspect the documented request shape and selected response fields. Real jobs require authorized API access, polling and pagination.",

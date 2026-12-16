@@ -7041,7 +7041,7 @@ window.CONVERSATIONS = {
 
 /* Unlisted, separate API lesson. Never attach these nodes to the MCP graph.
  * A prerecorded walkthrough of historical Geotab Altitude aggregates for one
- * public freeway stretch, plus an optional NOAA/SFO precipitation branch.
+ * public freeway stretch, led by a NOAA/SFO precipitation comparison.
  * Every number comes from SAMPLE_DATA.altitude (reviewed fixtures); REST
  * shapes follow the public Altitude v2 guide; no SDK implementation copied.
  */
@@ -7117,6 +7117,19 @@ var altitudeSpeedTrendRow = {
   observedCount: AdRow.observedCount, travelSpeedAvg: AdRow.travelSpeedAvg, travelTimeAvg: AdRow.travelTimeAvg,
   travelTimePercentiles: [{ percentile: 50, value: AdRow.p50 }, { percentile: 85, value: AdRow.p85 }],
 };
+var altitudeRainTrendRequest = {
+  aggregationUnit: "hour", dateFrom: Ad.dateFrom, dateTo: Ad.dateTo,
+  timeFrom: "07:00:00", timeTo: "18:59:59.999", daysOfWeek: [],
+  isDirectional: true, isMetric: false, percentiles: [85],
+  segmentsDirectional: [{ segmentId: Ad.exampleSegmentId, direction: Ad.direction }],
+};
+// The wet example hour (Fri Jan. 31, 10:00) as one dated row of that result.
+var altitudeRainTrendRow = {
+  aggregationPeriodFrom: AdX.wet.date + "T10:00:00", corridorDirection: AdRow.corridorDirection,
+  cardinalDirection: AdRow.cardinalDirection, corridorLength: AdRow.corridorLength,
+  observedCount: AdX.wet.passes, travelSpeedAvg: AdX.wet.speed, travelTimeAvg: AdX.wet.crossing,
+  travelTimePercentiles: [{ percentile: 85, value: AdX.wet.p85 }],
+};
 var altitudeNoaaExcerpt = {
   station: AdN.station, reportType: "FM-15",
   stationObservation: AdX.stationObservation,
@@ -7138,17 +7151,17 @@ window.ALTITUDE_CONVERSATIONS = {
       events: [
         { type: "intro",
           kicker: "Geotab Altitude · prerecorded API walkthrough",
-          title: "When is a freeway slowest—and is that when it's busiest?",
-          body: "Follow one question about a " + Ad.lengthMiles + "-mile northeastbound stretch of " + Ad.road + " in San Francisco, answered with six winter weeks of historical aggregate traffic data from the Geotab Altitude API (" + adRange + ").",
+          title: "Does rain slow down a San Francisco freeway?",
+          body: "Follow one question about a " + Ad.lengthMiles + "-mile northeastbound stretch of " + Ad.road + " in San Francisco. We pair six winter weeks of historical aggregate traffic data from the Geotab Altitude API (" + adRange + ") with hourly precipitation records from NOAA at San Francisco International Airport (SFO).",
           points: [
-            "**See the API at work.** Expandable cards show each request and the selected response fields behind every answer.",
-            "**Watch one morning mislead you.** A single Friday says 8 a.m. flows smoothly; " + Ad.weekdays + " weekdays grouped by hour tell a different story.",
-            "**Choose where to go next.** Check precipitation records from San Francisco's airport, see all 12 daytime hours, or jump to what the data can't prove.",
+            "**See two APIs at work.** Expandable cards show each Altitude and NOAA request, plus the selected response fields behind every answer.",
+            "**Compare fair pairs.** Each rainy hour is matched with a dry hour on the same weekday at the same time, so the morning rush can't pass for a rain effect.",
+            "**Then dig deeper.** See how much the daily commute slows this stretch on its own, and what the data can't prove.",
           ],
           note: "Prerecorded: no live API calls, connected accounts or credentials. This separate API lesson is not an MCP connector.",
           invite: "Ask the first question below to begin." },
       ],
-      choices: [{ label: "When is I-280 slowest—and busiest?", say: "When is this northeastbound stretch of I-280 slowest? Is that also when Altitude samples the most traffic?", next: "altitude-locate" }],
+      choices: [{ label: "Does rain slow down I-280?", say: "Does rain slow down this northeastbound stretch of I-280? Compare rainy hours with dry ones.", next: "altitude-locate" }],
     },
     "altitude-locate": {
       id: "altitude-locate", title: "Pin one short stretch and one direction",
@@ -7164,13 +7177,13 @@ window.ALTITUDE_CONVERSATIONS = {
       ].concat(
         altitudeJob("/api/v2/zones/segments", altitudeSegmentRequest, "segments", altitudeSegmentResult, "Prerecorded example · segment lookup (selected fields)",
           "// Result reports map snapshot " + Ad.mapSnapshot + ". Real segment/zone IDs, isPurchased and geometry are omitted."),
-        [{ type: "assistant", text: "Altitude resolves the location to a directional road segment. Requesting direction +1 follows that segment's northeastbound orientation. Next, let's pull dated hourly speeds and crossing times across six winter weeks." }]
+        [{ type: "assistant", text: "Altitude resolves the location to a directional road segment. Requesting direction +1 follows that segment's northeastbound orientation. Next, let's find the hours when it rained and pull traffic for those same hours." }]
       ),
-      choices: [{ label: "Pull dated weekday hours", say: "Pull dated hourly speeds and crossing times for that stretch, weekdays only.", next: "altitude-hours" }],
+      choices: [{ label: "Find the rainy hours", say: "Find the hours when it rained at SFO and compare them with dry hours on this stretch.", next: "altitude-weather" }],
     },
     "altitude-hours": {
       id: "altitude-hours", title: "Why one morning can fool you",
-      events: [{ type: "assistant", text: "Instead of asking for a pre-averaged \"typical day,\" we request **dated hourly observations** for weekdays (Monday–Friday) from **" + adShortDate(Ad.dateFrom) + " to " + adShortDate(Ad.dateTo, { year: "numeric" }) + "**, excluding **" + adShortDate(adExcluded.date) + " (" + adExcluded.name + ")**—giving **" + Ad.weekdays + " weekdays** and **" + Ad.datedRows + " daytime hours** (7 a.m.–7 p.m. winter Pacific time)." }].concat(
+      events: [{ type: "assistant", text: "Rain isn't the only thing that slows this stretch—so does the morning commute. To see that everyday pattern on its own, we skip a pre-averaged \"typical day\" and request **dated hourly observations** for weekdays (Monday–Friday) from **" + adShortDate(Ad.dateFrom) + " to " + adShortDate(Ad.dateTo, { year: "numeric" }) + "**, excluding **" + adShortDate(adExcluded.date) + " (" + adExcluded.name + ")**—giving **" + Ad.weekdays + " weekdays** and **" + Ad.datedRows + " daytime hours** (7 a.m.–7 p.m. winter Pacific time)." }].concat(
         altitudeJob("/api/v2/traffic/speed-trend", altitudeSpeedTrendRequest, "speed-trend", [altitudeSpeedTrendRow], "Prerecorded example · one dated hourly row (selected fields)"),
         [{ type: "hour-card",
           kicker: "One dated weekday hour · selected fields",
@@ -7211,7 +7224,6 @@ window.ALTITUDE_CONVERSATIONS = {
       ],
       choices: [
         { label: "See all 12 daytime hours (7 a.m.–7 p.m.)", next: "altitude-profile" },
-        { label: "What happened during precipitation at SFO?", next: "altitude-weather" },
         { label: "What can—and can't—we conclude?", next: "altitude-limits" },
       ],
     },
@@ -7227,15 +7239,16 @@ window.ALTITUDE_CONVERSATIONS = {
           note: "Sampled passes ≠ total traffic or unique vehicles. Null rows are excluded, never treated as zero (all " + Ad.daytimeHours + " daytime weekday bins had " + Ad.weekdays + "/" + Ad.weekdays + " usable rows)." },
       ],
       choices: [
-        { label: "What happened during precipitation at SFO?", next: "altitude-weather" },
         { label: "What can—and can't—we conclude?", next: "altitude-limits" },
       ],
     },
     "altitude-weather": {
-      id: "altitude-weather", title: "Matching traffic to airport precipitation",
+      id: "altitude-weather", title: "Matching rainy hours to dry ones",
       events: [
-        { type: "assistant", text: "To explore whether wet weather lined up with slower crossings on this same " + Ad.lengthMiles + "-mile stretch of " + Ad.road + ", we pair Altitude's hourly traffic with a separate public source: **NOAA weather observations at " + AdN.stationName + "**, about **" + AdN.distanceMiles + " miles south**.\n\nThis optional check looks across **all winter days** (weekdays and weekends, " + adRange + "; " + AdN.eligibleTrafficHours + " daytime hours with at least " + AdN.minPasses + " sampled passes). Each hour where SFO recorded at least **" + AdN.thresholdMm + " mm** of precipitation is paired with the nearest dry **same-weekday, same-hour** within " + AdN.maxDaysApart + " days—requiring **0.0 mm (not trace)** for that hour and the two hours before it, with " + adShortDate(adExcluded.date) + " (" + adExcluded.name + ") excluded as a dry control." },
-        { type: "tool", server: "web", name: "GET /access/services/data/v1",
+        { type: "assistant", text: "To check rain against traffic on this same " + Ad.lengthMiles + "-mile stretch of " + Ad.road + ", we combine two sources. Geotab Altitude supplies dated hourly traffic for **every day of the week** (weekdays and weekends, " + adRange + "; " + AdN.eligibleTrafficHours + " daytime hours with at least " + AdN.minPasses + " sampled passes). **NOAA weather observations at " + AdN.stationName + "**, about **" + AdN.distanceMiles + " miles south**, tell us which of those hours were wet.\n\nEach hour where SFO recorded at least **" + AdN.thresholdMm + " mm** of precipitation is paired with the nearest dry **same-weekday, same-hour** within " + AdN.maxDaysApart + " days—requiring **0.0 mm (not trace)** for that hour and the two hours before it, with " + adShortDate(adExcluded.date) + " (" + adExcluded.name + ") excluded as a dry control. Matching like with like keeps the morning rush from passing for a rain effect." },
+      ].concat(
+        altitudeJob("/api/v2/traffic/speed-trend", altitudeRainTrendRequest, "speed-trend-all-days", [altitudeRainTrendRow], "Prerecorded example · the wet example hour as a dated row (selected fields)"),
+        [{ type: "tool", server: "web", name: "GET /access/services/data/v1",
           args: { dataset: "global-hourly", stations: AdN.station, startDate: Ad.dateFrom, endDate: AdN.fetchEnd, format: "json" },
           summary: "Prerecorded NOAA/SFO excerpt · Jan. 24 vs. Jan. 31, " + AdX.interval + " PST",
           result: "// NOAA NCEI Data Access service (host www.ncei.noaa.gov). Selected, normalized fields only (FM-15 one-hour AA1 accumulations, quality codes 1/5, condition 3 excluded).\n// Padded through " + AdN.fetchEnd + " UTC so the final Pacific hours aren't cut off. The full station series is never loaded here.\n" + JSON.stringify(altitudeNoaaExcerpt, null, 2) },
@@ -7246,14 +7259,14 @@ window.ALTITUDE_CONVERSATIONS = {
           wetDate: AdX.wet.date, dryDate: AdX.dry.date, wetMm: AdX.wet.mm, guard: AdX.guard, hourEnd: AdX.hourEnd,
           wetLabel: "Precipitation at SFO (" + adMm(AdX.wet.mm) + ")", dryLabel: "Matched dry control (" + adMm(AdX.dry.mm) + ")",
           matchedLabel: "Matched hour", guardLabel: "Earlier dry check", notUsedLabel: "Not compared", endsLabel: "ends",
-          note: "This single pair shows light precipitation (" + adMm(AdX.wet.mm) + ") to illustrate how matching works—not the " + AdN.pairs + "-pair average. SFO reports arrive at HH:56 UTC, converted to winter Pacific time and aligned to the hour end. Station is ~" + AdN.distanceMiles + " miles from " + Ad.road + "; winter PST alignment is empirically supported, while DST behavior is unverified." },
-      ],
+          note: "This single pair shows light precipitation (" + adMm(AdX.wet.mm) + ") to illustrate how matching works—not the " + AdN.pairs + "-pair average. SFO reports arrive at HH:56 UTC, converted to winter Pacific time and aligned to the hour end. Station is ~" + AdN.distanceMiles + " miles from " + Ad.road + "; winter PST alignment is empirically supported, while DST behavior is unverified." }]
+      ),
       choices: [{ label: "Compare all " + AdN.pairs + " matched pairs", next: "altitude-weather-result" }],
     },
     "altitude-weather-result": {
       id: "altitude-weather-result", title: AdN.pairs + " matched pairs: slower when SFO recorded precipitation",
       events: [
-        { type: "assistant", text: "Across **" + AdN.pairs + " matched hour pairs** (spanning **" + AdN.wetDates + " wet dates** and **" + AdN.clusters + " precipitation clusters**, including heavier February storm hours), northeastbound " + Ad.road + " averaged **" + adF(Math.abs(AdN.diff.speed)) + " mph slower** and took **" + adF(AdN.diff.crossing) + " seconds longer** to cross when SFO recorded ≥ " + AdN.thresholdMm + " mm of precipitation. The slower-end crossing time (avg. hourly p85) stretched by **" + adF(AdN.diff.p85) + " seconds**—nearly 50% longer." },
+        { type: "assistant", text: "**Yes—rainy hours ran noticeably slower on this stretch.**\n\nAcross **" + AdN.pairs + " matched hour pairs** (spanning **" + AdN.wetDates + " wet dates** and **" + AdN.clusters + " precipitation clusters**, including heavier February storm hours), northeastbound " + Ad.road + " averaged **" + adF(Math.abs(AdN.diff.speed)) + " mph slower** and took **" + adF(AdN.diff.crossing) + " seconds longer** to cross when SFO recorded ≥ " + AdN.thresholdMm + " mm of precipitation. The slower-end crossing time (avg. hourly p85) stretched by **" + adF(AdN.diff.p85) + " seconds**—nearly 50% longer." },
         { type: "dotplot", title: Ad.road + " crossing time · " + AdN.pairs + " matched pairs (seconds)",
           ariaLabel: "Crossing time in seconds across " + AdN.pairs + " matched pairs. Mean crossing time: comparable dry " + adF(AdN.dry.crossing) + ", precipitation at SFO " + adF(AdN.wet.crossing) + ". Average hourly p85 crossing: comparable dry " + adF(AdN.dry.p85) + ", precipitation at SFO " + adF(AdN.wet.p85) + ".",
           series: [{ label: "Comparable dry", color: Ad.colors.base }, { label: "Precipitation at SFO (≥" + AdN.thresholdMm + " mm)", color: Ad.colors.highlight }],
@@ -7271,7 +7284,10 @@ window.ALTITUDE_CONVERSATIONS = {
           note: "Descriptive only—does not prove precipitation caused the slowdown. SFO is ~" + AdN.distanceMiles + " miles away (a station proxy, not measured road conditions on " + Ad.road + "). Shifting clock alignment ±1 hr still shows slower speeds (" + AdN.sensitivity.map(function (x) { return adSigned(x.speed); }).join(" / ") + " mph). Station observations: NOAA NCEI Global Hourly / ISD (SFO " + AdN.stationLabel + "); filtered, aligned and matched for this replay. No NOAA endorsement implied." },
         { type: "assistant", text: "Keep the scope clear: **" + AdN.pairs + " pairs across " + AdN.wetDates + " wet dates** show a clear winter association, not proof that rain alone caused every slowdown—and airport measurements " + AdN.distanceMiles + " miles away can differ from the exact freeway pavement." },
       ],
-      choices: [{ label: "What should I keep in mind before acting on this?", next: "altitude-limits" }],
+      choices: [
+        { label: "Is rain the whole story? Check the daily rush", next: "altitude-hours" },
+        { label: "What should I keep in mind before acting on this?", next: "altitude-limits" },
+      ],
     },
     "altitude-limits": {
       id: "altitude-limits", title: "What this does—and does not—prove",
@@ -7280,11 +7296,11 @@ window.ALTITUDE_CONVERSATIONS = {
         { type: "hour-card", layout: "single", kicker: "Guardrails", title: "What this walkthrough establishes",
           ariaLabel: "Summary of what the walkthrough shows, does not prove and should verify next",
           fields: [
-            { label: "What it shows", value: "On this " + Ad.lengthMiles + "-mile northeastbound stretch of " + Ad.road + " (" + adRange + ", " + Ad.weekdays + " weekdays), 8–9 a.m. had the longest crossings (" + adF(adSlow.crossing) + " s; p85 " + adF(adSlow.p85) + " s) while 9–10 a.m. had the most sampled passes (" + adF(adBusy.passes) + ") and faster speeds (" + adF(adBusy.speed) + " mph). In the optional SFO check, " + AdN.pairs + " matched precipitation pairs averaged " + adF(Math.abs(AdN.diff.speed)) + " mph slower and " + adF(AdN.diff.crossing) + " s longer." },
+            { label: "What it shows", value: "On this " + Ad.lengthMiles + "-mile northeastbound stretch of " + Ad.road + " (" + adRange + "), " + AdN.pairs + " matched hour pairs averaged " + adF(Math.abs(AdN.diff.speed)) + " mph slower and " + adF(AdN.diff.crossing) + " s longer to cross when SFO recorded precipitation. Across " + Ad.weekdays + " weekdays, 8–9 a.m. had the longest crossings (" + adF(adSlow.crossing) + " s; p85 " + adF(adSlow.p85) + " s) while 9–10 a.m. had the most sampled passes (" + adF(adBusy.passes) + ") and faster speeds (" + adF(adBusy.speed) + " mph)." },
             { label: "What it does not prove", value: "Total road traffic or unique vehicles, opposite-direction or citywide patterns, causation by rain, pavement conditions on " + Ad.road + ", speeding-over-limit shares, or delivery/harsh-event safety outcomes." },
             { label: "What to verify next", value: "Official Altitude API timezone and daylight-saving (DST) behavior before spanning clock changes, exact directional geometry for any new segment, and closer weather observations when studying localized storms." },
           ],
-          note: "Historical aggregate traffic data: Geotab Altitude. Station observations (optional branch): NOAA NCEI Global Hourly / ISD (SFO, no endorsement implied). Basemap: © OpenStreetMap contributors (ODbL). Aggregate data never identifies individual drivers or linked journeys." },
+          note: "Historical aggregate traffic data: Geotab Altitude. Station observations: NOAA NCEI Global Hourly / ISD (SFO, no endorsement implied). Basemap: © OpenStreetMap contributors (ODbL). Aggregate data never identifies individual drivers or linked journeys." },
       ],
       choices: [{ label: "How can I try this on my own roads?", next: "altitude-next" }],
     },
