@@ -162,6 +162,10 @@ function renderEvent(ev) {
       return '<div class="assistant">\n' + md(ev.text) + "</div>\n";
     case "system":
       return '<div class="system">' + md(ev.text) + "</div>\n";
+    case "intro":
+      return '<section class="intro">\n<p>' + esc(ev.kicker || "") + "</p>\n<h2>" + esc(ev.title || "") + "</h2>\n" + md(ev.body || "") +
+        "<ul>\n" + (ev.points || []).map(function (p) { return "<li>" + md(p) + "</li>\n"; }).join("") + "</ul>\n" +
+        md(ev.note || "") + md(ev.invite || "") + "</section>\n";
     case "tool": {
       var h = '<details class="tool"' + (ev.write ? ' data-write="1"' : "") + ">\n<summary>" +
         (ev.write ? "Action" : "Tool call") + ": <code>" + esc(ev.server + "." + ev.name) + "</code>" +

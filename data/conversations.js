@@ -7134,8 +7134,19 @@ window.ALTITUDE_CONVERSATIONS = {
   nodes: {
     "altitude": {
       id: "altitude", title: "A real Altitude walkthrough, not MCP",
+      // Off-the-chat welcome: what the flow covers, then the first question as a chip.
       events: [
-        { type: "system", text: "Prerecorded Geotab Altitude API walkthrough using approved historical aggregate traffic data (" + adRange + "). No live API calls, connected accounts, or credentials are used. This separate API lesson is not an MCP connector." },
+        { type: "intro",
+          kicker: "Geotab Altitude · prerecorded API walkthrough",
+          title: "When is a freeway slowest—and is that when it's busiest?",
+          body: "Follow one question about a " + Ad.lengthMiles + "-mile northeastbound stretch of " + Ad.road + " in San Francisco, answered with six winter weeks of historical aggregate traffic data from the Geotab Altitude API (" + adRange + ").",
+          points: [
+            "**See the API at work.** Expandable cards show each request and the selected response fields behind every answer.",
+            "**Watch one morning mislead you.** A single Friday says 8 a.m. flows smoothly; " + Ad.weekdays + " weekdays grouped by hour tell a different story.",
+            "**Choose where to go next.** Check precipitation records from San Francisco's airport, see all 12 daytime hours, or jump to what the data can't prove.",
+          ],
+          note: "Prerecorded: no live API calls, connected accounts or credentials. This separate API lesson is not an MCP connector.",
+          invite: "Ask the first question below to begin." },
       ],
       choices: [{ label: "When is I-280 slowest—and busiest?", say: "When is this northeastbound stretch of I-280 slowest? Is that also when Altitude samples the most traffic?", next: "altitude-locate" }],
     },

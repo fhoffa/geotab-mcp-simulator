@@ -170,12 +170,20 @@ for (let i = 0; i < 3; i++) at = node(at).choices[0].next;
 assert.strictEqual(at, "altitude-contrast");
 const defaultPath = ["altitude", "altitude-locate", "altitude-hours", "altitude-contrast", "altitude-profile", "altitude-limits", "altitude-next"];
 defaultPath.forEach(id => assert(!events(id).some(e => e.server === "web"), id + " must not depend on NOAA"));
-assert(!/NOAA|SFO|precipitation/.test(JSON.stringify(defaultPath.slice(0, 3).map(events))), "Default opening is weather-free");
+// The welcome card may preview the optional branch; the story itself stays weather-free.
+assert(!/NOAA|SFO|precipitation/.test(JSON.stringify(defaultPath.slice(0, 3).map(events).map(evs => evs.filter(e => e.type !== "intro")))), "Default opening is weather-free");
 
 const intro = events("altitude");
+// The start is an off-the-chat welcome card, then the first question as a chip.
 assert.strictEqual(intro.length, 1);
-assert(intro[0].text.startsWith("Prerecorded Geotab Altitude API walkthrough"));
-["approved historical aggregate traffic data", "Jan. 6–Feb. 16, 2025", "No live API calls", "not an MCP connector"].forEach(s => assert(intro[0].text.includes(s), s));
+assert.strictEqual(intro[0].type, "intro", "Altitude opens with a welcome card, not a chat bubble");
+["kicker", "title", "body", "note", "invite"].forEach(k => assert(typeof intro[0][k] === "string" && intro[0][k], "intro." + k));
+assert.strictEqual(intro[0].points.length, 3);
+["historical aggregate traffic data", "Geotab Altitude API", "Jan. 6–Feb. 16, 2025", "0.35-mile", "I-280"].forEach(s => assert(intro[0].body.includes(s), s));
+["Prerecorded", "no live API calls", "not an MCP connector"].forEach(s => assert(intro[0].note.includes(s), s));
+assert(/first question/.test(intro[0].invite));
+assert.strictEqual(node("altitude").choices.length, 1, "The welcome invites exactly one first question");
+assert(!allEvents.some(e => e.type === "system"), "No system bubble at the start any more");
 
 // Locate: one pin, schematic, OSM attribution, segment lookup lifecycle.
 const map = events("altitude-locate").find(e => e.type === "map");
@@ -342,6 +350,8 @@ assert.strictEqual(eES["altitude-hours"][4].fields[3].value, "55,66 mph");
 assert.strictEqual(e419["altitude-hours"][4].fields[3].value, "55.66 mph");
 deq(eES["altitude-limits"][1].fields.map(f => f.label), e419["altitude-limits"][1].fields.map(f => f.label));
 assert(eES["altitude-limits"][1].fields[0].value.includes("40,81 s"));
+assert(eES.altitude[0].body.includes("0,35 millas") && e419.altitude[0].body.includes("0.35 millas"), "intro body decimals per locale");
+assert.strictEqual(e419.altitude[0].points.length, 3);
 // Tool names, args, results and the placeholder are never translated.
 [es, esES].forEach(L => Object.values(L.nodes).forEach(n => (n.events || []).forEach(o => {
   if (o) ["name", "args", "result"].forEach(k => assert(!(k in o), "Never translate tool " + k));
@@ -365,11 +375,16 @@ assert(/^altitude\(\?:-\|\$\)/.test((read("index.html").match(/\/\^(altitude\(\?
 assert(!/map-canvas-altitude-speed-map/.test(read("styles.css")), "Retired speed-map CSS removed");
 assert(/\.altitude-dot \{[^}]*min-width: 40px;[^}]*width: auto;[^}]*padding: 0 6px;/.test(read("styles.css")), "Dot pills fit 5-character decimals");
 
+// Deep links replay earlier steps through renderNodeInstant: it must know every Altitude event type.
+const instant = read("app.js").match(/function renderNodeInstant\(id\) \{[\s\S]*?\n  \}\n/)[0];
+[...new Set(allEvents.map(e => e.type))].filter(t => t !== "tool").forEach(t =>
+  assert(instant.includes('ev.type === "' + t + '"'), "renderNodeInstant drops '" + t + "' cards from deep-link context"));
+
 // Dates must not depend on the visitor's time zone (UTC+14 and UTC−12 shift naive parses by a day).
 ["Pacific/Kiritimati", "Etc/GMT+12"].forEach(tz => {
   const probe = "const vm=require('vm'),fs=require('fs'),p=require('path');const c=vm.createContext({window:{}});" +
     "['data/sample-data.js','data/conversations.js'].forEach(f=>vm.runInContext(fs.readFileSync(p.join(" + JSON.stringify(root) + ",f),'utf8'),c));" +
-    "const n=c.window.ALTITUDE_CONVERSATIONS.nodes;process.stdout.write(JSON.stringify([n.altitude.events[0].text,n['altitude-hours'].events[4].title]));";
+    "const n=c.window.ALTITUDE_CONVERSATIONS.nodes;process.stdout.write(JSON.stringify([n.altitude.events[0].body,n['altitude-hours'].events[4].title]));";
   const [intro, title] = JSON.parse(require("child_process").execFileSync(process.execPath, ["-e", probe], { env: Object.assign({}, process.env, { TZ: tz }) }).toString());
   assert(intro.includes("Jan. 6–Feb. 16, 2025"), tz + " shifts the date range: " + intro);
   assert.strictEqual(title, "Friday, Jan. 31, 2025 · 08:00–09:00 PST", tz + " shifts the hour-card date");

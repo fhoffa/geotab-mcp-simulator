@@ -2820,7 +2820,7 @@ window.ALTITUDE_ES_TEXT = function (dec) {
   var excl = date(Ad.excludedDates[0].date);
   var len = num(Ad.lengthMiles);
   return {
-    intro: "Recorrido grabado de la API de Geotab Altitude con datos históricos agregados de tráfico aprobados (del " + range + "). No se usan llamadas en vivo a la API, cuentas conectadas ni credenciales. Esta lección independiente de API no es un conector MCP.",
+    introBody: "Sigue una pregunta sobre un tramo de " + len + " millas de la " + Ad.road + " en dirección noreste, en San Francisco, respondida con seis semanas de invierno de datos históricos agregados de tráfico de la API de Geotab Altitude (del " + range + ").",
     locate: "Acerquémonos a un **tramo de " + len + " millas de la " + Ad.road + " en dirección noreste** (" + Ad.roadName + ") cerca de Ocean Avenue en San Francisco, rumbo al centro. Fijar tanto el tramo corto como un solo sentido importa: el tráfico de entrada tiene hora pico por la mañana, el de salida por la tarde, y mezclarlos oculta el patrón.",
     mapSummary: "Punto de referencia aproximado para un tramo de autopista de " + len + " millas en dirección noreste; no es geometría medida del tramo ni posiciones de vehículos en vivo.",
     hours: "En lugar de pedir un \"día típico\" ya promediado, solicitamos **observaciones horarias con fecha** para días hábiles (lunes a viernes) del **" + range + "**, excluyendo el **" + excl + " (Día de Martin Luther King Jr.)**: eso da **" + Ad.weekdays + " días hábiles** y **" + Ad.datedRows + " horas diurnas** (de 7 a. m. a 7 p. m., hora del Pacífico en invierno).",
@@ -2879,9 +2879,18 @@ var altitudeEsT = window.ALTITUDE_ES_TEXT(".");
 var altitudeEsAd = window.SAMPLE_DATA.altitude;
 window.SIM_I18N["es-419"].altitude.nodes = {
   "altitude": {
-    h: "7d932bb2",
+    h: "fcf9418f",
     events: [
-      /*0 system*/ { text: altitudeEsT.intro },
+      /*0 intro*/ { kicker: "Geotab Altitude · recorrido grabado de la API",
+        title: "¿Cuándo va más lenta una autopista, y es entonces cuando tiene más tráfico?",
+        body: altitudeEsT.introBody,
+        points: [
+          "**Ve la API en acción.** Las tarjetas desplegables muestran cada solicitud y los campos seleccionados de la respuesta detrás de cada resultado.",
+          "**Mira cómo una mañana puede engañarte.** Un solo viernes dice que a las 8 a. m. todo fluye; " + altitudeEsAd.weekdays + " días hábiles agrupados por hora cuentan otra historia.",
+          "**Elige hacia dónde seguir.** Revisa los registros de precipitación del aeropuerto de San Francisco, mira las 12 horas diurnas o salta a lo que los datos no pueden probar.",
+        ],
+        note: "Grabado: sin llamadas en vivo a la API, cuentas conectadas ni credenciales. Esta lección independiente de API no es un conector MCP.",
+        invite: "Haz la primera pregunta abajo para empezar." },
     ],
     choices: [
       { label: "¿Cuándo va más lenta la I-280, y cuándo hay más tráfico?",

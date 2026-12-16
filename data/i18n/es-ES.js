@@ -1238,6 +1238,12 @@ window.SIM_I18N["es-ES"].altitude.ui = {
 };
 var altitudeEsEsT = window.ALTITUDE_ES_TEXT(",");
 window.SIM_I18N["es-ES"].altitude.nodes = {
+  "altitude": {
+    h: "fcf9418f",
+    events: [
+      { body: altitudeEsEsT.introBody },
+    ],
+  },
   "altitude-locate": {
     h: "f5870639",
     events: [

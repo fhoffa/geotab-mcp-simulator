@@ -21,7 +21,7 @@ Every number lives in `SAMPLE_DATA.altitude` (`data/sample-data.js`) and is copi
 
 ## What it teaches
 
-The surprise arrives in three clicks: pin the road → peek at one deceiving Friday morning → reveal that **8–9 a.m. is the slowest hour (39.68 mph, 40.81 s) while 9–10 a.m. has the most sampled passes (+39%) and runs 16 mph faster.** The reader then chooses whether to see all 12 hours, branch into the NOAA/SFO precipitation check, or jump straight to limitations.
+The page opens with an off-the-chat welcome card (an `intro` event: what the walkthrough covers, a prerecorded disclosure, and an invitation), with the first question waiting as the only chip. The surprise then arrives in three clicks: pin the road → peek at one deceiving Friday morning → reveal that **8–9 a.m. is the slowest hour (39.68 mph, 40.81 s) while 9–10 a.m. has the most sampled passes (+39%) and runs 16 mph faster.** The reader then chooses whether to see all 12 hours, branch into the NOAA/SFO precipitation check, or jump straight to limitations.
 
 - Plain English in chat bubbles; API mechanics (`segmentsDirectional`, `aggregationPeriodFrom`, `AA1`, `FM-15`) stay inside expandable tool cards.
 - Every visual carries one unit — passes and seconds are never on the same axis.
