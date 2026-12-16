@@ -1225,3 +1225,81 @@ window.SIM_I18N["es-ES"] = {
   },
   },
 };
+
+// ---------------------------------------------------------------------------
+// Altitude: sparse Spain-Spanish layer over es-419's altitude namespace.
+// Only fields with decimals (Spain uses a decimal comma: 39,68 · 0,8 mm ·
+// 8,6 millas) or Spain wording. Text comes from es-419's shared builder, so
+// numbers stay tied to SAMPLE_DATA.altitude. Chart/dotplot values are numeric
+// data that the app formats per locale.
+window.SIM_I18N["es-ES"].altitude = { ui: {}, nodes: {} };
+window.SIM_I18N["es-ES"].altitude.ui = {
+  "settings.playbackBody": "Elige a qué velocidad se reproduce la conversación de API grabada.",
+};
+var altitudeEsEsT = window.ALTITUDE_ES_TEXT(",");
+window.SIM_I18N["es-ES"].altitude.nodes = {
+  "altitude-locate": {
+    h: "f5870639",
+    events: [
+      { text: altitudeEsEsT.locate },
+      { summary: altitudeEsEsT.mapSummary },
+    ],
+  },
+  "altitude-hours": {
+    h: "f7a9e25d",
+    events: [
+      null, null, null, null,
+      { fields: altitudeEsEsT.hourFields },
+      { text: altitudeEsEsT.hookText },
+    ],
+  },
+  "altitude-contrast": {
+    h: "db7623ff",
+    events: [
+      { text: altitudeEsEsT.contrast },
+      { ariaLabel: altitudeEsEsT.contrastAria },
+      { bars: altitudeEsEsT.contrastBars },
+    ],
+  },
+  "altitude-profile": {
+    h: "d8822ed7",
+    events: [
+      { text: altitudeEsEsT.profile },
+      { note: altitudeEsEsT.profileCrossNote },
+    ],
+  },
+  "altitude-weather": {
+    h: "c106e257",
+    events: [
+      { text: altitudeEsEsT.weather },
+      null,
+      { ariaLabel: altitudeEsEsT.timelineAria, summary: altitudeEsEsT.timelineSummary,
+        wetLabel: altitudeEsEsT.wetLabel, dryLabel: altitudeEsEsT.dryLabel, note: altitudeEsEsT.timelineNote },
+    ],
+  },
+  "altitude-weather-result": {
+    h: "be1cfb4e",
+    events: [
+      { text: altitudeEsEsT.result },
+      { ariaLabel: altitudeEsEsT.resultAria, series: altitudeEsEsT.resultSeries },
+      { note: altitudeEsEsT.speedNote },
+      { text: altitudeEsEsT.scope },
+    ],
+  },
+  "altitude-limits": {
+    h: "67dc8184",
+    events: [
+      null,
+      // Fields replace es-419's whole array: keep its labels, swap in the comma decimals.
+      { fields: window.SIM_I18N["es-419"].altitude.nodes["altitude-limits"].events[1].fields.map(function (f, i) {
+        return i === 0 ? { label: f.label, value: altitudeEsEsT.shows } : f;
+      }) },
+    ],
+  },
+  "altitude-next": {
+    h: "759b0e2b",
+    events: [
+      { text: "Buenas preguntas siguientes para ejecutar con tu propio acceso autorizado a Altitude: compara el **sentido opuesto, hacia el suroeste**, en la I-280 (donde el trayecto de la tarde alcanza su pico), prueba una ventana más amplia de varios meses después de confirmar el manejo del horario de verano, o compara dos corredores paralelos con el mismo flujo direccional.\n\nPara ejecutar trabajos en vivo sobre tu propia geografía autorizada, sigue la [guía de configuración de la API de Altitude](https://altitudehelp.geotab.com/api-guide/getting-started/before-you-begin#Getting-Altitude-Credentials). Guarda tu clave de API en un backend protegido o almacén de secretos; nunca pegues credenciales en un chat. Este simulador no conecta una cuenta." },
+    ],
+  },
+};
