@@ -80,7 +80,7 @@
     "empty.kicker": "Prerecorded Altitude walkthrough",
     "empty.title": "Explore an aggregate traffic question.",
     "empty.body": "Choose prompts to replay historical aggregate results using documented API requests.",
-    "footer.note": "<strong>Prerecorded API walkthrough.</strong> Historical aggregate traffic data: Geotab Altitude. Optional station observations: NOAA NCEI Global Hourly / ISD (no endorsement implied). Basemap © OpenStreetMap contributors (ODbL). No live API connection or credentials. This separate API lesson is not an MCP connector.",
+    "footer.note": "<strong>Prerecorded API walkthrough.</strong> Historical aggregate traffic data: Geotab Altitude. Station observations: NOAA NCEI Global Hourly / ISD (no endorsement implied). Basemap © OpenStreetMap contributors (ODbL). No live API connection or credentials. This separate API lesson is not an MCP connector.",
     "tool.calling": "Showing {name}…",
     "tool.aria": "Recorded API step {name} — show example request and response",
     "tool.hint": "These are <strong>recorded API examples</strong>, not live calls. Expand a card to inspect the documented request shape and selected response fields. Real jobs require authorized API access, polling and pagination.",
@@ -553,6 +553,11 @@
     return e;
   }
   function scrollDown() {
+    // A welcome card alone in the transcript is read from its top: don't jump past its title.
+    if (chatEl.children.length === 1 && chatEl.firstElementChild.classList.contains("flow-intro")) {
+      chatEl.scrollTo({ top: 0 }); window.scrollTo({ top: 0 });
+      return;
+    }
     // smooth while playing normally so motion tracks content arriving; snap
     // instantly once the user fast-forwards (or asks for reduced motion)
     var behavior = skip || reduceMotion ? "auto" : "smooth";
@@ -636,6 +641,24 @@
       bubble.style.width = "";
       return ok;
     });
+  }
+
+  // Off-the-chat welcome card (Altitude start): framing, not a chat bubble.
+  function addIntro(ev) {
+    var card = el("section", "flow-intro");
+    card.setAttribute("aria-label", ev.title || "");
+    if (ev.kicker) card.appendChild(el("p", "flow-intro-kicker", escapeHtml(ev.kicker)));
+    if (ev.title) card.appendChild(el("h2", "flow-intro-title", escapeHtml(ev.title)));
+    if (ev.body) card.appendChild(el("p", "flow-intro-body", escapeHtml(ev.body)));
+    if (ev.points && ev.points.length) {
+      var list = el("ul", "flow-intro-points");
+      ev.points.forEach(function (p) { list.appendChild(el("li", null, renderMarkdown(p))); });
+      card.appendChild(list);
+    }
+    if (ev.note) card.appendChild(el("p", "flow-intro-note", escapeHtml(ev.note)));
+    if (ev.invite) card.appendChild(el("p", "flow-intro-invite", '<span aria-hidden="true">↓</span> ' + escapeHtml(ev.invite)));
+    chatEl.appendChild(card);
+    scrollDown();
   }
 
   function addSystem(text) {
@@ -1285,6 +1308,9 @@
         if (myToken !== playToken) return;
         var prose = addBubbleShell("assistant");
         if (!(await streamProse(prose, ev.text, myToken))) return;
+      } else if (ev.type === "intro") {
+        toolContainer = null;
+        addIntro(ev);
       } else if (ev.type === "system") {
         toolContainer = null;
         await wait(timedDelay("system"));
@@ -1454,8 +1480,12 @@
       toolContainer = null;
       if (ev.type === "assistant") addBubble("assistant", ev.text);
       else if (ev.type === "system") addSystem(ev.text);
+      else if (ev.type === "intro") addIntro(ev);
       else if (ev.type === "warehouse") addWarehousePane(ev);
       else if (ev.type === "chart") addChart(ev);
+      else if (ev.type === "hour-card") addHourCard(ev);
+      else if (ev.type === "timeline") addTimeline(ev);
+      else if (ev.type === "dotplot") addDotplot(ev);
       else if (ev.type === "map") addMap(ev);
       else if (ev.type === "confirm") addConfirmCard(ev);
       else if (ev.type === "endcard") addEndcard(ev.lines || []);

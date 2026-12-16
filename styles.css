@@ -1591,3 +1591,31 @@ html.i18n-pending body { visibility: hidden; }
   .warehouse-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .warehouse-stages { grid-template-columns: 1fr; }
 }
+
+/* Off-the-chat welcome (Altitude start): a page-level card, not a chat bubble. */
+.flow-intro {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 60%, var(--accent-soft)), var(--panel));
+  padding: 24px 26px 20px;
+  margin: 4px 0 10px;
+  color: var(--ink-soft);
+  animation: rise 0.25s ease both;
+}
+.flow-intro-kicker { margin: 0 0 8px; color: var(--accent-ink); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.flow-intro-title { margin: 0 0 10px; color: var(--ink); font-size: clamp(20px, 2.6vw, 24px); line-height: 1.18; letter-spacing: -0.025em; }
+.flow-intro-body { margin: 0 0 14px; font-size: 14px; line-height: 1.5; }
+.flow-intro-points { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.flow-intro-points li {
+  position: relative; padding: 9px 12px 9px 30px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel); font-size: 13px; line-height: 1.45;
+}
+.flow-intro-points li::before { content: ""; position: absolute; left: 13px; top: 15px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.flow-intro-points li p { margin: 0; }
+.flow-intro-points li strong { color: var(--ink); }
+.flow-intro-note { margin: 0; font-size: 11.5px; line-height: 1.45; }
+.flow-intro-invite { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--accent-ink); font-size: 13px; font-weight: 700; }
+@media (max-width: 480px) {
+  .flow-intro { padding: 18px 16px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .flow-intro { animation: none; } }

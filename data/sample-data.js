@@ -743,13 +743,13 @@ window.SAMPLE_DATA = {
 })();
 
 // Standalone Altitude lesson: a prerecorded walkthrough of historical Geotab
-// Altitude aggregates (plus an optional NOAA/SFO precipitation check).
+// Altitude aggregates (led by a NOAA/SFO precipitation comparison).
 //
 // Approved scope — every value below is copied, never re-derived, from two
 // reviewed public-candidate fixtures:
 //   weekday-replay.public-candidate.json
 //     SHA-256 fee8a68a33152e95536e2631cfd498d431f9584cac1131056362d5b71068c204
-//   matched-replay.noaa.public-candidate.json (optional weather branch)
+//   matched-replay.noaa.public-candidate.json (headline rain story)
 //     SHA-256 9ab1b385f7182b02abac117373e9507bf03bd05ccd49489649d6aad7f02dc38e
 // Only public road context, reviewed hourly aggregates (counts, means, average
 // hourly p50/p85) and sanitized single-row excerpts appear here. No real
@@ -801,7 +801,7 @@ window.SAMPLE_DATA.altitude = {
     corridorLength: 0.35, observedCount: 60, travelSpeedAvg: 55.66, travelTimeAvg: 22.64,
     p50: 22.12, p85: 25.54,
   },
-  // Table B: optional NOAA NCEI Global Hourly / ISD comparison at SFO.
+  // Table B: headline NOAA NCEI Global Hourly / ISD comparison at SFO.
   noaa: {
     station: "72494023234", stationLabel: "724940-23234", stationName: "San Francisco International Airport (SFO)",
     stationLatitude: 37.61962, stationLongitude: -122.36562, distanceMiles: 8.6,

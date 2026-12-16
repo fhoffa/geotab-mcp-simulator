@@ -156,26 +156,35 @@ deq(ids, ["altitude", "altitude-locate", "altitude-hours", "altitude-contrast", 
   "altitude-weather", "altitude-weather-result", "altitude-limits", "altitude-next"]);
 const nexts = id => (node(id).choices || []).map(c => c.next || c.action);
 deq(nexts("altitude"), ["altitude-locate"]);
-deq(nexts("altitude-locate"), ["altitude-hours"]);
+deq(nexts("altitude-locate"), ["altitude-weather"]);
 deq(nexts("altitude-hours"), ["altitude-contrast"]);
-deq(nexts("altitude-contrast"), ["altitude-profile", "altitude-weather", "altitude-limits"]);
-deq(nexts("altitude-profile"), ["altitude-weather", "altitude-limits"]);
+deq(nexts("altitude-contrast"), ["altitude-profile", "altitude-limits"]);
+deq(nexts("altitude-profile"), ["altitude-limits"]);
 deq(nexts("altitude-weather"), ["altitude-weather-result"]);
-deq(nexts("altitude-weather-result"), ["altitude-limits"]);
+deq(nexts("altitude-weather-result"), ["altitude-hours", "altitude-limits"]);
 deq(nexts("altitude-limits"), ["altitude-next"]);
 deq(nexts("altitude-next"), ["restart"]);
-// Payoff in 3 clicks; the default path never needs the weather branch.
+// Rain is the headline: the rain payoff is 3 clicks from the welcome card.
 let at = "altitude";
 for (let i = 0; i < 3; i++) at = node(at).choices[0].next;
-assert.strictEqual(at, "altitude-contrast");
-const defaultPath = ["altitude", "altitude-locate", "altitude-hours", "altitude-contrast", "altitude-profile", "altitude-limits", "altitude-next"];
-defaultPath.forEach(id => assert(!events(id).some(e => e.server === "web"), id + " must not depend on NOAA"));
-assert(!/NOAA|SFO|precipitation/.test(JSON.stringify(defaultPath.slice(0, 3).map(events))), "Default opening is weather-free");
+assert.strictEqual(at, "altitude-weather-result");
+// NOAA appears only where rain is matched; the rush-hour follow-up stays weather-free.
+deq(ids.filter(id => events(id).some(e => e.server === "web")), ["altitude-weather"]);
+["altitude-hours", "altitude-contrast", "altitude-profile"].forEach(id =>
+  assert(!/NOAA|SFO|precipitation/.test(JSON.stringify(events(id))), id + " stays weather-free"));
 
 const intro = events("altitude");
+// The start is an off-the-chat welcome card, then the first question as a chip.
 assert.strictEqual(intro.length, 1);
-assert(intro[0].text.startsWith("Prerecorded Geotab Altitude API walkthrough"));
-["approved historical aggregate traffic data", "Jan. 6–Feb. 16, 2025", "No live API calls", "not an MCP connector"].forEach(s => assert(intro[0].text.includes(s), s));
+assert.strictEqual(intro[0].type, "intro", "Altitude opens with a welcome card, not a chat bubble");
+["kicker", "title", "body", "note", "invite"].forEach(k => assert(typeof intro[0][k] === "string" && intro[0][k], "intro." + k));
+assert.strictEqual(intro[0].points.length, 3);
+assert.strictEqual(intro[0].title, "Does rain slow down a San Francisco freeway?");
+["historical aggregate traffic data", "Geotab Altitude API", "Jan. 6–Feb. 16, 2025", "0.35-mile", "I-280", "NOAA", "San Francisco International Airport (SFO)"].forEach(s => assert(intro[0].body.includes(s), s));
+["Prerecorded", "no live API calls", "not an MCP connector"].forEach(s => assert(intro[0].note.includes(s), s));
+assert(/first question/.test(intro[0].invite));
+assert.strictEqual(node("altitude").choices.length, 1, "The welcome invites exactly one first question");
+assert(!allEvents.some(e => e.type === "system"), "No system bubble at the start any more");
 
 // Locate: one pin, schematic, OSM attribution, segment lookup lifecycle.
 const map = events("altitude-locate").find(e => e.type === "map");
@@ -195,7 +204,7 @@ assert.strictEqual(geo.args.isMetric, false);
 assert.strictEqual(geo.args.coordinates.length, 1);
 // Every accepted job has a matching status and result step.
 const api = tools.filter(e => e.server === "altitude-api");
-assert.strictEqual(api.length, 6);
+assert.strictEqual(api.length, 9);
 for (let i = 0; i < api.length; i += 3) {
   assert(api[i].name.startsWith("POST /api/v2/"));
   assert.strictEqual(api[i + 1].name, "GET /api/v2/jobs/{id}");
@@ -206,13 +215,14 @@ for (let i = 0; i < api.length; i += 3) {
 tools.forEach(e => assert(/^Prerecorded /.test(e.summary), "Tool summaries say prerecorded"));
 
 // Hours: exact request payload, dated row, hour card, teaching hook.
-const post = tools.find(e => e.name === "POST /api/v2/traffic/speed-trend");
+const nodeTools = id => events(id).filter(e => e.type === "tool");
+const post = nodeTools("altitude-hours").find(e => e.name === "POST /api/v2/traffic/speed-trend");
 deq(JSON.parse(JSON.stringify(post.args)), {
   aggregationUnit: "hour", dateFrom: "2025-01-06", dateTo: "2025-02-16", timeFrom: "00:00:00", timeTo: "23:59:59.999",
   daysOfWeek: [2, 3, 4, 5, 6], isDirectional: true, isMetric: false, percentiles: [50, 85],
   segmentsDirectional: [{ segmentId: "<example-segment-id>", direction: 1 }],
 });
-const rowResult = tools.find(e => e.name === "GET /api/v2/traffic/speed-trend/{id}");
+const rowResult = nodeTools("altitude-hours").find(e => e.name === "GET /api/v2/traffic/speed-trend/{id}");
 assert(rowResult.result.startsWith("// Selected fields from a dated API result row; omissions are intentional, not a full response."));
 const row = JSON.parse(rowResult.result.split("\n").slice(1).join("\n"))[0];
 assert.strictEqual(row.aggregationPeriodFrom, ex.aggregationPeriodFrom);
@@ -259,8 +269,22 @@ allEvents.filter(e => e.type === "chart" || e.type === "dotplot").forEach(e => {
 
 // Weather branch.
 const weather = events("altitude-weather");
-["San Francisco International Airport (SFO)", "8.6 miles south", "all winter days", "weekdays and weekends", "0.5 mm",
+["San Francisco International Airport (SFO)", "8.6 miles south", "every day of the week", "weekdays and weekends", "414 daytime hours", "0.5 mm",
   "same-weekday, same-hour", "0.0 mm (not trace)", "Martin Luther King Jr. Day"].forEach(s => assert(weather[0].text.includes(s), s));
+// The rain traffic request is fixture 8B's displayRequest, verbatim; its row is the wet example hour.
+const rainPost = nodeTools("altitude-weather").find(e => e.name === "POST /api/v2/traffic/speed-trend");
+deq(plain(rainPost.args), {
+  aggregationUnit: "hour", dateFrom: "2025-01-06", dateTo: "2025-02-16", timeFrom: "07:00:00", timeTo: "18:59:59.999",
+  daysOfWeek: [], isDirectional: true, isMetric: false, percentiles: [85],
+  segmentsDirectional: [{ segmentId: "<example-segment-id>", direction: 1 }],
+});
+const rainRowResult = nodeTools("altitude-weather").find(e => e.name === "GET /api/v2/traffic/speed-trend/{id}");
+const rainRow = JSON.parse(rainRowResult.result.split("\n").filter(l => !l.startsWith("//")).join("\n"))[0];
+deq(plain(rainRow), { aggregationPeriodFrom: "2025-01-31T10:00:00", corridorDirection: 1, cardinalDirection: "NE", corridorLength: 0.35,
+  observedCount: 54, travelSpeedAvg: 56.89, travelTimeAvg: 22.15, travelTimePercentiles: [{ percentile: 85, value: 24.61 }] });
+// Weather first (which hours were wet), then the traffic request whose row is that wet hour.
+deq(nodeTools("altitude-weather").map(e => e.server), ["web", "altitude-api", "altitude-api", "altitude-api"]);
+assert(!/\bYes\b/.test(events("altitude-weather-result")[0].text.split("\n")[0]), "Payoff states the association, not a causal yes");
 assert.strictEqual(noaaTool.name, "GET /access/services/data/v1");
 assert(noaaTool.result.includes("host www.ncei.noaa.gov"));
 deq(JSON.parse(JSON.stringify(noaaTool.args)), { dataset: "global-hourly", stations: "72494023234", startDate: "2025-01-06", endDate: "2025-02-17", format: "json" });
@@ -271,6 +295,7 @@ assert.strictEqual(timeline.guard, X.guard);
 ["0.8 mm on Jan. 31", "56.89 mph", "22.15 s", "54 passes", "0.0 mm on Jan. 24", "61.59 mph", "20.46 s", "44 passes"].forEach(s => assert(timeline.summary.includes(s), s));
 ["one example pair", "not the 21-pair average", "HH:56 UTC", "DST behavior is unverified", "8.6 miles"].forEach(s => assert((timeline.note + timeline.title).includes(s), s));
 const result = events("altitude-weather-result");
+assert(result[0].text.startsWith("**Hours with rain at SFO ran noticeably slower on this stretch.**"));
 ["21 matched hour pairs", "6 wet dates", "4 precipitation clusters", "10.94 mph slower", "8.89 seconds longer", "12.62 seconds"].forEach(s => assert(result[0].text.includes(s), s));
 const wetDot = result.find(e => e.type === "dotplot");
 deq(Array.from(wetDot.items, i => Array.from(i.values)), [[22.13, 31.02], [26.06, 38.68]]);
@@ -342,6 +367,8 @@ assert.strictEqual(eES["altitude-hours"][4].fields[3].value, "55,66 mph");
 assert.strictEqual(e419["altitude-hours"][4].fields[3].value, "55.66 mph");
 deq(eES["altitude-limits"][1].fields.map(f => f.label), e419["altitude-limits"][1].fields.map(f => f.label));
 assert(eES["altitude-limits"][1].fields[0].value.includes("40,81 s"));
+assert(eES.altitude[0].body.includes("0,35 millas") && e419.altitude[0].body.includes("0.35 millas"), "intro body decimals per locale");
+assert.strictEqual(e419.altitude[0].points.length, 3);
 // Tool names, args, results and the placeholder are never translated.
 [es, esES].forEach(L => Object.values(L.nodes).forEach(n => (n.events || []).forEach(o => {
   if (o) ["name", "args", "result"].forEach(k => assert(!(k in o), "Never translate tool " + k));
@@ -365,11 +392,16 @@ assert(/^altitude\(\?:-\|\$\)/.test((read("index.html").match(/\/\^(altitude\(\?
 assert(!/map-canvas-altitude-speed-map/.test(read("styles.css")), "Retired speed-map CSS removed");
 assert(/\.altitude-dot \{[^}]*min-width: 40px;[^}]*width: auto;[^}]*padding: 0 6px;/.test(read("styles.css")), "Dot pills fit 5-character decimals");
 
+// Deep links replay earlier steps through renderNodeInstant: it must know every Altitude event type.
+const instant = read("app.js").match(/function renderNodeInstant\(id\) \{[\s\S]*?\n  \}\n/)[0];
+[...new Set(allEvents.map(e => e.type))].filter(t => t !== "tool").forEach(t =>
+  assert(instant.includes('ev.type === "' + t + '"'), "renderNodeInstant drops '" + t + "' cards from deep-link context"));
+
 // Dates must not depend on the visitor's time zone (UTC+14 and UTC−12 shift naive parses by a day).
 ["Pacific/Kiritimati", "Etc/GMT+12"].forEach(tz => {
   const probe = "const vm=require('vm'),fs=require('fs'),p=require('path');const c=vm.createContext({window:{}});" +
     "['data/sample-data.js','data/conversations.js'].forEach(f=>vm.runInContext(fs.readFileSync(p.join(" + JSON.stringify(root) + ",f),'utf8'),c));" +
-    "const n=c.window.ALTITUDE_CONVERSATIONS.nodes;process.stdout.write(JSON.stringify([n.altitude.events[0].text,n['altitude-hours'].events[4].title]));";
+    "const n=c.window.ALTITUDE_CONVERSATIONS.nodes;process.stdout.write(JSON.stringify([n.altitude.events[0].body,n['altitude-hours'].events[4].title]));";
   const [intro, title] = JSON.parse(require("child_process").execFileSync(process.execPath, ["-e", probe], { env: Object.assign({}, process.env, { TZ: tz }) }).toString());
   assert(intro.includes("Jan. 6–Feb. 16, 2025"), tz + " shifts the date range: " + intro);
   assert.strictEqual(title, "Friday, Jan. 31, 2025 · 08:00–09:00 PST", tz + " shifts the hour-card date");
