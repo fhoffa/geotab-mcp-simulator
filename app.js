@@ -72,21 +72,21 @@
     "chip.explored": "explored",
   };
   var ALTITUDE_UI = {
-    "meta.title": "Altitude — Conversation Simulator",
-    "hdr.sub": "Illustrative API conversation · not live",
+    "meta.title": "Altitude — API Walkthrough",
+    "hdr.sub": "Prerecorded API walkthrough · not live",
     "hdr.connect": "Altitude API guide",
     "conn.off": "Recorded example · not connected",
     "conn.geotab": "Recorded API steps · not connected",
-    "empty.kicker": "Illustrative Altitude demo",
+    "empty.kicker": "Prerecorded Altitude walkthrough",
     "empty.title": "Explore an aggregate traffic question.",
-    "empty.body": "Choose prompts to replay fictional results using documented API requests.",
-    "footer.note": "<strong>Illustrative simulation.</strong> All traffic, weather and response values are fictional, not findings about these roads. No live API connection or credentials. This separate API demonstration is not an MCP connector.",
+    "empty.body": "Choose prompts to replay historical aggregate results using documented API requests.",
+    "footer.note": "<strong>Prerecorded API walkthrough.</strong> Historical aggregate traffic data: Geotab Altitude. Optional station observations: NOAA NCEI Global Hourly / ISD (no endorsement implied). Basemap © OpenStreetMap contributors (ODbL). No live API connection or credentials. This separate API lesson is not an MCP connector.",
     "tool.calling": "Showing {name}…",
     "tool.aria": "Recorded API step {name} — show example request and response",
-    "tool.hint": "These are <strong>recorded API examples</strong>, not live calls. Expand a card to inspect the documented request shape and fictional response excerpt. Real jobs require authorized API access, polling and pagination.",
+    "tool.hint": "These are <strong>recorded API examples</strong>, not live calls. Expand a card to inspect the documented request shape and selected response fields. Real jobs require authorized API access, polling and pagination.",
     "settings.playbackBody": "Choose how fast the recorded API conversation plays back.",
-    "speed.realisticCopy": "Slower illustrative playback, not a latency guarantee. Click the transcript to fast-forward.",
-    "endcard.foot": "Illustrative aggregate-data workflow · not a live connection",
+    "speed.realisticCopy": "Slower prerecorded playback, not a latency guarantee. Click the transcript to fast-forward.",
+    "endcard.foot": "Prerecorded aggregate-data workflow · not a live connection",
     "endcard.cta": "Read the Altitude API guide →",
   };
   if (ALTITUDE_MODE) {
@@ -141,7 +141,7 @@
         Object.keys(o).forEach(function (k) {
           var v = o[k];
           if (v == null) return;
-          if (k === "bars" || k === "pins" || k === "rows") {
+          if (k === "bars" || k === "pins" || k === "rows" || k === "series") {
             v.forEach(function (label, j) { if (label != null && ev[k] && ev[k][j]) ev[k][j].label = label; });
           } else if (k === "fields" || k === "items") {
             v.forEach(function (item, j) {
@@ -878,8 +878,11 @@
     scrollDown();
   }
 
+  // Altitude: localized numbers; non-integers always show two decimals (51.20, 40,81).
   function chartValue(value) {
-    return ALTITUDE_MODE ? Number(value).toLocaleString(LANG) : String(value);
+    if (!ALTITUDE_MODE) return String(value);
+    var n = Number(value), digits = Number.isInteger(n) ? 0 : 2;
+    return n.toLocaleString(LANG, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   }
   function addChart(ev) {
     if (ev.rows && ev.columns) return addHeatmap(ev);
@@ -927,12 +930,16 @@
     scrollDown();
   }
 
+  // Two aligned rows (wet / matched dry). ev.guard lists the dry day's hours,
+  // oldest first; the last one is the matched hour on both rows. Matched cells
+  // and dry checks show the recorded depth; wet-row earlier hours are unused.
   function addTimeline(ev) {
     var card = el("section", "altitude-timeline-card");
     card.setAttribute("aria-label", ev.ariaLabel || ev.title || "");
     if (ev.title) card.appendChild(el("div", "altitude-card-title", escapeHtml(ev.title)));
     if (ev.summary) card.appendChild(el("div", "altitude-timeline-summary", escapeHtml(ev.summary)));
-    var intervals = (ev.guard || []).map(function (h) { return h.interval; });
+    var guard = ev.guard || [];
+    function mm(x) { return Number(x).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " mm"; }
     [{ kind: "wet", date: ev.wetDate, label: ev.wetLabel }, { kind: "dry", date: ev.dryDate, label: ev.dryLabel }].forEach(function (rowData) {
       var row = el("div", "altitude-timeline-row altitude-timeline-" + rowData.kind);
       var head = el("div", "altitude-timeline-head");
@@ -941,16 +948,15 @@
       head.appendChild(el("span", null, escapeHtml(weekday + " · " + rowData.date)));
       row.appendChild(head);
       var track = el("div", "altitude-timeline-track");
-      intervals.forEach(function (interval, i) {
-        var matched = i === intervals.length - 1;
-        var guard = rowData.kind === "dry" && !matched;
-        var cell = el("div", "altitude-timeline-cell" + (matched ? " is-match" : guard ? " is-guard" : " is-empty"));
-        cell.appendChild(el("span", "altitude-timeline-time", escapeHtml(interval)));
-        var matchedLabel = rowData.kind === "wet" ? (ev.wetMatchedLabel || ev.matchedLabel) : (ev.dryMatchedLabel || ev.matchedLabel);
-        cell.appendChild(el("span", "altitude-timeline-role", escapeHtml(matched ? matchedLabel : guard ? ev.guardLabel : ev.notUsedLabel)));
-        if (matched) {
-          var weatherLabel = rowData.kind === "wet" ? (ev.wetWeatherLabel || ev.weatherLabel) : (ev.dryWeatherLabel || ev.weatherLabel);
-          cell.appendChild(el("span", "altitude-timeline-weather", escapeHtml(weatherLabel + " " + ev.weatherEnd)));
+      guard.forEach(function (h, i) {
+        var matched = i === guard.length - 1;
+        var isGuard = rowData.kind === "dry" && !matched;
+        var cell = el("div", "altitude-timeline-cell" + (matched ? " is-match" : isGuard ? " is-guard" : " is-empty"));
+        cell.appendChild(el("span", "altitude-timeline-time", escapeHtml(h.interval)));
+        cell.appendChild(el("span", "altitude-timeline-role", escapeHtml(matched ? ev.matchedLabel : isGuard ? ev.guardLabel : ev.notUsedLabel)));
+        if (matched || isGuard) {
+          var depth = mm(rowData.kind === "wet" ? ev.wetMm : h.mm);
+          cell.appendChild(el("span", "altitude-timeline-weather", escapeHtml(matched ? depth + " · " + ev.endsLabel + " " + (ev.hourEnd || h.end) : depth)));
         }
         track.appendChild(cell);
       });
@@ -962,32 +968,36 @@
     scrollDown();
   }
 
+  // Two series on one shared axis: ev.series = [{label, color}, {label, color}],
+  // ev.items = [{label, values: [a, b]}]. One unit per plot, never mixed.
   function addDotplot(ev) {
+    var series = (ev.series || []).slice(0, 2);
     var values = [];
-    (ev.items || []).forEach(function (item) { values.push(item.dry, item.rain); });
+    (ev.items || []).forEach(function (item) { values.push.apply(values, item.values || []); });
     var max = ev.max || Math.max.apply(Math, values.concat([1]));
+    function color(c) { return /^#[0-9a-f]{6}$/i.test(c || "") ? c : "#64748b"; }
     var card = el("section", "altitude-dotplot-card");
     card.setAttribute("role", "img");
     card.setAttribute("aria-label", ev.ariaLabel || ((ev.title || "") + ". " + (ev.items || []).map(function (item) {
-      return item.label + ": " + ev.dryLabel + " " + chartValue(item.dry) + ", " + ev.rainLabel + " " + chartValue(item.rain) + " " + ev.unit;
+      return item.label + ": " + series.map(function (s, k) { return s.label + " " + chartValue(item.values[k]); }).join(", ") + " " + ev.unit;
     }).join(". ")));
     if (ev.title) card.appendChild(el("div", "altitude-card-title", escapeHtml(ev.title)));
     var legend = el("div", "altitude-dotplot-legend");
-    legend.innerHTML = '<span><i style="background:' + ev.dryColor + '"></i>' + escapeHtml(ev.dryLabel) + '</span>' +
-      '<span><i style="background:' + ev.rainColor + '"></i>' + escapeHtml(ev.rainLabel) + '</span>';
+    legend.innerHTML = series.map(function (s) {
+      return '<span><i style="background:' + color(s.color) + '"></i>' + escapeHtml(s.label) + '</span>';
+    }).join("");
     card.appendChild(legend);
     (ev.items || []).forEach(function (item) {
       var row = el("div", "altitude-dotplot-row");
       row.appendChild(el("div", "altitude-dotplot-label", escapeHtml(item.label)));
       var track = el("div", "altitude-dotplot-track");
-      var dry = el("span", "altitude-dot altitude-dot-dry", escapeHtml(chartValue(item.dry)));
-      var rain = el("span", "altitude-dot altitude-dot-rain", escapeHtml(chartValue(item.rain)));
-      dry.style.left = (item.dry / max * 100) + "%";
-      dry.style.background = ev.dryColor;
-      rain.style.left = (item.rain / max * 100) + "%";
-      rain.style.background = ev.rainColor;
-      track.appendChild(dry);
-      track.appendChild(rain);
+      series.forEach(function (s, k) {
+        var v = (item.values || [])[k];
+        var dot = el("span", "altitude-dot altitude-dot-" + (k === 0 ? "a" : "b"), escapeHtml(chartValue(v)));
+        dot.style.left = (v / max * 100) + "%";
+        dot.style.background = color(s.color);
+        track.appendChild(dot);
+      });
       row.appendChild(track);
       card.appendChild(row);
     });
@@ -998,6 +1008,7 @@
     chatEl.appendChild(card);
     scrollDown();
   }
+
 
   function svgPathFromPoints(points) {
     return "M" + points.map(function (pt) { return pt[0] + " " + pt[1]; }).join(" L");

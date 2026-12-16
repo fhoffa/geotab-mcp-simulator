@@ -592,9 +592,9 @@ html.i18n-pending body { visibility: hidden; }
 .altitude-dotplot-row { display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 12px; align-items: center; margin: 20px 0; }
 .altitude-dotplot-label { color: var(--ink); font-size: 11.5px; line-height: 1.25; }
 .altitude-dotplot-track { position: relative; height: 3px; margin: 22px 20px 22px 0; border-radius: 2px; background: #dce6ee; }
-.altitude-dot { position: absolute; top: 50%; width: 31px; height: 22px; border: 2px solid #fff; border-radius: 12px; transform: translate(-50%, -50%); display: grid; place-items: center; color: #fff; font-size: 9.5px; font-weight: 750; font-variant-numeric: tabular-nums; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22); }
-.altitude-dot-dry { margin-top: -13px; }
-.altitude-dot-rain { margin-top: 13px; }
+.altitude-dot { position: absolute; top: 50%; min-width: 40px; width: auto; padding: 0 6px; box-sizing: border-box; white-space: nowrap; height: 22px; border: 2px solid #fff; border-radius: 12px; transform: translate(-50%, -50%); display: grid; place-items: center; color: #fff; font-size: 9.5px; font-weight: 750; font-variant-numeric: tabular-nums; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22); }
+.altitude-dot-a { margin-top: -13px; }
+.altitude-dot-b { margin-top: 13px; }
 .altitude-dotplot-axis { display: flex; justify-content: space-between; margin: -4px 18px 0 150px; color: var(--ink-soft); font-size: 9.5px; font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) {
   .altitude-timeline-row { grid-template-columns: 1fr; gap: 5px; }
@@ -1570,25 +1570,6 @@ html.i18n-pending body { visibility: hidden; }
 .map-canvas-altitude-locator .map-dot { width: 13px; height: 13px; background: #334155; }
 .map-canvas-altitude-locator .map-tag { font-size: 11px; }
 
-/* Comparison annotations use neutral signs, not weather or improvement colors.
-   Keep the dot center at its projected coordinate, even when labels flip. */
-.map-canvas-altitude-speed-map {
-  aspect-ratio: 1024 / 800;
-  background: #f1f0eb center / 100% 100% no-repeat;
-}
-.map-canvas-altitude-speed-map::before,
-.map-canvas-altitude-speed-map::after { display: none; }
-.map-canvas-altitude-speed-map .map-pin { transform: translate(-6.5px, -50%); }
-.map-canvas-altitude-speed-map .map-pin-flip {
-  flex-direction: row-reverse;
-  transform: translate(calc(-100% + 6.5px), -50%);
-}
-.map-canvas-altitude-speed-map .map-dot { width: 13px; height: 13px; background: #334155; }
-.map-canvas-altitude-speed-map .map-tag { font-size: 11px; }
-/* Separate the ordered eastern callouts above/below Sunset at mobile width.
-   Only labels move; the projected dot anchors stay unchanged. */
-.map-canvas-altitude-speed-map .map-pin-flip .map-tag { transform: translateY(-12px); }
-.map-canvas-altitude-speed-map .map-pin-flip + .map-pin-flip .map-tag { transform: translateY(12px); }
 
 /* CARTO path — maps are pre-rendered query results (H3 population + layers),
    shown at their own square framing instead of the wide street-map canvas. */

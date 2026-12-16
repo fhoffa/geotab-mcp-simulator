@@ -22,8 +22,9 @@
  *     real Geotab databases, so these numbers don't need to track any live
  *     database. Keep them plausible for a 50-vehicle fleet in each region.
  *   - Driver names are FICTIONAL. No real PII.
- *   - The separate Altitude fixture at the end is wholly fictional teaching
- *     data, not demo-fleet data or observations about its named public roads.
+ *   - The separate Altitude block at the end is NOT demo-fleet data: it holds
+ *     reviewed historical Geotab Altitude aggregates for one public freeway
+ *     stretch (see its header for scope and fixture checksums).
  *
  * To add a grounded scenario: add its data here, then have the node build its
  * chart/result from `window.SAMPLE_DATA` (see conversations.js → "Grounding on
@@ -741,20 +742,34 @@ window.SAMPLE_DATA = {
   });
 })();
 
-// Standalone Altitude lesson: independently invented values, NOT study results.
-// Street names/approximate search coordinates are public. All returned identities,
-// lengths, directions, weather and traffic values below are fictional examples.
+// Standalone Altitude lesson: a prerecorded walkthrough of historical Geotab
+// Altitude aggregates (plus an optional NOAA/SFO precipitation check).
+//
+// Approved scope — every value below is copied, never re-derived, from two
+// reviewed public-candidate fixtures:
+//   weekday-replay.public-candidate.json
+//     SHA-256 fee8a68a33152e95536e2631cfd498d431f9584cac1131056362d5b71068c204
+//   matched-replay.noaa.public-candidate.json (optional weather branch)
+//     SHA-256 9ab1b385f7182b02abac117373e9507bf03bd05ccd49489649d6aad7f02dc38e
+// Only public road context, reviewed hourly aggregates (counts, means, average
+// hourly p50/p85) and sanitized single-row excerpts appear here. No real
+// segment/zone IDs, job IDs, purchase flags, speed limits, above-limit shares,
+// returned geometry, account identifiers or raw captures — the single
+// <example-segment-id> placeholder stands in for the returned segment code.
 window.SAMPLE_DATA.altitude = {
-  fictional: true,
-  dateFrom: "2025-01-06", dateTo: "2025-02-16", asOfDate: "2025-02-16",
-  timeFrom: "07:00:00", timeTo: "18:59:59.999", requestedHours: 504,
-  sharedWetHours: 24, episodes: 6, rainThresholdMm: 0.5, dryGuardHours: 2,
-  holidayControlsExcluded: ["2025-01-20"],
-  wetHour: "2025-01-08T08:00:00", dryHour: "2025-01-15T08:00:00",
-  weatherRain: 1.2, weatherLatitude: 37.76, weatherLongitude: -122.44,
-  timezone: "America/Los_Angeles", radiusMiles: 0.15,
-  colors: { dry: "#64748b", rain: "#0072b2" },
-  // Public OSM geography only; these frame approximate search locators, not results.
+  road: "I-280", roadName: "John F Foran Freeway", cardinal: "NE", direction: 1,
+  lengthMiles: 0.35,
+  // Schematic locator only (public coordinates near Ocean Avenue).
+  latitude: 37.727, longitude: -122.447,
+  exampleSegmentId: "<example-segment-id>",
+  asOfDate: "2025-02-16", mapSnapshot: "2025-02-01",
+  dateFrom: "2025-01-06", dateTo: "2025-02-16", timezone: "America/Los_Angeles",
+  // Mon–Fri in the API's 1 = Sunday convention.
+  daysOfWeek: [2, 3, 4, 5, 6],
+  excludedDates: [{ date: "2025-01-20", name: "Martin Luther King Jr. Day" }],
+  calendarDays: 42, weekdays: 29, daytimeHours: 12, datedRows: 348,
+  colors: { highlight: "#0072b2", base: "#64748b" },
+  // Public OSM geography only; frames the single schematic locator pin.
   locator: {
     image: "assets/map-sf-altitude.webp", projection: "EPSG:3857",
     west: -122.523, east: -122.403, south: 37.711, north: 37.785,
@@ -762,34 +777,55 @@ window.SAMPLE_DATA.altitude = {
     source: "https://www.openstreetmap.org/copyright",
     osmBase: "2026-11-25T20:42:08Z",
   },
-  // Extra zeros are invented local matching examples, not retrieved weather rows.
-  weatherMatch: {
-    trafficInterval: "08:00–09:00", weatherEnd: "09:00",
-    dryGuard: [
-      { end: "07:00", interval: "06:00–07:00", rain: 0 },
-      { end: "08:00", interval: "07:00–08:00", rain: 0 },
-      { end: "09:00", interval: "08:00–09:00", rain: 0 },
-    ],
-  },
-  // Explicit placeholders: code is a segmentId, id is an encoded zoneId.
-  roads: [
-    { key: "market", name: "Market Street", cardinal: "NE", latitude: 37.7671, longitude: -122.4295,
-      code: "<market-segment-code>", id: "<market-encoded-zone-id>", lengthMiles: 0.25,
-      dry: 9, rain: 10, dryTime: 100, rainTime: 90, dryP85: 180, rainP85: 162,
-      limit: 25, dryOver: 7, rainOver: 9, validHours: 462 },
-    { key: "mission", name: "Mission Street", cardinal: "SW", latitude: 37.7523, longitude: -122.4183,
-      code: "<mission-segment-code>", id: "<mission-encoded-zone-id>", lengthMiles: 0.28,
-      dry: 12, rain: 8, dryTime: 84, rainTime: 126, dryP85: 156, rainP85: 264,
-      limit: 25, dryOver: 5, rainOver: 3, validHours: 451 },
-    { key: "sunset", name: "Sunset Boulevard", cardinal: "S", latitude: 37.7612, longitude: -122.495,
-      code: "<sunset-segment-code>", id: "<sunset-encoded-zone-id>", lengthMiles: 0.20,
-      dry: 24, rain: 22.5, dryTime: 30, rainTime: 32, dryP85: 54, rainP85: 57,
-      limit: 30, dryOver: 14, rainOver: 23, validHours: 433 },
-    { key: "i280", name: "I-280", cardinal: "NE", latitude: 37.727, longitude: -122.447,
-      code: "<i280-segment-code>", id: "<i280-encoded-zone-id>", lengthMiles: 0.95,
-      dry: 57, rain: 60, dryTime: 60, rainTime: 57, dryP85: 96, rainP85: 87,
-      limit: 65, dryOver: 9, rainOver: 11, validHours: 470 },
+  // Table A: equal weight per dated weekday row, 29/29 usable rows per bin.
+  hourlyBins: [
+    { hour: "07:00–08:00", passes: 46.17, speed: 51.20, crossing: 25.73, p50: 23.60, p85: 32.33, rows: 29 },
+    { hour: "08:00–09:00", passes: 48.93, speed: 39.68, crossing: 40.81, p50: 39.55, p85: 55.02, rows: 29 },
+    { hour: "09:00–10:00", passes: 67.83, speed: 56.06, crossing: 23.27, p50: 21.66, p85: 28.99, rows: 29 },
+    { hour: "10:00–11:00", passes: 48.59, speed: 60.30, crossing: 20.93, p50: 20.62, p85: 23.42, rows: 29 },
+    { hour: "11:00–12:00", passes: 45.79, speed: 61.09, crossing: 20.65, p50: 20.40, p85: 22.86, rows: 29 },
+    { hour: "12:00–13:00", passes: 49.83, speed: 60.75, crossing: 20.75, p50: 20.50, p85: 23.03, rows: 29 },
+    { hour: "13:00–14:00", passes: 50.21, speed: 60.50, crossing: 20.84, p50: 20.56, p85: 23.12, rows: 29 },
+    { hour: "14:00–15:00", passes: 51.24, speed: 59.55, crossing: 21.19, p50: 21.08, p85: 23.60, rows: 29 },
+    { hour: "15:00–16:00", passes: 49.86, speed: 58.11, crossing: 22.11, p50: 21.20, p85: 25.08, rows: 29 },
+    { hour: "16:00–17:00", passes: 56.31, speed: 57.29, crossing: 22.03, p50: 21.91, p85: 24.56, rows: 29 },
+    { hour: "17:00–18:00", passes: 30.72, speed: 56.89, crossing: 22.17, p50: 21.89, p85: 24.70, rows: 29 },
+    { hour: "18:00–19:00", passes: 24.10, speed: 55.62, crossing: 22.86, p50: 22.35, p85: 25.82, rows: 29 },
   ],
-  exampleObservedCount: 48, exampleVehicleCount: 41,
-  alignmentSensitivity: { minusHour: -5, primary: -4, plusHour: -3 },
+  slowestHour: "08:00–09:00", busiestHour: "09:00–10:00",
+  // One dated API row (Friday): selected fields only.
+  datedResponseExcerpt: {
+    aggregationPeriodFrom: "2025-01-31T08:00:00", corridorDirection: 1, cardinalDirection: "NE",
+    corridorLength: 0.35, observedCount: 60, travelSpeedAvg: 55.66, travelTimeAvg: 22.64,
+    p50: 22.12, p85: 25.54,
+  },
+  // Table B: optional NOAA NCEI Global Hourly / ISD comparison at SFO.
+  noaa: {
+    station: "72494023234", stationLabel: "724940-23234", stationName: "San Francisco International Airport (SFO)",
+    stationLatitude: 37.61962, stationLongitude: -122.36562, distanceMiles: 8.6,
+    fetchEnd: "2025-02-17", stationHours: 1008, usableHours: 955, usablePct: 94.74,
+    missingHours: 53, traceHours: 61, thresholdMm: 0.5, wetDaytimeHours: 29,
+    eligibleTrafficHours: 414, minPasses: 20, eligibleWetHours: 26,
+    pairs: 21, wetDates: 6, clusters: 4, maxDaysApart: 14, dryGuardHours: 2,
+    dry: { speed: 58.25, crossing: 22.13, p85: 26.06 },
+    wet: { speed: 47.31, crossing: 31.02, p85: 38.68 },
+    diff: { speed: -10.94, speedPct: -18.8, crossing: 8.89, crossingPct: 40.2, p85: 12.62, p85Pct: 48.4 },
+    // Clock-shift sensitivity (rematched at -1 / 0 / +1 hour).
+    sensitivity: [
+      { shift: -1, pairs: 20, speed: -8.39, crossing: 7.86, p85: 10.95 },
+      { shift: 0, pairs: 21, speed: -10.94, crossing: 8.89, p85: 12.62 },
+      { shift: 1, pairs: 20, speed: -7.25, crossing: 5.55, p85: 6.45 },
+    ],
+    // Earliest pair exactly one week apart: Fri Jan. 24 (dry) vs Fri Jan. 31 (wet).
+    example: {
+      interval: "10:00–11:00", hourEnd: "11:00",
+      wet: { date: "2025-01-31", mm: 0.8, reportUtc: "18:56Z", passes: 54, speed: 56.89, crossing: 22.15, p85: 24.61 },
+      dry: { date: "2025-01-24", mm: 0.0, passes: 44, speed: 61.59, crossing: 20.46, p85: 23.15 },
+      guard: [
+        { interval: "08:00–09:00", end: "09:00", mm: 0.0, utc: "2025-01-24T16:56:00Z" },
+        { interval: "09:00–10:00", end: "10:00", mm: 0.0, utc: "2025-01-24T17:56:00Z" },
+        { interval: "10:00–11:00", end: "11:00", mm: 0.0, utc: "2025-01-24T18:56:00Z" },
+      ],
+    },
+  },
 };

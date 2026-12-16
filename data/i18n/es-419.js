@@ -2790,195 +2790,223 @@ window.SIM_I18N["es-419"] = {
 };
 
 // ---------------------------------------------------------------------------
-// Altitude: unlisted, standalone API conversation (window.ALTITUDE_CONVERSATIONS).
-// Same positional rules as above. Tool names, args, results, inline code and
-// link targets stay English. Every value shown is fictional/illustrative.
+// Altitude: unlisted, standalone API walkthrough (window.ALTITUDE_CONVERSATIONS).
+// Same positional rules as above. Tool names, args, results, inline code,
+// link targets and <example-segment-id> stay English.
+//
+// Every number-bearing string is built by window.ALTITUDE_ES_TEXT(dec) from
+// SAMPLE_DATA.altitude, so the numbers can't drift from the English. es-419
+// calls it with "." and es-ES (sparse layer) with "," for Spain's decimals.
+window.ALTITUDE_ES_TEXT = function (dec) {
+  var Ad = window.SAMPLE_DATA.altitude, N = Ad.noaa, X = N.example, R = Ad.datedResponseExcerpt;
+  function f2(x) { return Number(x).toFixed(2).replace(".", dec); }
+  function f1(x) { return (Math.round(x * 10 + 1e-6) / 10).toFixed(1).replace(".", dec); }
+  function num(x) { return String(x).replace(".", dec); }
+  function mm(x) { return Number(x).toFixed(1).replace(".", dec) + " mm"; }
+  function signed(x) { return (x < 0 ? "−" : "+") + f2(Math.abs(x)); }
+  function bin(h) { return Ad.hourlyBins.filter(function (b) { return b.hour === h; })[0]; }
+  function date(iso, year) {
+    return new Date(iso + "T12:00:00Z").toLocaleDateString("es", { day: "numeric", month: "long", year: year ? "numeric" : undefined, timeZone: "UTC" });
+  }
+  var slow = bin(Ad.slowestHour), busy = bin(Ad.busiestHour), pm = bin("16:00–17:00");
+  var rest = Ad.hourlyBins.slice(3);
+  var crossMin = Math.min.apply(Math, rest.map(function (b) { return b.crossing; }));
+  var crossMax = Math.max.apply(Math, rest.map(function (b) { return b.crossing; }));
+  var speedMin = Math.min.apply(Math, rest.map(function (b) { return b.speed; }));
+  var speedMax = Math.max.apply(Math, rest.map(function (b) { return b.speed; }));
+  var fastest = Ad.hourlyBins.reduce(function (best, b) { return b.speed > best.speed ? b : best; });
+  var pct = Math.round((busy.passes / slow.passes - 1) * 100);
+  var range = date(Ad.dateFrom) + " al " + date(Ad.dateTo, true);
+  var excl = date(Ad.excludedDates[0].date);
+  var len = num(Ad.lengthMiles);
+  return {
+    intro: "Recorrido grabado de la API de Geotab Altitude con datos históricos agregados de tráfico aprobados (del " + range + "). No se usan llamadas en vivo a la API, cuentas conectadas ni credenciales. Esta lección independiente de API no es un conector MCP.",
+    locate: "Acerquémonos a un **tramo de " + len + " millas de la " + Ad.road + " en dirección noreste** (" + Ad.roadName + ") cerca de Ocean Avenue en San Francisco, rumbo al centro. Fijar tanto el tramo corto como un solo sentido importa: el tráfico de entrada tiene hora pico por la mañana, el de salida por la tarde, y mezclarlos oculta el patrón.",
+    mapSummary: "Punto de referencia aproximado para un tramo de autopista de " + len + " millas en dirección noreste; no es geometría medida del tramo ni posiciones de vehículos en vivo.",
+    hours: "En lugar de pedir un \"día típico\" ya promediado, solicitamos **observaciones horarias con fecha** para días hábiles (lunes a viernes) del **" + range + "**, excluyendo el **" + excl + " (Día de Martin Luther King Jr.)**: eso da **" + Ad.weekdays + " días hábiles** y **" + Ad.datedRows + " horas diurnas** (de 7 a. m. a 7 p. m., hora del Pacífico en invierno).",
+    hourFields: [
+      { label: "Tramo y sentido", value: Ad.road + " cerca de Ocean Ave · dirección noreste (NE)" },
+      { label: "Longitud del tramo", value: num(R.corridorLength) + " millas" },
+      { label: "Pasadas muestreadas", value: String(R.observedCount) },
+      { label: "Velocidad media de recorrido", value: f2(R.travelSpeedAvg) + " mph" },
+      { label: "Tiempo medio de cruce", value: f2(R.travelTimeAvg) + " segundos" },
+      { label: "Cruce p50 / p85 de la hora", value: f2(R.p50) + " s / " + f2(R.p85) + " s" },
+    ],
+    hookText: "Fíjate bien en esa lectura del viernes a las 8 a. m.: el tráfico avanzaba a **" + f2(R.travelSpeedAvg) + " mph** (menos de " + Math.ceil(R.travelTimeAvg) + " segundos para cruzar). Si juzgaras la hora pico por una sola mañana de viernes, pensarías que a las 8 a. m. todo fluye. Agrupemos los **" + Ad.weekdays + " días hábiles** por hora del reloj para ver qué pasa en realidad.",
+    contrast: "**No: la hora más lenta y la hora con más pasadas muestreadas no son la misma.**\n\nEn " + Ad.weekdays + " días hábiles de invierno, de **8 a 9 a. m.** hubo las velocidades más bajas (**" + f2(slow.speed) + " mph**) y los cruces más largos (**" + f2(slow.crossing) + " s** en promedio; **" + f2(slow.p85) + " s** en el extremo lento). Una hora después, de **9 a 10 a. m.** se registraron **" + pct + " % más pasadas muestreadas** (**" + f2(busy.passes) + "** frente a **" + f2(slow.passes) + "** por hora de día hábil), y aun así el tráfico volvió a **" + f2(busy.speed) + " mph** (**" + f2(busy.crossing) + " s**).",
+    contrastAria: "Tiempo de cruce en segundos. Tiempo medio de cruce: 08:00–09:00 " + f2(slow.crossing) + ", 09:00–10:00 " + f2(busy.crossing) + ". Cruce p85 horario promedio: 08:00–09:00 " + f2(slow.p85) + ", 09:00–10:00 " + f2(busy.p85) + ".",
+    contrastNote: "Eje de segundos compartido en " + Ad.weekdays + " días hábiles (del " + range + ", sin el " + excl + "). El p85 muestra el 15 % más lento de los cruces dentro de cada hora, promediado en " + Ad.weekdays + " fechas; no es un percentil combinado. Datos históricos agregados de tráfico: Geotab Altitude.",
+    contrastBars: ["08:00–09:00 (" + f2(slow.speed) + " mph)", "09:00–10:00 (" + f2(busy.speed) + " mph)"],
+    whyText: "¿Cómo puede una hora con *menos* pasadas muestreadas avanzar mucho más lento? Dos razones comunes: la congestión severa limita cuántos vehículos logran pasar un cuello de botella en una hora, y la mezcla de flotas comerciales en la muestra de Altitude suele alcanzar su pico justo después del atasco de las 8 a. m. Fíjate también en cómo el p85 del extremo lento sube a **" + Math.round(slow.p85) + " segundos** a las 8 a. m.: las mañanas muy congestionadas elevan el tiempo medio de cruce muy por encima de ese viernes fluido que acabamos de ver.",
+    profile: "Al ampliar la vista a las " + Ad.daytimeHours + " horas diurnas (" + Ad.datedRows + " filas de días hábiles, " + Ad.weekdays + " por franja) se ve lo marcado que es ese embudo de las 8 a. m. A partir de las 10 a. m., los tiempos de cruce se estabilizan en **" + f1(crossMin) + "–" + f1(crossMax) + " segundos** (~" + Math.round(speedMin) + "–" + Math.round(speedMax) + " mph) el resto del día, incluso durante un segundo repunte de pasadas muestreadas de **4 a 5 p. m.** (**" + f2(pm.passes) + " pasadas**, **" + f2(pm.speed) + " mph**).",
+    profileCrossNote: "Mismo peso para cada uno de los " + Ad.weekdays + " días hábiles por hora (hora del Pacífico en invierno). Las velocidades medias van de " + f2(slow.speed) + " mph (08:00) a " + f2(fastest.speed) + " mph (" + fastest.hour.slice(0, 5) + ").",
+    weather: "Para explorar si el clima húmedo coincidió con cruces más lentos en este mismo tramo de " + len + " millas de la " + Ad.road + ", combinamos el tráfico horario de Altitude con otra fuente pública: **observaciones meteorológicas de la NOAA en el Aeropuerto Internacional de San Francisco (SFO)**, a unas **" + num(N.distanceMiles) + " millas al sur**.\n\nEsta verificación opcional abarca **todos los días de invierno** (hábiles y fines de semana, del " + range + "; " + N.eligibleTrafficHours + " horas diurnas con al menos " + N.minPasses + " pasadas muestreadas). Cada hora en que SFO registró al menos **" + mm(N.thresholdMm) + "** de precipitación se empareja con la hora seca más cercana del **mismo día de la semana y la misma hora** dentro de " + N.maxDaysApart + " días, exigiendo **" + mm(0) + " (no traza)** en esa hora y en las dos anteriores, y excluyendo el " + excl + " (Día de Martin Luther King Jr.) como control seco.",
+    timelineAria: "Un par de ejemplo. Ambas filas comparan " + X.interval + " en viernes: SFO registró " + mm(X.wet.mm) + " el " + X.wet.date + " y " + mm(X.dry.mm) + " el " + X.dry.date + ". Las casillas secas anteriores son verificaciones, no horas de tráfico comparadas.",
+    timelineSummary: "Ambas filas comparan " + X.interval + " PST en viernes. SFO registró " + mm(X.wet.mm) + " el 31 de enero (" + f2(X.wet.speed) + " mph, " + f2(X.wet.crossing) + " s, " + X.wet.passes + " pasadas) frente a " + mm(X.dry.mm) + " el 24 de enero (" + f2(X.dry.speed) + " mph, " + f2(X.dry.crossing) + " s, " + X.dry.passes + " pasadas). Las dos casillas anteriores del 24 de enero solo confirman que el día seco no venía de una lluvia que se estaba secando.",
+    wetLabel: "Precipitación en SFO (" + mm(X.wet.mm) + ")",
+    dryLabel: "Control seco emparejado (" + mm(X.dry.mm) + ")",
+    timelineNote: "Este único par muestra precipitación ligera (" + mm(X.wet.mm) + ") para ilustrar cómo funciona el emparejamiento; no es el promedio de " + N.pairs + " pares. Los reportes de SFO llegan a las HH:56 UTC, se convierten a la hora del Pacífico en invierno y se alinean con el final de la hora. La estación está a ~" + num(N.distanceMiles) + " millas de la " + Ad.road + "; la alineación en PST invernal tiene respaldo empírico, mientras que el comportamiento con horario de verano (DST) no está verificado.",
+    result: "En **" + N.pairs + " pares de horas emparejadas** (que abarcan **" + N.wetDates + " fechas con lluvia** y **" + N.clusters + " episodios de precipitación**, incluidas horas de tormenta más intensas en febrero), la " + Ad.road + " en dirección noreste promedió **" + f2(Math.abs(N.diff.speed)) + " mph menos** y tardó **" + f2(N.diff.crossing) + " segundos más** en cruzarse cuando SFO registró ≥ " + mm(N.thresholdMm) + " de precipitación. El tiempo de cruce del extremo lento (p85 horario promedio) se alargó **" + f2(N.diff.p85) + " segundos**, casi un 50 % más.",
+    resultTitle: "Tiempo de cruce en la " + Ad.road + " · " + N.pairs + " pares emparejados (segundos)",
+    resultAria: "Tiempo de cruce en segundos en " + N.pairs + " pares emparejados. Tiempo medio de cruce: seco comparable " + f2(N.dry.crossing) + ", precipitación en SFO " + f2(N.wet.crossing) + ". Cruce p85 horario promedio: seco comparable " + f2(N.dry.p85) + ", precipitación en SFO " + f2(N.wet.p85) + ".",
+    resultSeries: ["Seco comparable", "Precipitación en SFO (≥" + mm(N.thresholdMm) + ")"],
+    resultNote: "Mismo peso para cada uno de los " + N.pairs + " pares emparejados (" + N.wetDates + " fechas con lluvia, " + N.clusters + " episodios). El p85 horario promedio es un promedio de los p85 horarios con fecha, no un percentil combinado.",
+    speedNote: "Solo descriptivo: no prueba que la precipitación causara la desaceleración. SFO está a ~" + num(N.distanceMiles) + " millas (una estación de referencia, no condiciones medidas en la " + Ad.road + "). Al desplazar la alineación del reloj ±1 h, las velocidades siguen siendo más bajas (" + N.sensitivity.map(function (x) { return signed(x.speed); }).join(" / ") + " mph). Observaciones de estación: NOAA NCEI Global Hourly / ISD (SFO " + N.stationLabel + "); filtradas, alineadas y emparejadas para esta reproducción. No implica respaldo de la NOAA.",
+    scope: "Mantén claro el alcance: **" + N.pairs + " pares en " + N.wetDates + " fechas con lluvia** muestran una asociación invernal clara, no una prueba de que la lluvia por sí sola causara cada desaceleración; además, las mediciones de un aeropuerto a " + num(N.distanceMiles) + " millas pueden diferir del pavimento exacto de la autopista.",
+    shows: "En este tramo de " + len + " millas de la " + Ad.road + " en dirección noreste (del " + range + ", " + Ad.weekdays + " días hábiles), de 8 a 9 a. m. hubo los cruces más largos (" + f2(slow.crossing) + " s; p85 " + f2(slow.p85) + " s), mientras que de 9 a 10 a. m. hubo más pasadas muestreadas (" + f2(busy.passes) + ") y velocidades más altas (" + f2(busy.speed) + " mph). En la verificación opcional con SFO, " + N.pairs + " pares emparejados con precipitación promediaron " + f2(Math.abs(N.diff.speed)) + " mph menos y " + f2(N.diff.crossing) + " s más.",
+  };
+};
 window.SIM_I18N["es-419"].altitude = { ui: {}, nodes: {} };
 window.SIM_I18N["es-419"].altitude.ui = {
-  "meta.title": "Altitude — Simulador de conversación",
-  "hdr.sub": "Conversación ilustrativa con la API · no en vivo",
+  "meta.title": "Altitude — Recorrido de la API",
+  "hdr.sub": "Recorrido grabado de la API · no en vivo",
   "hdr.connect": "Guía de la API de Altitude",
   "conn.off": "Ejemplo grabado · sin conexión",
   "conn.geotab": "Pasos de API grabados · sin conexión",
-  "empty.kicker": "Demo ilustrativa de Altitude",
+  "empty.kicker": "Recorrido grabado de Altitude",
   "empty.title": "Explora una pregunta sobre tráfico agregado.",
-  "empty.body": "Elige prompts para reproducir resultados ficticios con solicitudes documentadas de la API.",
-  "footer.note": "<strong>Simulación ilustrativa.</strong> Todos los valores de tráfico, clima y respuestas son ficticios, no hallazgos sobre estas vías. Sin conexión en vivo a la API ni credenciales. Esta demostración independiente de la API no es un conector MCP.",
+  "empty.body": "Elige prompts para reproducir resultados históricos agregados con solicitudes documentadas de la API.",
+  "footer.note": "<strong>Recorrido grabado de la API.</strong> Datos históricos agregados de tráfico: Geotab Altitude. Observaciones de estación opcionales: NOAA NCEI Global Hourly / ISD (no implica respaldo). Mapa base © colaboradores de OpenStreetMap (ODbL). Sin conexión en vivo a la API ni credenciales. Esta lección independiente de API no es un conector MCP.",
   "tool.calling": "Mostrando {name}…",
   "tool.aria": "Paso de API grabado {name}: mostrar la solicitud y la respuesta de ejemplo",
-  "tool.hint": "Estos son <strong>ejemplos de API grabados</strong>, no llamadas en vivo. Expande una tarjeta para revisar la estructura documentada de la solicitud y un extracto de respuesta ficticio. Los trabajos reales requieren acceso autorizado a la API, sondeo y paginación.",
+  "tool.hint": "Estos son <strong>ejemplos de API grabados</strong>, no llamadas en vivo. Expande una tarjeta para revisar la estructura documentada de la solicitud y los campos seleccionados de la respuesta. Los trabajos reales requieren acceso autorizado a la API, sondeo y paginación.",
   "settings.playbackBody": "Elige qué tan rápido se reproduce la conversación de API grabada.",
-  "speed.realisticCopy": "Reproducción ilustrativa más lenta, no una garantía de latencia. Haz clic en la transcripción para adelantar.",
-  "endcard.foot": "Flujo de trabajo ilustrativo con datos agregados · no es una conexión en vivo",
+  "speed.realisticCopy": "Reproducción grabada más lenta, no una garantía de latencia. Haz clic en la transcripción para adelantar.",
+  "endcard.foot": "Flujo de trabajo grabado con datos agregados · no es una conexión en vivo",
   "endcard.cta": "Lee la guía de la API de Altitude →",
 };
-var altitudeEsChanges = window.SAMPLE_DATA.altitude.roads.map(function (r) { return { road: r, delta: r.rain - r.dry }; });
-var altitudeEsSlowerChanges = altitudeEsChanges.filter(function (x) { return x.delta < 0; });
-var altitudeEsFasterChanges = altitudeEsChanges.filter(function (x) { return x.delta > 0; });
-var altitudeEsSlowerCount = altitudeEsSlowerChanges.length;
-var altitudeEsFasterCount = altitudeEsFasterChanges.length;
-var altitudeEsLargestSlower = altitudeEsSlowerChanges.length ? altitudeEsSlowerChanges.reduce(function (best, x) { return x.delta < best.delta ? x : best; }) : null;
-var altitudeEsLargestFaster = altitudeEsFasterChanges.length ? altitudeEsFasterChanges.reduce(function (best, x) { return x.delta > best.delta ? x : best; }) : null;
-function altitudeEsSignedMph(delta) { return (delta < 0 ? "−" : "+") + String(Math.abs(delta)).replace(".", ",") + " mph"; }
-var altitudeEsChangeSummary = [];
-if (altitudeEsLargestSlower) altitudeEsChangeSummary.push(altitudeEsLargestSlower.road.name + " presenta el mayor cambio hacia más lento (" + altitudeEsSignedMph(altitudeEsLargestSlower.delta) + ")");
-if (altitudeEsLargestFaster) altitudeEsChangeSummary.push(altitudeEsLargestFaster.road.name + " presenta el mayor cambio hacia más rápido (" + altitudeEsSignedMph(altitudeEsLargestFaster.delta) + ")");
-var altitudeEsData = window.SAMPLE_DATA.altitude;
-var altitudeEsWetDate = altitudeEsData.wetHour.slice(0, 10), altitudeEsDryDate = altitudeEsData.dryHour.slice(0, 10);
-var altitudeEsWetDay = new Date(altitudeEsWetDate + "T12:00:00").toLocaleDateString("es-419", { weekday: "long" });
-var altitudeEsDaysApart = Math.abs(Math.round((Date.parse(altitudeEsDryDate) - Date.parse(altitudeEsWetDate)) / 86400000));
-var altitudeEsDateGap = altitudeEsDaysApart % 7 === 0
-  ? (altitudeEsDaysApart / 7 + (altitudeEsDaysApart / 7 === 1 ? " semana" : " semanas"))
-  : (altitudeEsDaysApart + (altitudeEsDaysApart === 1 ? " día" : " días"));
-var altitudeEsDateRange = new Date(altitudeEsData.dateFrom + "T12:00:00").toLocaleDateString("es-419", { day: "numeric", month: "long" }) +
-  " al " + new Date(altitudeEsData.dateTo + "T12:00:00").toLocaleDateString("es-419", { day: "numeric", month: "long", year: "numeric" });
-var altitudeEsClockRange = altitudeEsData.timeFrom.slice(0, 5) + " a " + String((parseInt(altitudeEsData.timeTo.slice(0, 2), 10) + 1) % 24).padStart(2, "0") + ":00";
+var altitudeEsT = window.ALTITUDE_ES_TEXT(".");
+var altitudeEsAd = window.SAMPLE_DATA.altitude;
 window.SIM_I18N["es-419"].altitude.nodes = {
   "altitude": {
-    h: "b0987d6c",
+    h: "7d932bb2",
     events: [
-      /*0 system*/ { text: "El uso de datos reales en esta demostración pública está pendiente de revisión y aprobación con el equipo de Altitude. Todo el tráfico, el clima, las identidades y los resultados que aparecen abajo son ficticios; no hay llamadas en vivo ni cuentas conectadas." },
+      /*0 system*/ { text: altitudeEsT.intro },
     ],
     choices: [
-      { label: "¿El tráfico se vuelve más lento cuando llueve?",
-        say: "Estoy estudiando San Francisco. ¿El tráfico se vuelve más lento cuando llueve?" },
+      { label: "¿Cuándo va más lenta la I-280, y cuándo hay más tráfico?",
+        say: "¿Cuándo va más lento este tramo de la I-280 en dirección noreste? ¿Es también cuando Altitude muestrea más tráfico?" },
     ],
   },
-  "altitude-scope": {
-    h: "4e5a9544",
+  "altitude-locate": {
+    h: "f5870639",
     events: [
-      /*0 assistant*/ { text: "Probaré si la lluvia coincide con tráfico más lento en los mismos tramos cortos. Para evitar que un promedio de toda la ciudad oculte el patrón, usaré cuatro tramos cerca de Market con Church, Mission con 24th, Sunset con Judah y la I-280 cerca de Ocean, del " + altitudeEsDateRange + ", entre las " + altitudeEsClockRange + ". Cada tramo se comparará con sus propias horas secas similares." },
-      /*1 map*/ { title: "Cuatro ubicaciones de búsqueda propuestas en San Francisco",
-        layerLabel: "Ubicaciones de búsqueda · norte ↑",
-        summary: "Coordenadas aproximadas de búsqueda para cuatro tramos cortos. Los puntos son referencias de ubicación, no vehículos ni límites medidos de los tramos.",
+      /*0 assistant*/ { text: altitudeEsT.locate },
+      /*1 map*/ { title: "Ubicación esquemática · I-280 en dirección noreste cerca de Ocean Avenue",
+        layerLabel: "Ubicación aproximada · norte ↑",
+        pins: ["I-280 NE · cerca de Ocean Ave"],
+        summary: altitudeEsT.mapSummary,
         disclosure: "Mapa base público: © colaboradores de OpenStreetMap · ODbL · openstreetmap.org/copyright. Ilustración estática, no un mapa en vivo." },
-      /*2 assistant*/ { text: "Estos puntos solo son lugares de inicio para la búsqueda. Usaré la geometría y el sentido devueltos antes de pedir mediciones de tráfico." },
+      /*2 tool*/ { summary: "Ejemplo grabado · trabajo aceptado" },
+      /*3 tool*/ { summary: "Ejemplo grabado · el sondeo llega a DONE" },
+      /*4 tool*/ { summary: "Ejemplo grabado · búsqueda del tramo (campos seleccionados)" },
+      /*5 assistant*/ { text: "Altitude convierte la ubicación en un tramo de vía con sentido. Pedir la dirección +1 sigue la orientación noreste de ese tramo. Ahora obtengamos velocidades y tiempos de cruce horarios con fecha durante seis semanas de invierno." },
     ],
-    choices: [{ label: "Usar esos tramos y fechas",
-      say: "Sí. Encuentra esos tramos cortos y mantén fijas las fechas y los sentidos." }],
-  },
-  "altitude-segments": {
-    h: "81f473f9",
-    events: [
-      /*0 assistant*/ { text: "Resolveré cada lugar como un tramo vial corto y direccional. Las tarjetas expandibles de la API conservan los detalles exactos de la solicitud y la respuesta ficticia." },
-      /*1 tool*/ { summary: "Ejemplo ficticio · trabajo aceptado" },
-      /*2 tool*/ { summary: "Ejemplo ficticio · el sondeo llega a DONE" },
-      /*3 tool*/ { summary: "Ejemplo ficticio · extracto del resultado" },
-      /*4 assistant*/ { text: "Ya tengo cuatro tramos cortos con un sentido de viaje confirmado. Ahora pediré mediciones horarias con fecha para cada uno por separado." },
-    ],
-    choices: [
-      { label: "Obtener velocidades y tiempos de recorrido por hora, con fecha",
-        say: "Para cada tramo seleccionado, obtén por hora y con fecha la velocidad media de recorrido, el tiempo de recorrido, la proporción por encima del límite y el tiempo de recorrido del percentil 85. Mantén los sentidos por separado." },
-    ],
+    choices: [{ label: "Obtener horas de días hábiles con fecha",
+      say: "Obtén velocidades y tiempos de cruce horarios con fecha para ese tramo, solo en días hábiles." }],
   },
   "altitude-hours": {
-    h: "4e48d942",
+    h: "f7a9e25d",
     events: [
-      /*0 assistant*/ { text: "Obtendré mediciones horarias con fecha de velocidad y tiempo de cruce para cada tramo. La demo expande una sola vez la solicitud de Mission; la misma solicitud acotada se ejecuta por separado para los otros tres tramos." },
-      /*1 tool*/ { summary: "Ejemplo ficticio · trabajo aceptado" },
-      /*2 tool*/ { summary: "Ejemplo ficticio · el sondeo llega a DONE" },
-      /*3 tool*/ { summary: "Ejemplo ficticio · extracto del resultado" },
-      /*4 hour-card*/ { kicker: "Vista legible · misma fila de respuesta ficticia",
-        title: "Una hora devuelta en un tramo corto", ariaLabel: "Una hora ficticia devuelta para Mission Street",
-        fields: [
-          { label: "Fecha e intervalo", value: window.SAMPLE_DATA.altitude.wetHour.slice(0, 10) + " · " + window.SAMPLE_DATA.altitude.weatherMatch.trafficInterval },
-          { label: "Tramo y sentido de viaje", value: window.SAMPLE_DATA.altitude.roads[1].name + " · sentido suroeste (SW)" },
-          { label: "Velocidad media de recorrido", value: window.SAMPLE_DATA.altitude.roads[1].rain + " mph" },
-          { label: "Tiempo de cruce del tramo", value: window.SAMPLE_DATA.altitude.roads[1].rainTime + " segundos" },
-          { label: "Pasadas muestreadas", value: String(window.SAMPLE_DATA.altitude.exampleObservedCount) },
-          { label: "Longitud del tramo", value: window.SAMPLE_DATA.altitude.roads[1].lengthMiles + " millas" },
-        ],
-        note: "Describe un tramo corto y una fila horaria, no un trayecto completo, todo el tráfico de la vía ni recorridos vinculados." },
-      /*5 assistant*/ { text: "Esta es una fila horaria legible. Antes de comparar el clima, eliminaré las mediciones faltantes y confirmaré que los cuatro tramos tengan suficientes horas coincidentes." },
+      /*0 assistant*/ { text: altitudeEsT.hours },
+      /*1 tool*/ { summary: "Ejemplo grabado · trabajo aceptado" },
+      /*2 tool*/ { summary: "Ejemplo grabado · el sondeo llega a DONE" },
+      /*3 tool*/ { summary: "Ejemplo grabado · una fila horaria con fecha (campos seleccionados)" },
+      /*4 hour-card*/ { kicker: "Una hora de día hábil con fecha · campos seleccionados",
+        title: "Viernes 31 de enero de 2025 · 08:00–09:00 PST",
+        ariaLabel: "Una hora de día hábil con fecha en la I-280 cerca de Ocean Ave, dirección noreste",
+        fields: altitudeEsT.hourFields,
+        note: "Es una sola mañana de viernes, no el promedio de " + altitudeEsAd.weekdays + " días hábiles. Las pasadas muestreadas no son el tráfico total de la vía ni vehículos únicos." },
+      /*5 assistant*/ { text: altitudeEsT.hookText },
+    ],
+    choices: [{ label: "Agrupar los " + altitudeEsAd.weekdays + " días hábiles por hora" }],
+  },
+  "altitude-contrast": {
+    h: "db7623ff",
+    events: [
+      /*0 assistant*/ { text: altitudeEsT.contrast },
+      /*1 dotplot*/ { title: "Tiempo de cruce · 08:00–09:00 frente a 09:00–10:00 (segundos)",
+        ariaLabel: altitudeEsT.contrastAria,
+        series: ["08:00–09:00 (la más lenta)", "09:00–10:00 (la más muestreada)"],
+        unit: "segundos",
+        items: ["Tiempo medio de cruce", "Cruce p85 horario promedio"],
+        note: altitudeEsT.contrastNote },
+      /*2 chart*/ { title: "Pasadas muestreadas medias por hora de día hábil (pasadas)",
+        bars: altitudeEsT.contrastBars,
+        note: "Las pasadas muestreadas van en su propio eje, separado del tiempo de cruce. Reflejan los vehículos observados por Altitude, no el tráfico total de la vía ni vehículos únicos." },
+      /*3 assistant*/ { text: altitudeEsT.whyText },
     ],
     choices: [
-      { label: "Emparejar esas horas con clima de lluvia y seco" },
+      { label: "Ver las 12 horas diurnas (7 a. m. a 7 p. m.)" },
+      { label: "¿Qué pasó con precipitación en SFO?" },
+      { label: "¿Qué podemos concluir y qué no?" },
+    ],
+  },
+  "altitude-profile": {
+    h: "d8822ed7",
+    events: [
+      /*0 assistant*/ { text: altitudeEsT.profile },
+      /*1 chart*/ { title: "Tiempo medio de cruce por hora de día hábil (segundos)",
+        note: altitudeEsT.profileCrossNote },
+      /*2 chart*/ { title: "Pasadas muestreadas medias por hora de día hábil (pasadas)",
+        note: "Pasadas muestreadas ≠ tráfico total ni vehículos únicos. Las filas nulas se excluyen, nunca se cuentan como cero (las " + altitudeEsAd.daytimeHours + " franjas diurnas de días hábiles tuvieron " + altitudeEsAd.weekdays + "/" + altitudeEsAd.weekdays + " filas utilizables)." },
+    ],
+    choices: [
+      { label: "¿Qué pasó con precipitación en SFO?" },
+      { label: "¿Qué podemos concluir y qué no?" },
     ],
   },
   "altitude-weather": {
-    h: "08fe14dc",
+    h: "c106e257",
     events: [
-      /*0 assistant*/ { text: "Ahora emparejaré cada hora de tráfico con el clima modelado y buscaré una comparación seca en el mismo día de la semana y la misma hora." },
-      /*1 tool*/ { summary: "Extracto meteorológico ficticio · fuente pública independiente" },
-      /*2 timeline*/ { title: "La misma hora del " + altitudeEsWetDay + ", con " + altitudeEsDateGap + " de diferencia",
-        ariaLabel: "Ejemplos ficticios de lluvia y seco alineados. Ambos comparan " + altitudeEsData.weatherMatch.trafficInterval + " en " + altitudeEsWetDay + ". Los dos intervalos secos anteriores son comprobaciones, no observaciones de tráfico emparejadas.",
-        summary: "Ambas filas comparan " + altitudeEsData.weatherMatch.trafficInterval + ". Las casillas secas anteriores solo confirman que el día de comparación ya estaba seco.",
-        wetLabel: "Ejemplo con lluvia modelada", dryLabel: "Ejemplo seco emparejado",
-        wetMatchedLabel: "Hora lluviosa de comparación", dryMatchedLabel: "Hora seca de comparación", guardLabel: "Comprobación seca anterior", notUsedLabel: "No se compara",
-        wetWeatherLabel: "El total de lluvia termina", dryWeatherLabel: "El total seco termina",
-        note: "Los totales meteorológicos usan la hora final del intervalo. Un estudio real debe verificar el reloj del tráfico antes de unir las fuentes." },
+      /*0 assistant*/ { text: altitudeEsT.weather },
+      /*1 tool*/ { summary: "Extracto grabado de NOAA/SFO · 24 de enero frente a 31 de enero, " + altitudeEsAd.noaa.example.interval + " PST" },
+      /*2 timeline*/ { title: "La misma hora del viernes, con una semana de diferencia (un par de ejemplo)",
+        ariaLabel: altitudeEsT.timelineAria,
+        summary: altitudeEsT.timelineSummary,
+        wetLabel: altitudeEsT.wetLabel, dryLabel: altitudeEsT.dryLabel,
+        matchedLabel: "Hora emparejada", guardLabel: "Verificación seca previa", notUsedLabel: "No comparada", endsLabel: "termina",
+        note: altitudeEsT.timelineNote },
     ],
-    choices: [
-      { label: "¿Los cuatro tramos se comportan igual?" },
-    ],
+    choices: [{ label: "Comparar los " + altitudeEsAd.noaa.pairs + " pares emparejados" }],
   },
-  "altitude-compare": {
-    h: "7bc08916",
+  "altitude-weather-result": {
+    h: "be1cfb4e",
     events: [
-      /*0 assistant*/ { text: "No. En este panel ficticio, " + altitudeEsSlowerCount + " tramos son más lentos y " + altitudeEsFasterCount + " más rápidos durante la lluvia modelada." },
-      /*1 map*/ { title: "Resultado · " + altitudeEsSlowerCount + " más lentos, " + altitudeEsFasterCount + " más rápidos",
-        layerLabel: "Lluvia modelada − seco emparejado (mph) · norte ↑",
-        summary: altitudeEsChangeSummary.join("; ") + ". Más rápido no significa necesariamente más seguro, y esta comparación no demuestra que la lluvia causara ninguno de los patrones.",
-        disclosure: "Mapa base público: © colaboradores de OpenStreetMap · ODbL. Ubicaciones aproximadas de búsqueda con resultados inventados; no es un mapa en vivo." },
-      /*2 assistant*/ { text: "El resultado útil es el patrón mixto, no un sí o no para toda la ciudad. Los promedios por tramo muestran dónde investigar después." },
+      /*0 assistant*/ { text: altitudeEsT.result },
+      /*1 dotplot*/ { title: altitudeEsT.resultTitle,
+        ariaLabel: altitudeEsT.resultAria,
+        series: altitudeEsT.resultSeries,
+        unit: "segundos",
+        items: ["Tiempo medio de cruce", "Cruce p85 horario promedio"],
+        note: altitudeEsT.resultNote },
+      /*2 chart*/ { title: "Velocidad media horaria · " + altitudeEsAd.noaa.pairs + " pares emparejados (mph)",
+        bars: ["Seco comparable", "Precipitación en SFO"],
+        note: altitudeEsT.speedNote },
+      /*3 assistant*/ { text: altitudeEsT.scope },
     ],
-    choices: [
-      { label: "¿Podría cambiar la conducción sin mucho tiempo extra?" },
-      { label: "¿Qué pasa con los recorridos más lentos?" },
-    ],
-  },
-  "altitude-behavior": {
-    h: "15bdb21f",
-    events: [
-      /*0 assistant*/ { text: "Sunset cambia poco en el tiempo medio de cruce, de 30 a 32 segundos, pero su proporción horaria por encima del límite cambia del 14% al 23%. La distribución puede moverse aunque el promedio apenas cambie." },
-      /*1 chart*/ { title: "Ilustrativo · Sunset · tiempo medio de recorrido (segundos)",
-        bars: ["Seco comparable", "Lluvia modelada"], note: "Escala fija de 0–40 segundos." },
-      /*2 chart*/ { title: "Ilustrativo · Sunset · proporción horaria media con velocidad promedio del tramo superior a 30 mph (%)",
-        bars: ["Seco comparable", "Lluvia modelada"], note: "Escala fija de 0–100%." },
-      /*3 assistant*/ { text: "Ese porcentaje usa la velocidad media de cada pasada a lo largo de todo el tramo. No es una lectura del momento más rápido ni evidencia de riesgo de colisión." },
-    ],
-    choices: [
-      { label: "Mostrar también los recorridos más lentos" },
-      { label: "¿Qué debería verificar?" },
-    ],
-  },
-  "altitude-tail": {
-    h: "29403965",
-    events: [
-      /*0 assistant*/ { text: "En el tramo corto de Mission aumentan tanto el tiempo medio de cruce como el indicador del extremo más lento." },
-      /*1 dotplot*/ { title: "Ilustrativo · comparación de tiempos de cruce de Mission (segundos)",
-        ariaLabel: "Comparación ficticia de Mission en segundos. Tiempo medio: seco comparable 84, lluvia modelada 126. Marcador p85 horario medio: seco comparable 156, lluvia modelada 264.",
-        dryLabel: "Seco comparable", rainLabel: "Lluvia modelada", unit: "segundos",
-        items: ["Tiempo medio de cruce", "Marcador p85 horario medio"],
-        note: "Eje compartido en segundos. La fila del extremo más lento es el tiempo medio horario de cruce del percentil 85." },
-      /*2 assistant*/ { text: "El extremo más lento aumenta más que el promedio. Esto ayuda a detectar problemas de fiabilidad que una media puede ocultar." },
-    ],
-    choices: [{ label: "¿Qué debería verificar?" }],
+    choices: [{ label: "¿Qué debo tener en cuenta antes de actuar?" }],
   },
   "altitude-limits": {
-    h: "aa8dbacd",
+    h: "67dc8184",
     events: [
-      /*0 assistant*/ { text: "Antes de tratar esto como evidencia, verifica los sentidos de los tramos, los relojes del tráfico y el clima, la cobertura y la ponderación. Compara suficientes episodios de lluvia independientes para que un solo día no domine." },
-      /*1 hour-card*/ { kicker: "Conclusión", title: "Qué dice esta comparación",
-        ariaLabel: "Resumen de lo que sugiere la comparación ficticia, lo que no demuestra y qué revisar después",
+      /*0 assistant*/ { text: "Antes de extender este método a otro corredor u otra temporada, separa lo que los números realmente respaldan de lo que dejan abierto." },
+      /*1 hour-card*/ { kicker: "Límites", title: "Lo que establece este recorrido",
+        ariaLabel: "Resumen de lo que muestra el recorrido, lo que no prueba y lo que conviene verificar después",
         fields: [
-          { label: "Sugiere", value: "La lluvia no coincide con el mismo cambio de velocidad en todos los tramos." },
-          { label: "No demuestra", value: "Que la lluvia causara las diferencias ni que un tráfico más rápido fuera más seguro." },
-          { label: "Revisar después", value: "Relojes, sentidos, cobertura, ponderación y episodios de lluvia independientes." },
+          { label: "Lo que muestra", value: altitudeEsT.shows },
+          { label: "Lo que no prueba", value: "Tráfico total de la vía o vehículos únicos, patrones en el sentido opuesto o en toda la ciudad, causalidad por la lluvia, condiciones del pavimento en la I-280, porcentajes de exceso del límite de velocidad, ni resultados de seguridad en entregas o eventos bruscos." },
+          { label: "Qué verificar después", value: "La zona horaria oficial de la API de Altitude y su comportamiento con el horario de verano (DST) antes de abarcar cambios de hora, la geometría direccional exacta de cualquier tramo nuevo y observaciones meteorológicas más cercanas al estudiar tormentas localizadas." },
         ],
-        note: "Las mediciones agregadas por tramo no identifican conductores individuales ni recorridos vinculados." },
+        note: "Datos históricos agregados de tráfico: Geotab Altitude. Observaciones de estación (rama opcional): NOAA NCEI Global Hourly / ISD (SFO, no implica respaldo). Mapa base: © colaboradores de OpenStreetMap (ODbL). Los datos agregados nunca identifican conductores individuales ni viajes vinculados." },
     ],
-    choices: [
-      { label: "¿Cuál sería un buen seguimiento?" },
-    ],
+    choices: [{ label: "¿Cómo puedo probar esto en mis propias vías?" }],
   },
   "altitude-next": {
-    h: "c3c8afda",
+    h: "759b0e2b",
     events: [
-      /*0 assistant*/ { text: "Cuando el tráfico de reparto se vuelve más lento con lluvia, ¿también bajan los eventos bruscos? Esa es la siguiente pregunta útil y esta demo no la ha respondido. Un seguimiento necesitaría definiciones de eventos, un grupo defendible de vehículos de reparto y una medida de exposición.\n\nPara probar este flujo con datos autorizados, sigue la [guía de configuración de la API de Altitude](https://altitudehelp.geotab.com/api-guide/getting-started/before-you-begin#Getting-Altitude-Credentials). Guarda la clave de API en un backend protegido o almacén de secretos, nunca en un chat. Este simulador no conecta una cuenta." },
+      /*0 assistant*/ { text: "Buenas preguntas siguientes para ejecutar con tu propio acceso autorizado a Altitude: compara el **sentido opuesto, hacia el suroeste**, en la I-280 (donde el viaje de la tarde alcanza su pico), prueba una ventana más amplia de varios meses después de confirmar el manejo del horario de verano, o compara dos corredores paralelos con el mismo flujo direccional.\n\nPara ejecutar trabajos en vivo sobre tu propia geografía autorizada, sigue la [guía de configuración de la API de Altitude](https://altitudehelp.geotab.com/api-guide/getting-started/before-you-begin#Getting-Altitude-Credentials). Guarda tu clave de API en un backend protegido o almacén de secretos; nunca pegues credenciales en un chat. Este simulador no conecta una cuenta." },
     ],
-    choices: [
-      { label: "Reiniciar esta conversación de Altitude" },
-    ],
+    choices: [{ label: "Reiniciar este recorrido de Altitude" }],
   },
 };

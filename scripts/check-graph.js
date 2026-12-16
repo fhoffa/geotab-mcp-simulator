@@ -193,8 +193,8 @@ var EVENT_FIELDS = {
   tool: { all: ["summary"], req: ["summary"] },
   chart: { all: ["title", "bars", "columns", "rows", "note"], req: ["title"] },
   "hour-card": { all: ["kicker", "title", "ariaLabel", "fields", "note"], req: ["title", "fields", "note"] },
-  timeline: { all: ["title", "ariaLabel", "summary", "wetLabel", "dryLabel", "matchedLabel", "wetMatchedLabel", "dryMatchedLabel", "guardLabel", "notUsedLabel", "weatherLabel", "wetWeatherLabel", "dryWeatherLabel", "note"], req: ["title", "summary", "wetLabel", "dryLabel", "wetMatchedLabel", "dryMatchedLabel", "guardLabel", "notUsedLabel", "wetWeatherLabel", "dryWeatherLabel", "note"] },
-  dotplot: { all: ["title", "ariaLabel", "dryLabel", "rainLabel", "unit", "items", "note"], req: ["title", "dryLabel", "rainLabel", "unit", "items", "note"] },
+  timeline: { all: ["title", "ariaLabel", "summary", "wetLabel", "dryLabel", "matchedLabel", "guardLabel", "notUsedLabel", "endsLabel", "note"], req: ["title", "ariaLabel", "summary", "wetLabel", "dryLabel", "matchedLabel", "guardLabel", "notUsedLabel", "endsLabel", "note"] },
+  dotplot: { all: ["title", "ariaLabel", "series", "unit", "items", "note"], req: ["title", "ariaLabel", "series", "unit", "items", "note"] },
   map: { all: ["title", "summary", "layerLabel", "disclosure", "zone", "pins"], req: ["title", "summary"] },
   media: { all: ["caption", "fallbackText"], req: ["caption", "fallbackText"] },
   slide: { all: ["caption", "alt"], req: ["caption", "alt"] },
@@ -212,7 +212,7 @@ function englishOf(n) {
     spec.all.forEach(function (k) {
       var v = ev[k];
       if (v == null) return;
-      if (k === "bars" || k === "pins" || k === "rows" || k === "items") v = v.map(function (x) { return x.label; });
+      if (k === "bars" || k === "pins" || k === "rows" || k === "items" || k === "series") v = v.map(function (x) { return x.label; });
       else if (k === "fields") v = v.map(function (x) { return [x.label, x.value]; });
       else if (k === "zone") v = v.label;
       else if (k === "stages") v = v.map(function (st) {

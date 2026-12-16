@@ -1,21 +1,51 @@
-# Standalone Altitude API conversation
+# Standalone Altitude API walkthrough
 
-Direct entry: `/#altitude` (for GitHub Pages, append `#altitude` to the repository's site URL). This graph is intentionally not linked from the main simulator's dialogs or scenario picker. It is unlisted, not private: every asset is public.
+Direct entry: `/#altitude` (for GitHub Pages, append `#altitude` to the repository's site URL). This graph is intentionally not linked from the main simulator's dialogs, scenario picker, `scenarios/` pages or `sitemap.xml`. It is unlisted, not private: every asset is public.
 
-This is a separate, prerecorded API lesson, **not an MCP connector or a live AI service**. All traffic/weather values, directions, lengths and returned identifiers are independently fictional. The named streets and approximate search coordinates are public location context; the demo makes no findings about them. Never enter credentials here.
+This is a separate, **prerecorded** API lesson built on approved historical Geotab Altitude aggregates — **not an MCP connector or a live AI service**. No live API calls, connected accounts or credentials are used. Never enter credentials here.
+
+## Data scope
+
+Every number lives in `SAMPLE_DATA.altitude` (`data/sample-data.js`) and is copied from two reviewed public-candidate fixtures; nodes and translations build their text, charts and cards from that block, so a value changes in one place.
+
+| Fixture | SHA-256 | Used by |
+|---|---|---|
+| `weekday-replay.public-candidate.json` | `fee8a68a33152e95536e2631cfd498d431f9584cac1131056362d5b71068c204` | default story |
+| `matched-replay.noaa.public-candidate.json` | `9ab1b385f7182b02abac117373e9507bf03bd05ccd49489649d6aad7f02dc38e` | optional weather branch |
+
+- **Road:** a 0.35-mile northeastbound (inbound) stretch of I-280 (John F Foran Freeway) near Ocean Avenue, San Francisco. The map pin is a schematic locator at `37.727, -122.447`, not surveyed geometry.
+- **Default weekday story:** dated hourly rows, Mon–Fri, Jan. 6–Feb. 16, 2025, excluding Jan. 20 (Martin Luther King Jr. Day) → 29 weekdays × 12 daytime hours (07:00–18:00 starts, winter Pacific) = 348 rows, 29/29 usable rows per hour. Each hour's metrics are averaged with equal weight per dated row.
+- **Optional weather branch:** all 7 days of the week (`daysOfWeek: []`), 414 daytime hours with ≥ 20 sampled passes, matched to [NOAA NCEI Global Hourly / ISD](https://www.ncei.noaa.gov/access/services/data/v1) observations at SFO (station 724940-23234, ~8.6 miles south). An hour with ≥ 0.5 mm is paired with the nearest dry same-weekday, same-hour within 14 days, requiring 0.0 mm (not trace) for that hour and the two before it; Jan. 20 is excluded as a dry control → 21 pairs across 6 wet dates and 4 clusters. Station reports at HH:56 UTC are aligned to the Pacific hour end; winter PST alignment is supported by a ±1 hour sensitivity check, DST behavior is unverified.
+- **Allowed in the repo/UI:** the public road name and schematic locator, reviewed aggregate counts/means/average hourly p50 and p85, sanitized single-row excerpts (`2025-01-31T08:00:00`), the `<example-segment-id>` placeholder, the 21-pair NOAA aggregates and the Jan. 24/31 example pair.
+- **Never in the repo/UI/screenshots:** real segment or encoded zone IDs, `isPurchased`, posted speed limits, `travelSpeedPctOverSpeedLimit`, returned road geometry, account/customer/vehicle/person identifiers, credentials, job IDs, operational URLs, pagination tokens, raw captures, the private matching input or the full NOAA station series. `scripts/check-altitude.js` enforces this allowlist.
 
 ## What it teaches
 
-Open with the traffic question → define a bounded comparison → resolve and inspect road segments → run separate dated hourly jobs → retrieve modeled weather separately → compare matched hours locally → distinguish speed, section time and above-limit measures → summarize what the result does and does not establish → leave a follow-up question open. Credential setup is a short link at the end, not a prerequisite wall at the beginning.
+The surprise arrives in three clicks: pin the road → peek at one deceiving Friday morning → reveal that **8–9 a.m. is the slowest hour (39.68 mph, 40.81 s) while 9–10 a.m. has the most sampled passes (+39%) and runs 16 mph faster.** The reader then chooses whether to see all 12 hours, branch into the NOAA/SFO precipitation check, or jump straight to limitations.
 
-- Geographical job: `POST /api/v2/zones/segments`; inspect `properties.code` versus the encoded `properties.id`.
-- Traffic job: `POST /api/v2/traffic/speed-trend`, one segment per job with `aggregationUnit:"hour"`. Pooled hour-of-day profiles are not dated weather observations.
-- Poll `GET /api/v2/jobs/{id}` until complete, then retrieve the result URL. Follow result pagination, including the `Link` header with `rel="next"`.
-- Payloads, tool-result excerpts and opaque identifiers are examples, not executable requests with real IDs. New jobs and purchased-data coverage require authorized Altitude API access outside the simulator.
-- Road search radius is miles (`isMetric:false`); traffic speeds are mph and crossing times seconds. Direction is relative to returned geometry, not inferred from the sign of an ID.
-- Synthetic traffic hours are declared local hour-starts. This is **not a verified traffic API clock contract**: confirm the actual contract before interpreting real weather comparisons. Open-Meteo rain is a preceding-hour sum, so the visual aligns the 08:00–09:00 traffic interval with the weather total labeled by its 09:00 end. Two earlier zero-rain intervals screen the dry comparison day; they are not extra traffic matches.
-- Dry controls use the same section, direction, weekday and clock hour, nearby dates, no rain in the current/prior two hours, and exclude the fixture's holiday. Hourly metrics are averaged with equal weight across matched rainy hours, not pooled across individual trips. An average of hourly p85 values is not a pooled-trip percentile.
-- The harsh-events/last-mile question is not answered. Vehicle classification, event definitions and driving exposure would need a separate feasibility check.
+- Plain English in chat bubbles; API mechanics (`segmentsDirectional`, `aggregationPeriodFrom`, `AA1`, `FM-15`) stay inside expandable tool cards.
+- Every visual carries one unit — passes and seconds are never on the same axis.
+- Required guardrails stay visible in EN, es-419 and es-ES: sampled passes ≠ total traffic; average hourly p85 ≠ pooled percentile; schematic locator; SFO is an ~8.6 mi station proxy; descriptive, not causal; winter PST / unverified DST; Altitude + NOAA + OpenStreetMap attribution.
+- Multi-day averages obey Jensen's inequality: mean crossing time ≥ length ÷ mean speed × 3600 (e.g. 40.81 s vs. 31.75 s at 8 a.m.). Only single dated rows satisfy `d / v × 3600 ≈ t`.
+- The default path is weather-free: `altitude → altitude-locate → altitude-hours → altitude-contrast → altitude-profile → altitude-limits → altitude-next`. `altitude-weather` and `altitude-weather-result` are optional.
+
+```mermaid
+flowchart TD
+  A[altitude] --> L[altitude-locate] --> H[altitude-hours] --> C[altitude-contrast ★]
+  C --> P[altitude-profile]
+  C --> W[altitude-weather]
+  C --> X[altitude-limits]
+  P --> W
+  P --> X
+  W --> R[altitude-weather-result] --> X
+  X --> N[altitude-next]
+```
+
+## API mechanics shown
+
+- Geography job: `POST /api/v2/zones/segments` with `asOfDate`, one coordinate and `isMetric:false`; the result excerpt keeps only the placeholder segment `code`.
+- Traffic job: `POST /api/v2/traffic/speed-trend` with `aggregationUnit:"hour"`, `daysOfWeek:[2,3,4,5,6]`, `percentiles:[50,85]` and one directional segment. Dated hourly rows, not a pooled "typical day."
+- Poll `GET /api/v2/jobs/{id}` until done, then retrieve the result URL; follow result pagination, including the `Link` header with `rel="next"`. Job IDs shown are placeholders.
 
 ## Public mechanic references
 
@@ -23,15 +53,15 @@ Open with the traffic question → define a bounded comparison → resolve and i
 - [Read road-segment results](https://altitudehelp.geotab.com/api-guide/zones/getroadsegments)
 - [Start dated speed-trend jobs](https://altitudehelp.geotab.com/api-guide/traffic/createspeedtrendjob)
 - [Read speed-trend results](https://altitudehelp.geotab.com/api-guide/traffic/getspeedtrend)
-- [Open-Meteo historical weather](https://open-meteo.com/en/docs/historical-weather-api)
+- [NOAA NCEI Global Hourly (ISD) data access](https://www.ncei.noaa.gov/access/services/data/v1) — station observations; no NOAA endorsement implied.
 
-## Locator and weather visuals
+## Locator map
 
 `assets/map-sf-altitude.webp` is a static Produced Work drawn for this simulator from public [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) data, available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It is **not** an OSM/CARTO raster-tile download. Streets, park/water polygons and coastline came from a bounded, read-only [Overpass](https://overpass-api.de/) geometry extract (OSM base `2026-11-25T20:42:08Z`); styling, sparse labels and WebP rendering were authored locally. No service is contacted when viewing the map. Visible attribution and a copyright link accompany it in every locale.
 
-The fixed extent is west/east `-122.523/-122.403`, south/north `37.711/37.785`; Web Mercator (EPSG:3857), normalized into a `1024 × 800` image. Markers are calculated from the existing public road-search coordinates using longitude horizontally and `ln(tan(π/4 + latitude·π/360))` vertically. The approximate 2 km scale uses ground width at the extent's center latitude (Earth radius 6,378,137 m). Markers are proposed search locations only, not vehicles, API-selected section boundaries or directional geometry. All returned selections and traffic/weather examples remain fictional.
+The fixed extent is west/east `-122.523/-122.403`, south/north `37.711/37.785`; Web Mercator (EPSG:3857), normalized into a `1024 × 800` image. The single pin is placed from its public locator coordinate using longitude horizontally and `ln(tan(π/4 + latitude·π/360))` vertically. The approximate 2 km scale uses ground width at the extent's center latitude (Earth radius 6,378,137 m).
 
-To reproduce the public source extract, submit this query to Overpass (the date pins the source state; original retrieval used that current OSM base). Keep OpenStreetMap attribution and the ODbL notice when reusing its data or the rendered map:
+To reproduce the public source extract, submit this query to Overpass (the date pins the source state). Keep OpenStreetMap attribution and the ODbL notice when reusing its data or the rendered map:
 
 ```text
 [out:json][timeout:45][date:"2026-11-25T20:42:08Z"];
@@ -43,29 +73,24 @@ To reproduce the public source extract, submit this query to Overpass (the date 
 out geom;
 ```
 
-The weather panel uses two aligned rows for rainy and matched-dry Wednesdays under the plain-language title “Same Wednesday hour, one week apart.” The final 08:00–09:00 cells are the matched traffic observations; the two earlier dry cells only screen the comparison day. The hourly-results step expands one representative Mission request/poll/result lifecycle, explains that the same bounded request runs separately for the other three sections, and renders one readable response-row card from the same fixture.
-
-The primary answer is map-led: its title says “2 slower, 2 faster,” its pins carry the four speed changes, and its caption keeps the specific “faster is not necessarily safer” limitation. The four redundant speed bars were removed. The above-limit card retains a fixed 0–100% scale, and the slower-crossing step uses a shared seconds axis with vertically separated labels for mean time and the average hourly p85 marker. The limits step ends with a one-column summary card: what the panel suggests, what it does not prove and what to check next.
-
 ## Routing and maintenance
 
-`?n=` takes precedence over the hash, as in the main app. `?n=hub#altitude` is therefore still the main simulator. Use a clean base URL with `#altitude`. All Altitude node IDs have the `altitude` prefix. Subsequent Altitude choices write hash links, remove `n` and retain an explicit `lang`; main simulator query routing is unchanged. Hash-only steps do not intentionally trigger the main app's per-node query-pageview convention. Cross-mode Back/Forward or hash navigation reloads into the correct graph; this mode has its own restart and deep-link context.
+`?n=` takes precedence over the hash, as in the main app. `?n=hub#altitude` is therefore still the main simulator. Use a clean base URL with `#altitude`. All Altitude node IDs have the `altitude` prefix. Subsequent Altitude choices write hash links, remove `n` and retain an explicit `lang`; main simulator query routing is unchanged. Cross-mode Back/Forward or hash navigation reloads into the correct graph; an unknown `#altitude-…` hash restarts the walkthrough.
 
-The main graph, its locales and its map stay separate. English source is `window.ALTITUDE_CONVERSATIONS`; numbers are `SAMPLE_DATA.altitude`; Spanish display overlays are namespaced under each locale's `.altitude`. Core UI locales load first, then Altitude English, Latin American Spanish and optional Spain overrides.
+The main graph, its locales and its map stay separate. English source is `window.ALTITUDE_CONVERSATIONS`; numbers are `SAMPLE_DATA.altitude`; Spanish display overlays are namespaced under each locale's `.altitude`. Number-bearing Spanish strings come from `window.ALTITUDE_ES_TEXT(dec)` in `es-419.js`, which `es-ES.js` reuses with a decimal comma.
 
-Run `node scripts/check-graph.js` to validate **both** graphs, locales and the Altitude fixture contracts. After Altitude edits, run `node scripts/check-graph.js --altitude --fix-map` and `node scripts/check-graph.js --stamp-i18n`. Plain `--fix-map` continues to update only the main map, so the unchanged CI fails if this committed map is stale.
+Run `node scripts/check-graph.js` to validate **both** graphs, locales and the Altitude data contracts (`scripts/check-altitude.js`). After Altitude edits, run `node scripts/check-graph.js --altitude --fix-map` and `node scripts/check-graph.js --stamp-i18n`. Plain `--fix-map` continues to update only the main map, so the unchanged CI fails if this committed map is stale.
 
-## Nodes (10)
+## Nodes (9)
 
 | id | title | database | leads to |
 |---|---|---|---|
-| `altitude` | An Altitude conversation, not MCP | — | `altitude-scope` |
-| `altitude-scope` | Define the places and comparison | — | `altitude-segments` |
-| `altitude-segments` | Resolve the road segments | — | `altitude-hours` |
-| `altitude-hours` | Ask for dated hours, not a typical hour | — | `altitude-weather` |
-| `altitude-weather` | Weather is a separate source | — | `altitude-compare` |
-| `altitude-compare` | Compare the same rainy hours | — | `altitude-behavior`, `altitude-tail` |
-| `altitude-behavior` | Progress and above-limit driving are different | — | `altitude-tail`, `altitude-limits` |
-| `altitude-tail` | Look beyond the average | — | `altitude-limits` |
-| `altitude-limits` | What would make this defensible? | — | `altitude-next` |
-| `altitude-next` | Leave the next question open | — | restart |
+| `altitude` | A real Altitude walkthrough, not MCP | — | `altitude-locate` |
+| `altitude-locate` | Pin one short stretch and one direction | — | `altitude-hours` |
+| `altitude-hours` | Why one morning can fool you | — | `altitude-contrast` |
+| `altitude-contrast` | Slowest hour ≠ most sampled passes | — | `altitude-profile`, `altitude-weather`, `altitude-limits` |
+| `altitude-profile` | The full 12-hour weekday pattern | — | `altitude-weather`, `altitude-limits` |
+| `altitude-weather` | Matching traffic to airport precipitation | — | `altitude-weather-result` |
+| `altitude-weather-result` | 21 matched pairs: slower when SFO recorded precipitation | — | `altitude-limits` |
+| `altitude-limits` | What this does—and does not—prove | — | `altitude-next` |
+| `altitude-next` | Try it on another road or direction | — | restart |
