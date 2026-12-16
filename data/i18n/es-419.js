@@ -2846,7 +2846,7 @@ window.ALTITUDE_ES_TEXT = function (dec) {
     wetLabel: "Precipitación en SFO (" + mm(X.wet.mm) + ")",
     dryLabel: "Control seco emparejado (" + mm(X.dry.mm) + ")",
     timelineNote: "Este único par muestra precipitación ligera (" + mm(X.wet.mm) + ") para ilustrar cómo funciona el emparejamiento; no es el promedio de " + N.pairs + " pares. Los reportes de SFO llegan a las HH:56 UTC, se convierten a la hora del Pacífico en invierno y se alinean con el final de la hora. La estación está a ~" + num(N.distanceMiles) + " millas de la " + Ad.road + "; la alineación en PST invernal tiene respaldo empírico, mientras que el comportamiento con horario de verano (DST) no está verificado.",
-    result: "**Las horas con lluvia fueron notablemente más lentas en este tramo.**\n\nEn **" + N.pairs + " pares de horas emparejadas** (que abarcan **" + N.wetDates + " fechas con lluvia** y **" + N.clusters + " episodios de precipitación**, incluidas horas de tormenta más intensas en febrero), la " + Ad.road + " en dirección noreste promedió **" + f2(Math.abs(N.diff.speed)) + " mph menos** y tardó **" + f2(N.diff.crossing) + " segundos más** en cruzarse cuando SFO registró ≥ " + mm(N.thresholdMm) + " de precipitación. El tiempo de cruce del extremo lento (p85 horario promedio) se alargó **" + f2(N.diff.p85) + " segundos**, casi un 50 % más.",
+    result: "**Las horas con lluvia en SFO fueron notablemente más lentas en este tramo.**\n\nEn **" + N.pairs + " pares de horas emparejadas** (que abarcan **" + N.wetDates + " fechas con lluvia** y **" + N.clusters + " episodios de precipitación**, incluidas horas de tormenta más intensas en febrero), la " + Ad.road + " en dirección noreste promedió **" + f2(Math.abs(N.diff.speed)) + " mph menos** y tardó **" + f2(N.diff.crossing) + " segundos más** en cruzarse cuando SFO registró ≥ " + mm(N.thresholdMm) + " de precipitación. El tiempo de cruce del extremo lento (p85 horario promedio) se alargó **" + f2(N.diff.p85) + " segundos**, casi un 50 % más.",
     resultTitle: "Tiempo de cruce en la " + Ad.road + " · " + N.pairs + " pares emparejados (segundos)",
     resultAria: "Tiempo de cruce en segundos en " + N.pairs + " pares emparejados. Tiempo medio de cruce: seco comparable " + f2(N.dry.crossing) + ", precipitación en SFO " + f2(N.wet.crossing) + ". Cruce p85 horario promedio: seco comparable " + f2(N.dry.p85) + ", precipitación en SFO " + f2(N.wet.p85) + ".",
     resultSeries: ["Seco comparable", "Precipitación en SFO (≥" + mm(N.thresholdMm) + ")"],
@@ -2981,7 +2981,7 @@ window.SIM_I18N["es-419"].altitude.nodes = {
     choices: [{ label: "Comparar los " + altitudeEsAd.noaa.pairs + " pares emparejados" }],
   },
   "altitude-weather-result": {
-    h: "306a3e3a",
+    h: "43b4faba",
     events: [
       /*0 assistant*/ { text: altitudeEsT.result },
       /*1 dotplot*/ { title: altitudeEsT.resultTitle,

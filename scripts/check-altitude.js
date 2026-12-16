@@ -295,7 +295,7 @@ assert.strictEqual(timeline.guard, X.guard);
 ["0.8 mm on Jan. 31", "56.89 mph", "22.15 s", "54 passes", "0.0 mm on Jan. 24", "61.59 mph", "20.46 s", "44 passes"].forEach(s => assert(timeline.summary.includes(s), s));
 ["one example pair", "not the 21-pair average", "HH:56 UTC", "DST behavior is unverified", "8.6 miles"].forEach(s => assert((timeline.note + timeline.title).includes(s), s));
 const result = events("altitude-weather-result");
-assert(result[0].text.startsWith("**Rainy hours ran noticeably slower on this stretch.**"));
+assert(result[0].text.startsWith("**Hours with rain at SFO ran noticeably slower on this stretch.**"));
 ["21 matched hour pairs", "6 wet dates", "4 precipitation clusters", "10.94 mph slower", "8.89 seconds longer", "12.62 seconds"].forEach(s => assert(result[0].text.includes(s), s));
 const wetDot = result.find(e => e.type === "dotplot");
 deq(Array.from(wetDot.items, i => Array.from(i.values)), [[22.13, 31.02], [26.06, 38.68]]);

@@ -1284,7 +1284,7 @@ window.SIM_I18N["es-ES"].altitude.nodes = {
     ],
   },
   "altitude-weather-result": {
-    h: "306a3e3a",
+    h: "43b4faba",
     events: [
       { text: altitudeEsEsT.result },
       { ariaLabel: altitudeEsEsT.resultAria, series: altitudeEsEsT.resultSeries },
