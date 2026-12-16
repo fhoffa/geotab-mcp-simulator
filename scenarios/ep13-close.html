@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go ahead and close the case, and let the account rep know it&#39;s… — Geotab MCP simulator</title>
+<meta name="description" content="Closing it with the GPS log as the resolution reason.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep13-close.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Go ahead and close the case, and let the account rep know it&#39;s… — Geotab MCP simulator">
+<meta property="og:description" content="Closing it with the GPS log as the resolution reason.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep13-close.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Go ahead and close the case, and let the account rep know it's resolved.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep13-close.html","description":"Closing it with the GPS log as the resolution reason.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Go ahead and close the case, and let the account rep know…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep13-close.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Go ahead and close the case, and let the account rep know it&#39;s resolved.</h1>
+<p><a class="cta" href="../?n=ep13-close">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>salesforce.update_case</code>, <code>salesforce.notify_owner</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Closing it with the GPS log as the resolution reason.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>salesforce.update_case</code> — Case 00012345 closed</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;caseNumber&quot;: &quot;00012345&quot;,
+  &quot;status&quot;: &quot;Closed&quot;,
+  &quot;reason&quot;: &quot;Resolved — GPS log confirms on-time arrival&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;caseNumber&quot;: &quot;00012345&quot;,
+  &quot;status&quot;: &quot;Closed&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>Closed. Letting the account rep know now so they can follow up with the customer.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>salesforce.notify_owner</code> — Account rep notified</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;caseNumber&quot;: &quot;00012345&quot;,
+  &quot;message&quot;: &quot;Closed — GPS proof attached, arrival was on time.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;notified&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>Case 00012345 is closed, GPS timestamp logged as the reason, and the account rep&#39;s been notified to follow up with the customer directly.</p>
+</div>
+<div class="endcard"><p>Geotab MCP Connector</p><p>Your fleet&#39;s truth, dropped straight into the CRM.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep9-fleet-12.html">What make and model is Demo - 12?</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

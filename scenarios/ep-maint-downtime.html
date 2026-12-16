@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which assets have had the most unplanned downtime this quarter? — Geotab MCP simulator</title>
+<meta name="description" content="I&#39;ll measure unplanned downtime the way it actually hurts you — days a vehicle sat out of service while its peer group was working — and tie each spell to…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-downtime.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Which assets have had the most unplanned downtime this quarter? — Geotab MCP simulator">
+<meta property="og:description" content="I&#39;ll measure unplanned downtime the way it actually hurts you — days a vehicle sat out of service while its peer group was working — and tie each spell to…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-downtime.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Which assets have had the most unplanned downtime this quarter?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-downtime.html","description":"I'll measure unplanned downtime the way it actually hurts you — days a vehicle sat out of service while its peer group was working — and tie each spell to…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Which assets have had the most unplanned downtime this…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-maint-downtime.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Which assets have had the most unplanned downtime this quarter?</h1>
+<p><a class="cta" href="../?n=ep-maint-downtime">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.AskDataAgent</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>I&#39;ll measure unplanned downtime the way it actually hurts you — days a vehicle sat out of service while its peer group was working — and tie each spell to the fault that caused it and what the lost availability cost. Pulling the quarter.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — ≈38 down-days fleet-wide · top 5 = 27.8 (73%) · est. €23k lost</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;prompt&quot;: &quot;This quarter, rank vehicles by unplanned downtime days (out of service while peers were active). For each give the most frequent fault in that time and the estimated cost of lost availability at €400 per day for vans and €800 per day for coaches and trucks. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH q AS (\n  SELECT DATE_TRUNC(CURRENT_DATE(), QUARTER) AS qs, CURRENT_DATE() AS qe\n),\ndaily AS (\n  SELECT k.DeviceId, k.Local_Date,\n         COALESCE(k.Distance_Km,0) AS Distance_Km,\n         COALESCE(k.Trip_Count,0) AS Trip_Count,\n         k.Device_Health\n  FROM `VehicleKPI_Daily` k, q\n  WHERE k.Local_Date &gt;= q.qs AND k.Local_Date &lt;= q.qe\n),\nactive_days AS (\n  SELECT Local_Date\n  FROM daily\n  GROUP BY Local_Date\n  HAVING COUNTIF(Distance_Km &gt; 0 OR Trip_Count &gt; 0) &gt; 0\n),\ndowntime AS (\n  SELECT d.DeviceId, COUNT(DISTINCT d.Local_Date) AS Unplanned_downtime_days\n  FROM daily d\n  JOIN active_days a ON a.Local_Date = d.Local_Date\n  WHERE d.Distance_Km = 0 AND d.Trip_Count = 0\n  GROUP BY d.DeviceId\n),\nall_devices AS (\n  SELECT DeviceId FROM daily GROUP BY DeviceId\n),\nmeta AS (\n  SELECT DeviceId,\n         ANY_VALUE(DeviceName) AS DeviceName,\n         ANY_VALUE(VehicleType) AS VehicleType\n  FROM (\n    SELECT DeviceId, DeviceName, VehicleType\n    FROM `LatestVehicleMetadata`\n    ORDER BY UTC_ActiveTo DESC\n  )\n  GROUP BY DeviceId\n),\nfaults AS (\n  SELECT f.DeviceId, f.FaultCode, ANY_VALUE(f.FaultCodeDescription) AS FaultCodeDescription, COUNT(*) AS Fault_count\n  FROM `FaultMonitoring` f, q\n  WHERE f.StreamDateTime &gt;= DATETIME(q.qs) AND f.StreamDateTime &lt; DATETIME(DATE_ADD(q.qe, INTERVAL 1 DAY))\n  GROUP BY f.DeviceId, f.FaultCode\n),\ntop_fault AS (\n  SELECT DeviceId, FaultCode, FaultCodeDescription, Fault_count\n  FROM faults\n  QUALIFY ROW_NUMBER() OVER (PARTITION BY DeviceId ORDER BY Fault_count DESC, FaultCode) = 1\n)\nSELECT COALESCE(m.DeviceName, ad.DeviceId) AS Vehicle,\n       m.VehicleType AS Vehicle_type,\n       COALESCE(dt.Unplanned_downtime_days, 0) AS Unplanned_downtime_days,\n       tf.FaultCode AS Most_frequent_fault_code,\n       tf.FaultCodeDescription AS Most_frequent_fault,\n       tf.Fault_count AS Most_frequent_fault_occurrences,\n       COALESCE(dt.Unplanned_downtime_days, 0)
+… (truncated)</pre>
+</details>
+<div class="assistant">
+<p>About <strong>38 vehicle-days lost this quarter — roughly €23k in unavailability</strong> — and it&#39;s concentrated: the top five assets account for ~28 of those days (73%). Two clusters explain almost all of it:</p>
+<p><strong>Cluster 1 — the Sprinter vans (Demo - 06, 07, 08):</strong> ~20 down-days between them, all the same root cause — the recurring power/connector fault we&#39;ve been tracking. <strong>Demo - 08 alone is 9.2 days down</strong> this quarter, which is exactly why its mileage runs a third of the fleet: it&#39;s parked, not lightly scheduled. This is the cheapest win on the board — one harness fix across the three vans claws back most of those 20 days and ~€8k.</p>
+<p><strong>Cluster 2 — the heavy assets (Demo - 28 coach, Demo - 12 truck):</strong> ~8 down-days, and these are your <em>expensive</em> days — a coach or truck off the road bleeds €800–900/day in lost work, versus ~€400 for a van. Both trace to faults already flagged as critical this week (overheat, brakes), so catching those earlier is what shortens these spells next quarter.</p>
+<p>Bottom line: downtime here isn&#39;t bad luck spread thin — it&#39;s two fixable causes on seven vehicles. Close those and you take a visible bite out of both the day count and the €23k.</p>
+</div>
+<figure class="chart">
+<figcaption>Unplanned down-days this quarter · top 5 vehicles</figcaption>
+<table>
+<tbody>
+<tr><th>Demo - 08 (van)</th><td>9.2</td></tr>
+<tr><th>Demo - 06 (van)</th><td>6.1</td></tr>
+<tr><th>Demo - 07 (van)</th><td>4.8</td></tr>
+<tr><th>Demo - 28 (coach)</th><td>4.2</td></tr>
+<tr><th>Demo - 12 (truck)</th><td>3.5</td></tr>
+</tbody>
+</table>
+</figure>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep12-investigate.html">Demo - 08 keeps showing up — why? Dig into it and don&#39;t stop at the first explanation.</a></li>
+<li><a href="ep-maint-severity.html">Show me any fault codes flagged in the last seven days and their severity.</a></li>
+<li><a href="ep-maint-overdue.html">Which vehicles are overdue for scheduled maintenance right now?</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

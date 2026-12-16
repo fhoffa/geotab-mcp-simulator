@@ -26,6 +26,7 @@
     "conn.geotab": "Connected · Geotab",
     "conn.carto": "Connected · Geotab + CARTO",
     "conn.motherduck": "Connected · Geotab + MotherDuck",
+    "conn.multi": "Connected · Seven systems",
     "speed.xfast": "xfast",
     "speed.realistic": "realistic",
     "game.off": "off",
@@ -37,7 +38,7 @@
     "tool.done": "done",
     "tool.request": "Request",
     "tool.response": "Response",
-    "tool.hint": "☝ That's an <strong>MCP tool call</strong> — the assistant using the Model Context Protocol to query MyGeotab. Click the card to see the exact request and response. Connect a real account and these calls run live against your fleet.",
+    "tool.hint": "☝ That's an <strong>MCP tool call</strong> — the assistant using the Model Context Protocol to work with a connected system. Click the card to see the exact request and response. With real connectors, these calls run live against the systems you authorize.",
     "confirm.head": "✅ Done — here's what changed in MyGeotab",
     "confirm.simulated": " (simulated)",
     "endcard.foot": "Same connector works in Microsoft Copilot, ChatGPT, Cursor, Windsurf, and other MCP clients · geotab.com",
@@ -228,9 +229,15 @@
   var aboutClose = document.getElementById("aboutClose");
 
   // timing profiles (ms). xfast preserves the current demo pace; realistic uses
-  // measured connector timings from live demo_fh4 calls. API read timing comes
-  // from adjusted connector round-trip estimates; Ace timing uses server-side
-  // prompt-received → final-message timestamps captured from GetAceResults.
+  // measured connector timings. API read timing comes from adjusted connector
+  // round-trip estimates. Data agent (AskDataAgent) timing was measured live on
+  // Geotab demo databases in Dec 2026 by bracketing calls with clock
+  // readings and cross-checking the signed URL's X-Goog-Date: a single-table
+  // question or small raw pull (top-5 speeding, trips, events) took ≈ 10–12 s;
+  // a multi-join one (`heavy: true`: safety score, fuel by type, the 12-month
+  // ROI row) ≈ 18–26 s; a one-day raw export (`bulk: true`, 161k GPS or 66k
+  // StatusData rows as one signed CSV) ≈ 23–27 s. The tool call times out at
+  // 60 s; a timed-out call carries measuredMs: 60000.
   // Tool events can still opt into exact recorded timing with measuredMs /
   // durationMs / latencyMs.
   var SPEED_KEY = "geotabMcpSimulatorSpeed";
@@ -251,8 +258,9 @@
       base: { tool: 1200, think: 800, system: 300, gap: 400 },
       toolApiReadMedium: 2200,
       toolWrite: 2800,
-      toolAceSimple: 33000,
-      toolAceHeavy: 48000,
+      toolAgentSimple: 10000,
+      toolAgentHeavy: 20000,
+      toolAgentBulk: 25000,
       toolWeb: 2500,
       thinkWord: 50,
       thinkMin: 500,
@@ -367,15 +375,15 @@
     var ms = ev.measuredMs || ev.durationMs || ev.latencyMs;
     return typeof ms === "number" && isFinite(ms) && ms > 0 ? ms : null;
   }
-  function isAceTool(ev) { return ev && ev.name === "GetAceResults"; }
-  function isAceHeavy(ev) {
-    if (ev.aceHeavy === true) return true;
-    if (ev.aceHeavy === false) return false;
+  function isDataAgentTool(ev) { return ev && ev.name === "AskDataAgent"; }
+  // a multi-join question (flagged heavy, or shaped like one) runs ≈ 18–26 s
+  function isDataAgentHeavy(ev) {
+    if (ev.heavy) return true;
     var prompt = ((ev.args && ev.args.prompt) || "").toLowerCase();
-    return prompt.length > 120 || /rank|score|breakdown|quarter|estimate|summarize|coaching|downtime|fuel|idle|savings|risk/.test(prompt);
+    return prompt.length > 160 || /rank|score|quarter|month|12 months|severe|school|downtime|fuel|idle/.test(prompt);
   }
   function isMediumApiRead(ev) {
-    if (!ev || ev.server !== "geotab" || ev.write || isAceTool(ev)) return false;
+    if (!ev || ev.server !== "geotab" || ev.write || isDataAgentTool(ev)) return false;
     if (ev.name === "GetCountOf" || ev.name === "GetHosRuleSets" || ev.name === "authenticate") return false;
     if (ev.name === "Get") {
       var typeName = ev.args && ev.args.typeName;
@@ -438,13 +446,14 @@
     return jitter(clamp(t.base.think + wordCount(text) * t.thinkWord, t.thinkMin, t.thinkMax));
   }
   // round-trip latency for a tool call. In realistic mode, use measured buckets:
-  // small API reads ≈1.2s, medium reads ≈2.2s, writes ≈2.8s, Ace ≈33–48s.
+  // small API reads ≈1.2s, medium reads ≈2.2s, writes ≈2.8s, data agent ≈10s
+  // (multi-join ≈20s, bulk CSV exports ≈25s, a timeout 60s).
   function toolDelay(ev) {
     var t = timing();
     var measured = speedMode === "realistic" ? explicitMeasuredDelay(ev) : null;
     if (measured != null) return jitter(clamp(measured, 450, 120000));
     if (speedMode === "realistic") {
-      if (isAceTool(ev)) return jitter(isAceHeavy(ev) ? t.toolAceHeavy : t.toolAceSimple);
+      if (isDataAgentTool(ev)) return jitter(ev.bulk ? t.toolAgentBulk : isDataAgentHeavy(ev) ? t.toolAgentHeavy : t.toolAgentSimple);
       if (ev.server === "web") return jitter(t.toolWeb);
       if (ev.write || isExternalIntegration(ev)) return jitter(t.toolWrite);
       if (ev.server === "carto") return jitter(t.toolApiReadMedium);
@@ -508,9 +517,10 @@
       if (/^\s*$/.test(line)) { i++; continue; }
       var h = line.match(/^(#{1,3})\s+(.*)$/);
       if (h) { var lvl = h[1].length; html += "<h" + lvl + ">" + inline(h[2]) + "</h" + lvl + ">"; i++; continue; }
-      if (/^>\s?/.test(line)) {
+      // Lines are HTML-escaped before parsing, so a quote starts with &gt;.
+      if (/^&gt;(?:\s|$)/.test(line)) {
         var quote = [];
-        while (i < lines.length && /^>\s?/.test(lines[i])) { quote.push(lines[i].replace(/^>\s?/, "")); i++; }
+        while (i < lines.length && /^&gt;(?:\s|$)/.test(lines[i])) { quote.push(lines[i].replace(/^&gt;\s?/, "")); i++; }
         html += "<blockquote>" + inline(quote.join(" ")) + "</blockquote>";
         continue;
       }
@@ -1168,6 +1178,20 @@
     scrollDown();
   }
 
+  function addSlide(ev) {
+    var figure = el("figure", "slide-card");
+    var img = document.createElement("img");
+    img.className = "slide-image";
+    img.src = ev.src;
+    img.alt = ev.alt || "";
+    img.loading = "eager";
+    figure.appendChild(img);
+    if (ev.caption) figure.appendChild(el("figcaption", "slide-caption", escapeHtml(ev.caption)));
+    chatEl.appendChild(figure);
+    scrollDown();
+  }
+
+
   function showTyping() {
     var row = el("div", "row assistant typing-row");
     row.appendChild(el("div", "avatar assistant", ""));
@@ -1216,6 +1240,7 @@
     if (emptyStateEl) { emptyStateEl.remove(); emptyStateEl = null; }
     setConn(id !== "connect");
     if (node.mode === "carto") connEl.textContent = tr("conn.carto");
+    if (node.mode === "multi") connEl.textContent = tr("conn.multi");
     if (node.mode === "warehouse") {
       connEl.textContent = tr("conn.motherduck");
     } else if (motherduckPane) {
@@ -1299,6 +1324,11 @@
         await wait(timedDelay("tool"));
         if (myToken !== playToken) return;
         addMedia(ev);
+      } else if (ev.type === "slide") {
+        toolContainer = null;
+        await wait(timedDelay("tool"));
+        if (myToken !== playToken) return;
+        addSlide(ev);
       }
       await wait(timedDelay("gap"));
     }
@@ -1419,6 +1449,7 @@
       else if (ev.type === "confirm") addConfirmCard(ev);
       else if (ev.type === "endcard") addEndcard(ev.lines || []);
       else if (ev.type === "media") addMedia(ev);
+      else if (ev.type === "slide") addSlide(ev);
     });
   }
 

@@ -66,9 +66,15 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
+        "@type": "WebApplication",
         "name": "Geotab MCP — Experience Simulator",
         "url": "https://fhoffa.github.io/geotab-mcp-simulator/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any (web browser)",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "inLanguage": ["en", "es"],
+        "keywords": "Geotab MCP, MyGeotab MCP connector, Model Context Protocol, fleet management AI, Claude, ChatGPT, telematics",
         "description": "See what the Geotab MCP connector can do — a guided, no-setup simulator of an AI assistant working a real fleet through the Model Context Protocol, grounded in Geotab demo-fleet data.",
         "author": {
           "@type": "Person",
@@ -78,7 +84,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="styles.css?v=0d8c92c" />
+    <link rel="stylesheet" href="styles.css?v=d1ec62e" />
     <link rel="icon" type="image/png" href="assets/geotab-mark.png?v=d4e1997" />
   </head>
   <body>
@@ -188,6 +194,7 @@
           </button>
         </div>
         <p class="hero-foot" data-i18n="landing.foot">Already comfortable with MCP? Jump straight in below.</p>
+        <p class="hero-foot" data-i18n="landing.browse">Prefer to read first? <a href="scenarios/">Browse every question and answer</a> as plain pages.</p>
       </div>
     </div>
 
@@ -215,7 +222,7 @@
               </button>
               <button class="settings-option speed-option" type="button" role="radio" aria-checked="false" data-speed="realistic">
                 <span class="settings-option-title" data-i18n="speed.realistic">realistic</span>
-                <span class="settings-option-copy" data-i18n="speed.realisticCopy">Measured API/Ace timing — API calls take seconds, Ace can take 30–50s. Click the transcript to fast-forward.</span>
+                <span class="settings-option-copy" data-i18n="speed.realisticCopy">Measured timing — API calls take a second or two, data-agent questions 10–25s depending on how many tables they join. Click the transcript to fast-forward.</span>
               </button>
             </div>
           </section>
@@ -423,9 +430,9 @@
       </div>
     </div>
 
-    <script src="data/sample-data.js?v=3be6d6c"></script>
-    <script src="data/conversations.js?v=844c8d5"></script>
-    <script id="i18nLoader" data-es-419-src="data/i18n/es-419.js?v=b11d29b" data-es-es-src="data/i18n/es-ES.js?v=6955150">
+    <script src="data/sample-data.js?v=4ce6d61"></script>
+    <script src="data/conversations.js?v=862588f"></script>
+    <script id="i18nLoader" data-es-419-src="data/i18n/es-419.js?v=200a8c5" data-es-es-src="data/i18n/es-ES.js?v=d19b9c7">
       // Spanish overlays load only for Spanish visitors. document.write keeps them
       // parser-blocking, so they run before app.js (an injected script wouldn't be
       // ordered). es-ES is a sparse layer on top of es-419.
@@ -435,7 +442,7 @@
         srcs.forEach(function (a) { document.write('<script src="' + me.getAttribute(a) + '"><\/script>'); });
       })();
     </script>
-    <script src="app.js?v=e6bd08f"></script>
+    <script src="app.js?v=71372a0"></script>
     <!-- Cloudflare Web Analytics -->
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "180c426920c04604b145ff6190dc82d6", "spa": true}'></script>
     <!-- End Cloudflare Web Analytics -->

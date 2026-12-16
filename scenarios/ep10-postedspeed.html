@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A driver is disputing a speeding flag on Demo - 01. Pull the posted… — Geotab MCP simulator</title>
+<meta name="description" content="When a driver disputes a speeding flag, you shouldn&#39;t have to argue from memory. I pulled the posted road speed along Demo - 01&#39;s actual route on the…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep10-postedspeed.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="A driver is disputing a speeding flag on Demo - 01. Pull the posted… — Geotab MCP simulator">
+<meta property="og:description" content="When a driver disputes a speeding flag, you shouldn&#39;t have to argue from memory. I pulled the posted road speed along Demo - 01&#39;s actual route on the…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep10-postedspeed.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"A driver is disputing a speeding flag on Demo - 01. Pull the posted road speed along its actual route so we can coach on facts, not memory.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep10-postedspeed.html","description":"When a driver disputes a speeding flag, you shouldn't have to argue from memory. I pulled the posted road speed along Demo - 01's actual route on the…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"A driver is disputing a speeding flag on Demo - 01. Pull…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep10-postedspeed.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>A driver is disputing a speeding flag on Demo - 01. Pull the posted road speed along its actual route so we can coach on facts, not memory.</h1>
+<p class="also">Also asked as: “Pull the posted road speeds along Demo - 01&#39;s route.”</p>
+<p><a class="cta" href="../?n=ep10-postedspeed">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.GetPostedRoadSpeedsForDevice</code></p>
+<h2>How the assistant answers</h2>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetPostedRoadSpeedsForDevice</code> — per-segment posted limits along the route · 10–65 mph</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;deviceId&quot;: &quot;b1 (Demo - 01)&quot;,
+  &quot;fromDate&quot;: &quot;18 Jun 00:00&quot;,
+  &quot;toDate&quot;: &quot;18 Jun 23:59&quot;
+}</pre>
+<p>Result</p>
+<pre>[
+  { &quot;date&quot;: &quot;…00:03&quot;, &quot;maxSpeed_kmh&quot;: 104.61, &quot;isEstimate&quot;: false },  // 65 mph
+  { &quot;date&quot;: &quot;…00:13&quot;, &quot;maxSpeed_kmh&quot;: 56.33,  &quot;isEstimate&quot;: false },  // 35 mph
+  { &quot;date&quot;: &quot;…01:12&quot;, &quot;maxSpeed_kmh&quot;: 48.28,  &quot;isEstimate&quot;: false },  // 30 mph
+  { &quot;date&quot;: &quot;…02:42&quot;, &quot;maxSpeed_kmh&quot;: 104.61, &quot;isEstimate&quot;: true  },  // 65 mph (estimated)
+  { &quot;date&quot;: &quot;…&quot;,      &quot;maxSpeed_kmh&quot;: -1 }                            // no posted limit on file
+]</pre>
+</details>
+<div class="assistant">
+<p>When a driver disputes a speeding flag, you shouldn&#39;t have to argue from memory. I pulled the posted road speed along Demo - 01&#39;s actual route on the 18th, segment by segment.</p>
+<p>The route ran through limits from 10 up to 65 mph — fast stretches cap at 65 (105 km/h), with plenty of 35–45 mph surface roads mixed in. A handful of segments come back as no-limit-on-file or flagged as estimates, so I&#39;d treat those specific spots as low-confidence rather than solid evidence.</p>
+<p>That&#39;s the difference between &quot;you were speeding&quot; and &quot;on this 35-mph stretch at 00:13 you were over&quot; — a coaching conversation grounded in the actual road, not a hunch. It also backs up the fleet-wide speeding finding from before: the limits are real and checkable, so the fix really is policy plus live alerts.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep2-action.html">Set up a posted-speed alert across the fleet and send it to one fleet manager.</a></li>
+<li><a href="ep-dashcam.html">Now pull the dashcam clip for that segment so I can see what actually happened.</a></li>
+<li><a href="ep9-fleet-01-vegas.html">What make and model is Demo - 01?</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

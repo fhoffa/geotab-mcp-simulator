@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Map where Sam Whitfield&#39;s severe braking events happen — is it a… — Geotab MCP simulator</title>
+<meta name="description" content="Good instinct — before we put it all on Sam, let me pull the GPS location of each of his harsh-braking events and see if they cluster anywhere.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-harsh-spain.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Map where Sam Whitfield&#39;s severe braking events happen — is it a… — Geotab MCP simulator">
+<meta property="og:description" content="Good instinct — before we put it all on Sam, let me pull the GPS location of each of his harsh-braking events and see if they cluster anywhere.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-harsh-spain.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Map where Sam Whitfield's severe braking events happen — is it a route problem?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-harsh-spain.html","description":"Good instinct — before we put it all on Sam, let me pull the GPS location of each of his harsh-braking events and see if they cluster anywhere.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Map where Sam Whitfield's severe braking events happen — is…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-harsh-spain.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Map where Sam Whitfield&#39;s severe braking events happen — is it a route problem?</h1>
+<p><a class="cta" href="../?n=ep-safety-harsh-spain">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Get</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Good instinct — before we put it all on Sam, let me pull the GPS location of each of his harsh-braking events and see if they cluster anywhere.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — 58 events geocoded · 23 cluster at one intersection, mostly 16:00–18:00</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;ExceptionEvent&quot;,
+  &quot;search&quot;: {
+    &quot;ruleSearch&quot;: {
+      &quot;id&quot;: &quot;RuleHarshBrakingId&quot;
+    },
+    &quot;deviceSearch&quot;: {
+      &quot;id&quot;: &quot;b33 (Demo - 33)&quot;
+    },
+    &quot;fromDate&quot;: &quot;…30 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  },
+  &quot;propertySelector&quot;: {
+    &quot;fields&quot;: [
+      &quot;activeFrom&quot;,
+      &quot;latitude&quot;,
+      &quot;longitude&quot;
+    ]
+  },
+  &quot;resultsLimit&quot;: 100
+}</pre>
+<p>Result</p>
+<pre>// reverse-geocoded + bucketed by location and hour
+{ &quot;topCluster&quot;: { &quot;location&quot;: &quot;W Charleston Blvd &amp; S Rancho Dr&quot;, &quot;events&quot;: 23, &quot;of&quot;: 58, &quot;peakHours&quot;: &quot;16:00–18:00&quot;, &quot;severeHere&quot;: 7 },
+  &quot;elsewhere&quot;: &quot;35 events scattered, no second cluster&quot; }</pre>
+</details>
+<figure class="map">
+<figcaption>Sam Whitfield · harsh-braking hotspot (30 days) — 23 of 58 events cluster at Charleston &amp; Rancho; 35 are dispersed</figcaption>
+</figure>
+<div class="assistant">
+<p>That reframes it. <strong>40% of Sam&#39;s harsh braking — 23 of 58, including 7 of his 9 severe events — happens at one intersection</strong>: West Charleston &amp; South Rancho, and almost all of it between 4 and 6pm.</p>
+<p>A single driver braking hard all over town is a driving-habit problem. A single driver braking hard at the <em>same corner at the same time every day</em> is a <strong>route problem</strong> — a badly-timed light, a blind merge, or a schedule that puts him through that junction at peak. The fix is probably two-pronged: a quick word with Sam about the approach, <em>and</em> re-sequencing his afternoon runs to avoid that intersection at rush hour.</p>
+<p>This is the kind of thing that never shows up in a per-driver leaderboard — you only see it when you put the events on a map. Worth checking whether any <em>other</em> drivers spike at that same corner; if so, it&#39;s infrastructure, and fully on the route, not the people.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-agentic-coaching.html">Identify the drivers who need coaching and draft a summary I can send to their manager.</a></li>
+<li><a href="ep-safety-risk.html">Show me the ten riskiest drivers this week and their top events.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

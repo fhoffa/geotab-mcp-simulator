@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Give me a board-level snapshot across both fleets — utilization,… — Geotab MCP simulator</title>
+<meta name="description" content="Starting with utilization right now — Vegas first.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-exec.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Give me a board-level snapshot across both fleets — utilization,… — Geotab MCP simulator">
+<meta property="og:description" content="Starting with utilization right now — Vegas first.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-exec.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Give me a board-level snapshot across both fleets — utilization, safety, maintenance and sustainability — in five numbers.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-exec.html","description":"Starting with utilization right now — Vegas first.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Give me a board-level snapshot across both fleets —…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-exec.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Give me a board-level snapshot across both fleets — utilization, safety, maintenance and sustainability — in five numbers.</h1>
+<p><a class="cta" href="../?n=ep-exec">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Get</code>, <code>geotab.GetCountOf</code></p>
+<h2>How the assistant answers</h2>
+<div class="system"><p>Querying <strong>both</strong> demo databases (Las Vegas and Spain)…</p>
+</div>
+<div class="assistant">
+<p>Starting with utilization right now — Vegas first.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — 21 / 50 driving right now (42%)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;DeviceStatusInfo&quot;,
+  &quot;propertySelector&quot;: {
+    &quot;fields&quot;: [
+      &quot;isDriving&quot;
+    ]
+  },
+  &quot;resultsLimit&quot;: 50
+}</pre>
+<p>Result</p>
+<pre>// 50 records → 21 isDriving:true</pre>
+</details>
+<div class="assistant">
+<p>Vegas is at 42%. Now Spain.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — 10 / 50 driving right now (20%)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;DeviceStatusInfo&quot;,
+  &quot;propertySelector&quot;: {
+    &quot;fields&quot;: [
+      &quot;isDriving&quot;
+    ]
+  },
+  &quot;resultsLimit&quot;: 50
+}</pre>
+<p>Result</p>
+<pre>// 50 records → 10 isDriving:true</pre>
+</details>
+<div class="assistant">
+<p>Spain&#39;s at 20% — about half Vegas&#39;s utilization. Next, safety: exception events this week, Vegas first.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetCountOf</code> — 4,933 exception events this week</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;ExceptionEvent&quot;,
+  &quot;search&quot;: {
+    &quot;fromDate&quot;: &quot;…7 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: 4933
+}</pre>
+</details>
+<div class="assistant">
+<p>4,933 for Vegas. And Spain&#39;s count for the same week.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetCountOf</code> — 1,347 exception events this week</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;ExceptionEvent&quot;,
+  &quot;search&quot;: {
+    &quot;fromDate&quot;: &quot;…7 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: 1347
+}</pre>
+</details>
+<div class="assistant">
+<p>Putting both fleets side by side: utilization right now is Vegas 21/50 driving (42%) vs Spain 10/50 (20%). On safety, Vegas logged 4,933 exceptions this week vs Spain&#39;s 1,347 — nearly 4x — which lines up with the fleet-wide speeding pattern already flagged.</p>
+<p>Maintenance flips the other way: Spain logged 599 faults (one Sprinter van, Demo - 08, owns 112 of them) vs Vegas&#39;s zero. And on sustainability, both fleets&#39; VINs decode now — Spain&#39;s is 30 coaches, 15 heavy trucks/tractors, 5 EV-candidate Sprinter vans, while Vegas is 35 Transit cargo vans and 15 F-150 pickups doing short urban hops. Vegas is actually the stronger EV case on paper; the thing holding it back from that conversation is the speeding, not the hardware.</p>
+<p>Two fleets, two different failure modes: Vegas&#39;s risk is behavioral, Spain&#39;s is mechanical and concentrated. Worth briefing the board on each separately since they need different fixes.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-roi.html">Put dollars on this — where is the fleet leaking money and what&#39;s recoverable?</a></li>
+<li><a href="ep-exec-chart.html">Break that down in charts.</a></li>
+<li><a href="ep2-answer.html">Drill into Vegas first — why is speeding up there?</a></li>
+<li><a href="ep8-maintenance.html">Drill into Spain first — what&#39;s going on with all those faults?</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

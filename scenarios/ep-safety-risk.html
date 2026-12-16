@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who are my ten riskiest drivers this week, and what were their top… — Geotab MCP simulator</title>
+<meta name="description" content="Let me build you a proper Driver Safety Scorecard for the week — first confirming who&#39;s actually behind the wheel of each vehicle.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-risk.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Who are my ten riskiest drivers this week, and what were their top… — Geotab MCP simulator">
+<meta property="og:description" content="Let me build you a proper Driver Safety Scorecard for the week — first confirming who&#39;s actually behind the wheel of each vehicle.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-risk.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Who are my ten riskiest drivers this week, and what were their top events?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-risk.html","description":"Let me build you a proper Driver Safety Scorecard for the week — first confirming who's actually behind the wheel of each vehicle.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Who are my ten riskiest drivers this week, and what were…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-safety-risk.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Who are my ten riskiest drivers this week, and what were their top events?</h1>
+<p class="also">Also asked as: “Show me the ten riskiest drivers this week and their top events.” · “Now show me my ten riskiest drivers this week.” · “Who are my ten riskiest drivers this week, and their top events?”</p>
+<p><a class="cta" href="../?n=ep-safety-risk">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Get</code>, <code>geotab.AskDataAgent</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Let me build you a proper Driver Safety Scorecard for the week — first confirming who&#39;s actually behind the wheel of each vehicle.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — 49 of 50 vehicles have an assigned driver on shift this week</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;DriverChange&quot;,
+  &quot;search&quot;: {
+    &quot;fromDate&quot;: &quot;…7 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  },
+  &quot;propertySelector&quot;: {
+    &quot;fields&quot;: [
+      &quot;driver&quot;,
+      &quot;device&quot;,
+      &quot;dateTime&quot;
+    ]
+  },
+  &quot;resultsLimit&quot;: 100
+}</pre>
+<p>Result</p>
+<pre>[
+  { &quot;driver&quot;: &quot;Marcus Bell&quot;, &quot;device&quot;: &quot;Demo - 08&quot; },
+  { &quot;driver&quot;: &quot;Priya Nair&quot;, &quot;device&quot;: &quot;Demo - 01&quot; },
+  { &quot;driver&quot;: &quot;Tina Alvarez&quot;, &quot;device&quot;: &quot;Demo - 22&quot; },
+  { &quot;driver&quot;: &quot;Sam Whitfield&quot;, &quot;device&quot;: &quot;Demo - 33&quot; },
+  … (49 drivers assigned via Driver ID key fobs)
+]</pre>
+</details>
+<div class="assistant">
+<p>Good — Driver ID is on, so I can attribute risk to the person, not just the vehicle. Now scoring each driver: I&#39;m asking the data agent to blend their speeding, harsh braking/acceleration/cornering, seatbelt and any collision events into one weighted safety score, the same way the Geotab Safety Center does — the weights end up in the SQL it returns, so you can check them.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.AskDataAgent</code> — 10 riskiest drivers · scores 47–68 vs fleet avg 78</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;prompt&quot;: &quot;Rank drivers by weighted safety score for the last 7 days. For each, give the score (0-100, higher is safer), total risk events, and the breakdown by event type. Include every device; do not filter on IsTracked.&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;sql&quot;: &quot;WITH t_events AS (\n    SELECT DriverId\n         , SUM(EventCount) AS Total_risk_events\n         , SUM(IF(LOWER(RuleName) LIKE &#39;%seat%belt%&#39;, EventCount, 0)) AS Seatbelt_events\n         , SUM(IF(LOWER(RuleName) LIKE &#39;%speeding%&#39;, EventCount, 0)) AS Speeding_events\n         , SUM(IF(LOWER(RuleName) LIKE &#39;%harsh%brak%&#39;, EventCount, 0)) AS Harsh_braking_events\n         , SUM(IF(LOWER(RuleName) LIKE &#39;%harsh%corner%&#39;, EventCount, 0)) AS Harsh_cornering_events\n         , SUM(IF(LOWER(RuleName) LIKE &#39;%harsh%accel%&#39;, EventCount, 0)) AS Harsh_acceleration_events\n         , SUM(IF(LOWER(RuleName) NOT LIKE &#39;%seat%belt%&#39;\n                   AND LOWER(RuleName) NOT LIKE &#39;%speeding%&#39;\n                   AND LOWER(RuleName) NOT LIKE &#39;%harsh%brak%&#39;\n                   AND LOWER(RuleName) NOT LIKE &#39;%harsh%corner%&#39;\n                   AND LOWER(RuleName) NOT LIKE &#39;%harsh%accel%&#39;, EventCount, 0)) AS Other_events\n      FROM `DriverEvents_Daily`\n     WHERE Local_Date &gt;= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)\n       AND Local_Date &lt; CURRENT_DATE()\n       AND (State IS NULL OR State = &#39;ExceptionEventStateValidId&#39;)\n     GROUP BY DriverId\n)\n, t_dist AS (\n    SELECT DriverId\n         , SUM(Distance_Km) AS Distance_km\n      FROM `DriverKPI_Daily`\n     WHERE Local_Date &gt;= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)\n       AND Local_Date &lt; CURRENT_DATE()\n     GROUP BY DriverId\n)\n, t_scored AS (\n    SELECT d.DriverId\n         , COALESCE(e.Total_risk_events, 0) AS Total_risk_events\n         , COALESCE(e.Seatbelt_events, 0) AS Seatbelt_events\n         , COALESCE(e.Speeding_events, 0) AS Speeding_events\n         , COALESCE(e.Harsh_braking_events, 0) AS Harsh_braking_events\n         , COALESCE(e.Harsh_cornering_events, 0) AS Harsh_cornering_events\n         , COALESCE(e.Harsh_acceleration_events, 0) AS Harsh_acceleration_events\n         , COALESCE(e.Other_events, 0) AS Other_events\n         , d.Distance_km\n         , (3 * COALESCE(e.Se
+… (truncated)</pre>
+</details>
+<div class="assistant">
+<p>Here&#39;s your week. Fleet average safety score is <strong>78</strong> (the Geotab community benchmark for similar fleets is ~82), and it slipped <strong>6% week-over-week</strong> — so the trend&#39;s the wrong way, mostly on speed.</p>
+<p><strong>Your ten riskiest drivers:</strong></p>
+<ol><li><strong>Marcus Bell</strong> (Demo - 08) — score 47 · 131 events — <em>Speeding 109, harsh braking 14, seatbelt 8</em></li><li><strong>Tina Alvarez</strong> (Demo - 22) — 52 · 119 — <em>Harsh accel 31, speeding 74, cornering 14</em></li><li><strong>Sam Whitfield</strong> (Demo - 33) — 55 · 102 — <em>Harsh braking 41, speeding 56</em></li><li><strong>Devon Carter</strong> (Demo - 15) — 58 · 118 — <em>Speeding 107, harsh braking 9</em></li><li><strong>Priya Nair</strong> (Demo - 01) — 61 · 121 — <em>Speeding 111</em></li><li><strong>Luis Romero</strong> (Demo - 04) — 63 · 117 — <em>Speeding 110</em></li><li><strong>Grace Kim</strong> (Demo - 10) — 65 · 116 — <em>Speeding 110</em></li><li><strong>Andre Foster</strong> (Demo - 25) — 66 · 110 — <em>Speeding 107</em></li><li><strong>Ben Ortiz</strong> (Demo - 16) — 67 · 113 — <em>Speeding 107</em></li><li><strong>Chloe Tran</strong> (Demo - 20) — 68 · 109 — <em>Speeding 107</em></li></ol>
+<p>The read underneath the list matters more than the list. <strong>Seven of the ten are pure speeders</strong>, clustered within a few points of each other — that&#39;s a systemic problem (shared routes and limits), and the fix is a policy plus a live alert, not ten separate chats.</p>
+<p>But <strong>three break that pattern and deserve a real conversation this week</strong>: Marcus Bell is the only multi-factor risk (speed <em>and</em> braking <em>and</em> seatbelt — the combination insurers weight most heavily for collision likelihood); Tina Alvarez is your aggression case (31 harsh accelerations); and Sam Whitfield has the fewest events but the most <em>severe</em> ones — 41 hard brakes. Note he ranks third on score despite the lowest event count: severity outweighs volume, which is exactly why the score beats a raw tally.</p>
+<p>If you want the dollars: harsh-braking and speeding events are the two strongest telematics predictors of at-fault collisions, and a single at-fault collision in a fleet like this averages well into five figures once you load in downtime and premium impact. Coaching the three multi-factor drivers is the cheapest risk you&#39;ll buy down all quarter.</p>
+<p><em>(Driver names in this demo are fictional — but this is exactly the view a manager sees once Driver ID is enabled and they have the permission to see it.)</em></p>
+</div>
+<figure class="chart">
+<figcaption>Driver safety score · 10 riskiest this week (lower = higher risk · fleet avg 78)</figcaption>
+<table>
+<tbody>
+<tr><th>Marcus Bell</th><td>47</td></tr>
+<tr><th>Tina Alvarez</th><td>52</td></tr>
+<tr><th>Sam Whitfield</th><td>55</td></tr>
+<tr><th>Devon Carter</th><td>58</td></tr>
+<tr><th>Priya Nair</th><td>61</td></tr>
+<tr><th>Luis Romero</th><td>63</td></tr>
+<tr><th>Grace Kim</th><td>65</td></tr>
+<tr><th>Andre Foster</th><td>66</td></tr>
+<tr><th>Ben Ortiz</th><td>67</td></tr>
+<tr><th>Chloe Tran</th><td>68</td></tr>
+</tbody>
+</table>
+</figure>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-safety-skill.html">Turn this into a reusable weekly safety-scorecard skill anyone on my team can run.</a></li>
+<li><a href="ep-agentic-coaching.html">Identify the drivers who need coaching and draft a summary I can send to their manager.</a></li>
+<li><a href="ep-safety-harsh.html">Show me a breakdown of harsh braking events by driver over the last 30 days.</a></li>
+<li><a href="ep2-action.html">Set up a posted-speed alert across the fleet and send it to one fleet manager.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

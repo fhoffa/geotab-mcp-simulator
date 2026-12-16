@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What about the rest of the Vegas fleet — what&#39;s the full mix? — Geotab MCP simulator</title>
+<meta name="description" content="Vegas is a field-service fleet: 35 Ford Transit 250 cargo vans doing the bulk of the downtown dispatch work, and 15 Ford F-150 pickups for the heavier…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep9-fleet-vegas.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="What about the rest of the Vegas fleet — what&#39;s the full mix? — Geotab MCP simulator">
+<meta property="og:description" content="Vegas is a field-service fleet: 35 Ford Transit 250 cargo vans doing the bulk of the downtown dispatch work, and 15 Ford F-150 pickups for the heavier…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep9-fleet-vegas.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"What about the rest of the Vegas fleet — what's the full mix?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep9-fleet-vegas.html","description":"Vegas is a field-service fleet: 35 Ford Transit 250 cargo vans doing the bulk of the downtown dispatch work, and 15 Ford F-150 pickups for the heavier…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"What about the rest of the Vegas fleet — what's the full…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep9-fleet-vegas.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>What about the rest of the Vegas fleet — what&#39;s the full mix?</h1>
+<p><a class="cta" href="../?n=ep9-fleet-vegas">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Get</code>, <code>geotab.DecodeVins</code></p>
+<h2>How the assistant answers</h2>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — 50 vehicles, 50 distinct VINs</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Device&quot;,
+  &quot;propertySelector&quot;: {
+    &quot;fields&quot;: [
+      &quot;name&quot;,
+      &quot;vehicleIdentificationNumber&quot;
+    ]
+  }
+}</pre>
+<p>Result</p>
+<pre>[
+  { &quot;name&quot;: &quot;Demo - 01&quot;, &quot;vehicleIdentificationNumber&quot;: &quot;1FTBR1Y84PK500125&quot; },
+  { &quot;name&quot;: &quot;Demo - 45&quot;, &quot;vehicleIdentificationNumber&quot;: &quot;1FTFW1E84PK612049&quot; },
+  { &quot;name&quot;: &quot;Demo - 50&quot;, &quot;vehicleIdentificationNumber&quot;: &quot;1FTFW1E84PK612054&quot; },
+  … (50 distinct VINs, 2 distinct WMI+VDS prefixes)
+]</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>geotab.DecodeVins</code> — Ford Transit 250 · Ford F-150</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;vins&quot;: [
+    &quot;1FTBR1Y84PK500125&quot;,
+    &quot;1FTFW1E84PK612040&quot;
+  ]
+}</pre>
+<p>Result</p>
+<pre>[
+  {
+    &quot;make&quot;: &quot;Ford&quot;,
+    &quot;model&quot;: &quot;Transit 250&quot;,
+    &quot;body&quot;: &quot;Cargo Van&quot;
+  },
+  {
+    &quot;make&quot;: &quot;Ford&quot;,
+    &quot;model&quot;: &quot;F-150&quot;,
+    &quot;body&quot;: &quot;Pickup&quot;
+  }
+]</pre>
+</details>
+<div class="assistant">
+<p>Vegas is a field-service fleet: 35 Ford Transit 250 cargo vans doing the bulk of the downtown dispatch work, and 15 Ford F-150 pickups for the heavier callouts.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep9-ev-vegas.html">Short urban hops, back to a depot at night — is Vegas a good EV-conversion case?</a></li>
+<li><a href="ep2-answer.html">Drill into Vegas — why is speeding up there?</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

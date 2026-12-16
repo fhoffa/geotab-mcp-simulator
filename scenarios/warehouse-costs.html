@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estimate what this warehouse costs to run and how we&#39;d track it. — Geotab MCP simulator</title>
+<meta name="description" content="Before choosing a refresh schedule, check whether this fits the MotherDuck free tier and what would make it cost money. The cost reference is here:…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-costs.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Estimate what this warehouse costs to run and how we&#39;d track it. — Geotab MCP simulator">
+<meta property="og:description" content="Before choosing a refresh schedule, check whether this fits the MotherDuck free tier and what would make it cost money. The cost reference is here:…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-costs.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Estimate what this warehouse costs to run and how we'd track it.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-costs.html","description":"Before choosing a refresh schedule, check whether this fits the MotherDuck free tier and what would make it cost money. The cost reference is here:…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Estimate what this warehouse costs to run and how we'd…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/warehouse-costs.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Estimate what this warehouse costs to run and how we&#39;d track it.</h1>
+<p class="also">Also asked as: “Show the cost estimate again.”</p>
+<p><a class="cta" href="../?n=warehouse-costs">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>motherduck.query</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Before choosing a refresh schedule, check whether this fits the MotherDuck free tier and what would make it cost money.</p>
+<p>The cost reference is here: <a href="https://github.com/fhoffa/geotab-vibe-guide/blob/main/skills/geotab-motherduck-warehouse/references/COST_AND_SIZING.md" rel="noopener">COST_AND_SIZING.md</a>. It measured a demo warehouse at <strong>35.2 MiB</strong> for 679,577 GPS pings plus trips/exceptions/dimensions. Bronze+silver GPS is about <strong>54 bytes per ping</strong>, so storage is usually not the limiting factor.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>motherduck.query</code> — measured pricing model applied</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;sql&quot;: &quot;SELECT &#39;measured_database_size&#39; AS metric, &#39;35.2 MiB&#39; AS value UNION ALL SELECT &#39;lite_storage_included&#39;, &#39;10 GB&#39; UNION ALL SELECT &#39;lite_compute_included&#39;, &#39;10 CU-hours/month&#39; UNION ALL SELECT &#39;one_4_table_refresh&#39;, &#39;~25-30 CU-seconds&#39;;&quot;
+}</pre>
+<p>Result</p>
+<pre>small 50-vehicle fleet: $0 on Lite for years · 10 GB holds ~300 vehicle-years with bronze+silver · 10 CU-hours covers ~1,200 full refresh cycles/month (~every 35 min)</pre>
+</details>
+<div class="assistant">
+<p>Cost estimate from the skill:</p>
+<ul><li><strong>50 vehicles:</strong> $0/mo on Lite in this model — 10 GB free storage and 10 CU-hours/month cover years of bronze+silver history and frequent refreshes.</li><li><strong>500 vehicles:</strong> can still be $0 on Lite if you keep silver-only; Business is about <strong>$260/mo</strong> if you choose the $250 platform plan.</li><li><strong>5,000 vehicles:</strong> roughly <strong>$270–300/mo</strong> on Business.</li><li><strong>50,000 vehicles:</strong> roughly <strong>$370–520/mo</strong> for one year of bronze+silver history.</li></ul>
+<p>Bottom line: for a typical fleet this stays free — you only start paying once you keep a lot of history or refresh very often. Pick a retention window and refresh cadence that fit the plan you want.</p>
+</div>
+<div class="warehouse"><p><strong>MotherDuck</strong> — Uses the skill&#39;s measured MotherDuck size/CU data and the Lite free-tier limits.</p>
+<dl><dt>Measured DB</dt><dd>35.2 MiB</dd><dt>Lite storage</dt><dd>10 GB free</dd><dt>Lite compute</dt><dd>10 CU-h/mo</dd><dt>50 vehicles</dt><dd>$0/mo</dd></dl>
+<p class="note">The panel still shows the whole warehouse you&#39;ve built — the cost figures above are measured against exactly these bronze/silver/gold tables. Trust includes cost controls: row counts, bytes scanned, run seconds and alerts when usage jumps.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="warehouse-downsample.html">The big table is status_data. Can I sample or downsample it to stay on the free tier?</a></li>
+<li><a href="warehouse-answers.html">Show what new fleet questions this warehouse can answer now.</a></li>
+<li><a href="warehouse-quality.html">Show the warehouse quality checks again.</a></li>
+<li><a href="./">Take me back to the fleet simulator.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

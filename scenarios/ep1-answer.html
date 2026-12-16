@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Give me my weekly fleet review for the last 7 days — faults, idling… — Geotab MCP simulator</title>
+<meta name="description" content="Let me pull this together — starting with how many vehicles are actually reporting.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep1-answer.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Give me my weekly fleet review for the last 7 days — faults, idling… — Geotab MCP simulator">
+<meta property="og:description" content="Let me pull this together — starting with how many vehicles are actually reporting.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep1-answer.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Give me my weekly fleet review for the last 7 days — faults, idling and harsh driving, HOS violations, DVIR gaps, and trip activity. Keep it to a short brief I can act on.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep1-answer.html","description":"Let me pull this together — starting with how many vehicles are actually reporting.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Give me my weekly fleet review for the last 7 days —…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep1-answer.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Give me my weekly fleet review for the last 7 days — faults, idling and harsh driving, HOS violations, DVIR gaps, and trip activity. Keep it to a short brief I can act on.</h1>
+<p class="also">Also asked as: “Now give me the full weekly fleet review.”</p>
+<p><a class="cta" href="../?n=ep1-answer">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.GetCountOf</code>, <code>geotab.Get</code>, <code>geotab.GetHosRuleSets</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Let me pull this together — starting with how many vehicles are actually reporting.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetCountOf</code> — 50</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;Device&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: 50
+}</pre>
+</details>
+<div class="assistant">
+<p>50, all reporting. Now the question that actually matters: any active faults this week?</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetCountOf</code> — 0 active faults</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;FaultData&quot;,
+  &quot;search&quot;: {
+    &quot;fromDate&quot;: &quot;…7 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: 0
+}</pre>
+</details>
+<div class="assistant">
+<p>Zero. So whatever&#39;s going on this week, it&#39;s behavior, not breakdowns. Let me look at driving exceptions.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.Get</code> — all RulePostedSpeeding · speeding is fleet-wide (see note)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;ExceptionEvent&quot;,
+  &quot;search&quot;: {
+    &quot;fromDate&quot;: &quot;…7 days ago&quot;,
+    &quot;toDate&quot;: &quot;now&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>// newest 200 rows only (page cap) — NOT a fleet ranking
+[
+  { &quot;rule&quot;: &quot;RulePostedSpeedingId&quot;, &quot;device&quot;: &quot;b1&quot;, &quot;activeFrom&quot;: &quot;…&quot; },
+  { &quot;rule&quot;: &quot;RulePostedSpeedingId&quot;, &quot;device&quot;: &quot;b2&quot;, &quot;activeFrom&quot;: &quot;…&quot; },
+  …
+]
+// the whole-fleet aggregate (via the data agent) shows the top vehicles clustered 118–142 — no runaway outlier</pre>
+</details>
+<div class="assistant">
+<p>Every exception this week is posted-speed speeding, and it&#39;s spread across a lot of vehicles, not concentrated on one. Last thing before I write this up — let me spot-check HOS rulesets so I know what&#39;s actually in play.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetHosRuleSets</code> — per-driver rulesets (e.g. USA Property 60-hour / 7-day)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;
+}</pre>
+<p>Result</p>
+<pre>[ { &quot;id&quot;: &quot;America7Day&quot;, &quot;name&quot;: &quot;USA Property 60-hour/7-day&quot; }, … ]</pre>
+</details>
+<div class="assistant">
+<p>Okay, here&#39;s your week on demo_vegas.</p>
+<p>Good news first: 50 vehicles, all reporting, zero active faults. Genuinely clean week on the maintenance side.</p>
+<p>The thing that needs a look is speeding — and it&#39;s not one driver, it&#39;s the whole fleet. Posted-speed events are spread across a lot of vehicles, with the top offenders close together and no single van running away with it. That changes the fix: this isn&#39;t a conversation with one person, it&#39;s a policy thing, plus a live alert so it gets caught in the moment instead of next Monday.</p>
+<p>Two caveats so you don&#39;t over-read this: HOS is per-driver only — the API won&#39;t return violations without naming someone — so what I checked was a spot-check, not a fleet-wide all-clear. And DVIR has nothing logged this week, which I&#39;m reading as &quot;nothing to report,&quot; not &quot;nobody&#39;s filing them,&quot; but worth a sanity check on your end.</p>
+<p>(Didn&#39;t put trip count in here — the raw all-time counter isn&#39;t a meaningful weekly number, so I left it out rather than report something misleading.)</p>
+<p>That&#39;s the version of this brief that used to mean pulling four reports and cross-checking them by hand — probably 30–45 minutes on a Monday. This was one ask.</p>
+<p>One thing before you file it, though: that&#39;s <em>my</em> default shape — several paragraphs of prose. If this is about to become your Monday ritual, push back now. Too wordy? Wrong order? Want it visual? Whatever we settle on together is what we can later freeze into a skill for your whole team.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep1-shape-viz.html">Useful, but honestly Monday-me won&#39;t read five paragraphs. Make it visual — chart the speeding so I can see the top vehicles at a glance.</a></li>
+<li><a href="ep7-ace.html">Double-check that speeding read with the Geotab data agent.</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

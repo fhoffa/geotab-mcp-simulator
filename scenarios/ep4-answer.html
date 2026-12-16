@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I&#39;ve got a few fleet chores to knock out — set up a depot geofence,… — Geotab MCP simulator</title>
+<meta name="description" content="Five things, one thread — let&#39;s just go in order. Starting with the depot geofence.">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep4-answer.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="I&#39;ve got a few fleet chores to knock out — set up a depot geofence,… — Geotab MCP simulator">
+<meta property="og:description" content="Five things, one thread — let&#39;s just go in order. Starting with the depot geofence.">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep4-answer.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"I've got a few fleet chores to knock out — set up a depot geofence, an idling alert, clear a serviced van's faults, group my Valencia vehicles, and route the alerts to a manager.","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep4-answer.html","description":"Five things, one thread — let's just go in order. Starting with the depot geofence.","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"I've got a few fleet chores to knock out — set up a depot…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep4-answer.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>I&#39;ve got a few fleet chores to knock out — set up a depot geofence, an idling alert, clear a serviced van&#39;s faults, group my Valencia vehicles, and route the alerts to a manager.</h1>
+<p><a class="cta" href="../?n=ep4-answer">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.Add</code>, <code>geotab.DismissFaults</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Five things, one thread — let&#39;s just go in order. Starting with the depot geofence.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — Depot geofence created (300 m)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;Zone&quot;,
+  &quot;entity&quot;: {
+    &quot;name&quot;: &quot;Main Depot&quot;,
+    &quot;radius_m&quot;: 300
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: &quot;Zoneb…depot&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>That&#39;s in. Next, the idling alert.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — Idling rule created</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;Rule&quot;,
+  &quot;entity&quot;: {
+    &quot;name&quot;: &quot;Idling &gt; 15 min&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: &quot;Ruleb…idling&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>Live — anything idling past 15 minutes gets flagged. Now clearing Demo - 06&#39;s acknowledged faults from its service.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.DismissFaults</code> — Acknowledged faults dismissed</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;device&quot;: &quot;Demo - 06&quot;
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;dismissed&quot;: [
+    &quot;b1397&quot;,
+    &quot;b1398&quot;,
+    &quot;b1399&quot;
+  ]
+}</pre>
+</details>
+<div class="assistant">
+<p>Cleared. Now the Valencia region group.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — Group created (add-only via MCP)</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;Group&quot;,
+  &quot;entity&quot;: {
+    &quot;name&quot;: &quot;Valencia Region&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: &quot;Groupb…valencia&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>Created. Last one — routing the idling alerts to a manager.</p>
+</div>
+<details class="tool" data-write="1">
+<summary>Action: <code>geotab.Add</code> — Idling alerts routed to 1 manager</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_spain&quot;,
+  &quot;typeName&quot;: &quot;Notification&quot;,
+  &quot;entity&quot;: {
+    &quot;recipient&quot;: &quot;one fleet manager (by name)&quot;
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: &quot;Notificationb…&quot;
+}</pre>
+</details>
+<div class="assistant">
+<p>All five done. To recap so you&#39;ve got it for the record: a 300 m geofence around the main depot, an idling alert past 15 minutes, Demo - 06&#39;s acknowledged faults cleared post-service, your Valencia vehicles grouped into one reportable unit, and the idling alerts routed to a manager.</p>
+<p>Nothing left to set up by hand — it&#39;s all live now.</p>
+</div>
+<div class="endcard"><p>Geotab MCP Connector</p><p>It doesn&#39;t just report. It acts.</p></div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep8-maintenance.html">Now show me the maintenance worklist for this fleet.</a></li>
+<li><a href="ep9-fleet-23-31.html">What kind of vehicles ended up in the Valencia Region group?</a></li>
+<li><a href="./">Let me try something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>

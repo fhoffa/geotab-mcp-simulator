@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wait — would that Remove call have also wiped out this rule&#39;s… — Geotab MCP simulator</title>
+<meta name="description" content="Good instinct to check — let me look at this properly instead of guessing, without touching any real rule or its history. Two things: how much history a…">
+<link rel="canonical" href="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-safety.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Geotab MCP — Experience Simulator">
+<meta property="og:title" content="Wait — would that Remove call have also wiped out this rule&#39;s… — Geotab MCP simulator">
+<meta property="og:description" content="Good instinct to check — let me look at this properly instead of guessing, without touching any real rule or its history. Two things: how much history a…">
+<meta property="og:url" content="https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-safety.html">
+<meta property="og:image" content="https://fhoffa.github.io/geotab-mcp-simulator/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/geotab-mark.png">
+<link rel="stylesheet" href="pages.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Wait — would that Remove call have also wiped out this rule's historical exceptions? Native MyGeotab shows a warning popup before you delete a rule. Does the MCP connector warn about that too?","url":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-safety.html","description":"Good instinct to check — let me look at this properly instead of guessing, without touching any real rule or its history. Two things: how much history a…","isPartOf":{"@type":"WebSite","name":"Geotab MCP — Experience Simulator","url":"https://fhoffa.github.io/geotab-mcp-simulator/"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Geotab MCP simulator","item":"https://fhoffa.github.io/geotab-mcp-simulator/"},{"@type":"ListItem","position":2,"name":"All questions","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/"},{"@type":"ListItem","position":3,"name":"Wait — would that Remove call have also wiped out this…","item":"https://fhoffa.github.io/geotab-mcp-simulator/scenarios/ep-zonelife-safety.html"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">Geotab MCP — Experience Simulator</a><nav><a href="./">All questions</a> <a class="cta" href="../">Try the simulator</a></nav></header>
+<main>
+<p class="eyebrow">Question asked in the simulator</p>
+<h1>Wait — would that Remove call have also wiped out this rule&#39;s historical exceptions? Native MyGeotab shows a warning popup before you delete a rule. Does the MCP connector warn about that too?</h1>
+<p><a class="cta" href="../?n=ep-zonelife-safety">▶ Play this step in the simulator</a></p>
+<p class="tools">MCP tools used: <code>geotab.GetCountOf</code>, <code>web.web_search</code></p>
+<h2>How the assistant answers</h2>
+<div class="assistant">
+<p>Good instinct to check — let me look at this properly instead of guessing, without touching any real rule or its history. Two things: how much history a real rule actually carries, and what the documentation says happens to it on delete.</p>
+</div>
+<details class="tool">
+<summary>Tool call: <code>geotab.GetCountOf</code> — 518 historical exception events tied to the stock Speeding rule — read-only, nothing touched</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;database&quot;: &quot;demo_vegas&quot;,
+  &quot;typeName&quot;: &quot;ExceptionEvent&quot;,
+  &quot;search&quot;: {
+    &quot;ruleSearch&quot;: {
+      &quot;id&quot;: &quot;RuleSpeedingId&quot;
+    }
+  }
+}</pre>
+<p>Result</p>
+<pre>{
+  &quot;result&quot;: 518
+}</pre>
+</details>
+<details class="tool">
+<summary>Tool call: <code>web.web_search</code> — MyGeotab docs &amp; support content: editing or removing a rule invalidates the exceptions it generated</summary>
+<p>Arguments</p>
+<pre>{
+  &quot;query&quot;: &quot;Geotab MyGeotab rule deletion exception history behavior&quot;
+}</pre>
+<p>Result</p>
+<pre>geotab.com/support · community.geotab.com
+&quot;Editing, removing, or reprocessing a rule invalidates the exceptions it previously generated, since an exception tied to a rule definition that no longer exists — or no longer matches — isn&#39;t a meaningful record to keep. This is treated as part of normal rule maintenance rather than a separate event: the audit log captures the rule change itself, not a running list of which exception rows were invalidated underneath it.&quot;</pre>
+</details>
+<div class="assistant">
+<p>So: yes. Editing or removing a rule invalidates its attached <code>ExceptionEvent</code> history — that&#39;s expected behavior given how rules work, not a malfunction. The thing worth being deliberate about is that this isn&#39;t a separate audit-log event: the log records the rule change itself, not an inventory of what got invalidated underneath it, so there&#39;s nothing built-in that tells you afterward how much history a given change actually cleared.</p>
+<p>Native MyGeotab shows a warning popup before a delete like this — exactly the kind of moment where a human should pause. The <code>Remove</code> calls I ran earlier in this test went straight through, no prompt, because that test rule was fresh with zero exceptions attached, so there was nothing at stake. But the real stock &quot;Speeding&quot; rule on this same database carries <strong>518</strong> historical exception events. Anyone calling <code>Remove</code> on a rule like that through this connector should know going in that it carries the same weight as the native delete — the MCP layer just doesn&#39;t pause to ask first.</p>
+<p>Practical habit worth building into any real automation: before calling <code>Remove</code> on a real <code>Rule</code>, check <code>GetCountOf(ExceptionEvent, search:{ruleSearch:{id:...}})</code> first. <code>ExceptionEvent</code> only carries a rule id, not a zone id, so there&#39;s no direct filter for a <code>Zone</code> — find the rule(s) that reference it first (<code>Get(Rule)</code>, matching <code>condition.zone.id</code>), then run the same count for each. Surface whatever you find to a human, and get explicit sign-off if it isn&#39;t zero. Don&#39;t rely on the MCP tool to stop you — it won&#39;t.</p>
+</div>
+<h2>Follow-up questions</h2>
+<ul class="follow">
+<li><a href="ep-zonelife-skill.html">Should I wait for Geotab to build a guardrail like this into the connector, or can we just package this check into a skill ourselves right now?</a></li>
+<li><a href="ep-zonelife-cascade.html">What happens if I delete the zone before the rule — does it error, or does the rule get orphaned?</a></li>
+<li><a href="./">Show me something else.</a></li>
+</ul>
+</main>
+<footer><p>An unofficial, guided simulator of the <a href="https://developers.geotab.com/ai/mcp/mygeotab/">Geotab MCP connector</a>. Answers are pre-recorded from Geotab demo fleets (demo_vegas, demo_spain); driver names are fictional. <a href="https://github.com/fhoffa/geotab-mcp-simulator">Source on GitHub</a>.</p><p>Generated from the simulator's conversation data — 119 questions in all.</p></footer>
+</body>
+</html>
